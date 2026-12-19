@@ -23,11 +23,11 @@ button{cursor:pointer}
 .rbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
 .rbar b{font-size:15px;color:var(--navy)}
 .btn.sm{padding:5px 11px;font-size:12px;border-radius:999px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:10px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(86px,1fr));gap:10px;margin-bottom:16px}
 .kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;text-align:left;box-shadow:0 3px 10px rgba(18,49,90,.05)}
 .kpi b{display:block;font-size:26px;line-height:1.1;letter-spacing:-1px}
 .kpi span{font-size:11px;color:var(--muted);font-weight:700}
-.kpi.k1 b{color:var(--amber)}.kpi.k2 b{color:var(--blue)}.kpi.k3 b{color:var(--green)}.kpi.k4 b{color:var(--red)}
+.kpi.k1 b{color:var(--amber)}.kpi.k2 b{color:#6a3d9e}.kpi.k3 b{color:var(--blue)}.kpi.k4 b{color:var(--green)}.kpi.k5 b{color:var(--red)}
 /* ===== nav ===== */
 .nav{padding:14px 0 6px}
 [hidden]{display:none!important}
@@ -109,12 +109,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid #f26a1b55;border-color
 .sec-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--navy);margin:16px 0 10px}
 .cnt{background:#eef2f7;border-radius:999px;font-size:12px;padding:1px 9px;color:#4a5b73}
 .rc{border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
-.rc.st-진행-중{border-left-color:var(--blue)}.rc.st-완료{border-left-color:var(--green);background:#fbfdfc}
+.rc.st-접수완료{border-left-color:#7a4fb3}.rc.st-진행-중{border-left-color:var(--blue)}.rc.st-완료{border-left-color:var(--green);background:#fbfdfc}
 .rc.is-urgent{box-shadow:inset 0 0 0 1.5px #f3b4ab}
 .rc-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .rc-h b{font-size:14px;color:var(--navy);overflow-wrap:anywhere}
 .badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
-.b-접수{background:#fff3d6;color:#8a5f00}.b-진행-중{background:#dcebfa;color:#15578f}.b-완료{background:#d9f3e6;color:#11704a}
+.b-접수{background:#fff3d6;color:#8a5f00}.b-접수완료{background:#e9ddfa;color:#5a2a88}.b-진행-중{background:#dcebfa;color:#15578f}.b-완료{background:#d9f3e6;color:#11704a}
 .b-긴급{background:#fde1dd;color:#b02a1c}.b-cat{background:#eef2f7;color:#4a5b73}
 .rc-m{font-size:12.5px;color:#4a5b73;margin-top:5px}
 .rc-m a{color:var(--blue);text-decoration:none;font-weight:700}
@@ -164,7 +164,7 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 @media(max-width:900px){.repair{grid-template-columns:1fr}}
 @media(max-width:640px){
  .hero-bg{aspect-ratio:763/306;border-radius:16px}.hero-title{max-width:62%}
- .kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi b{font-size:22px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi b{font-size:22px}.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
  .nav-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab{gap:2px;padding:9px 6px}.tab:last-child:nth-child(odd){grid-column:1/-1}.tab small{display:none}.lockmark{top:4px;right:6px;font-size:11px}.tab .ic{font-size:20px}.tab b{font-size:12.5px;line-height:1.25}.tab .stbadge{top:4px;right:6px;padding:1px 5px}.tab.live .lockmark{left:6px;top:4px}
  .row2{grid-template-columns:1fr}.card{padding:14px}
 }
@@ -178,10 +178,11 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 #detail.repair-theme .kpi{background-color:#e9ddc7;padding:12px 14px}
 #detail.repair-theme .rc{background-color:#eee3ce;border-width:2px;margin-bottom:12px}
 #detail.repair-theme .rc.st-완료{background-color:#e8dfca}
+#detail.repair-theme .b-접수완료{background:#e3d3f6;color:#4f2378;box-shadow:inset 0 0 0 1px #b79ade}
 #detail.repair-theme h2,#detail.repair-theme h3,#detail.repair-theme .sec-title,#detail.repair-theme label.f,#detail.repair-theme .rc-h b,#detail.repair-theme details.done>summary{color:#2b2118}
 #detail.repair-theme .hint,#detail.repair-theme .kpi span,#detail.repair-theme .rc-m,#detail.repair-theme .rc-t{color:#62513c}
 #detail.repair-theme .kpi b{color:#2b2118}
-#detail.repair-theme .kpi.k1 b{color:#936500}#detail.repair-theme .kpi.k2 b{color:#244f70}#detail.repair-theme .kpi.k3 b{color:#286044}#detail.repair-theme .kpi.k4 b{color:#963d31}
+#detail.repair-theme .kpi.k1 b{color:#936500}#detail.repair-theme .kpi.k2 b{color:#5a2a88}#detail.repair-theme .kpi.k3 b{color:#244f70}#detail.repair-theme .kpi.k4 b{color:#286044}#detail.repair-theme .kpi.k5 b{color:#963d31}
 #detail.repair-theme input[type=text],#detail.repair-theme input[type=tel],#detail.repair-theme input[type=password],#detail.repair-theme select,#detail.repair-theme textarea{color:#2b2118;background:#fffcf5;border:1px solid #a99574;border-radius:8px;box-shadow:inset 0 1px 3px rgba(65,45,20,.08)}
 #detail.repair-theme input::placeholder,#detail.repair-theme textarea::placeholder{color:#887b67;opacity:1}
 #detail.repair-theme input:focus,#detail.repair-theme select:focus,#detail.repair-theme textarea:focus{outline:2px solid rgba(145,105,54,.28);border-color:#80633d}
@@ -310,7 +311,7 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
   /* ---------- 3. 공종(카테고리) ---------- */
   window.BNCP_CATEGORIES = ["전기", "배관", "에어컨", "온수기", "보일러", "건축", "기타"];
   window.BNCP_CATEGORY_HINT = { "건축": "건축(직접적 연관이 있는 부위)" };
-  window.BNCP_STATUSES = ["접수", "진행 중", "완료"];
+  window.BNCP_STATUSES = ["접수", "접수완료", "진행 중", "완료"];
 
   /* ---------- 4. 구역 → 건물/시설 마스터 ----------
    * 구역 12개. 건물 번호는 목록에서 고르거나 '직접 입력'으로 보완할 수 있습니다.
@@ -367,7 +368,7 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 /* =====================================================================
  *  0. 공통 유틸
  * ===================================================================== */
-var CFG = window.BNCP_CONFIG || {}, ZONES = window.BNCP_ZONES || [], CATS = window.BNCP_CATEGORIES || [], STATUSES = window.BNCP_STATUSES || ["접수", "진행 중", "완료"];
+var CFG = window.BNCP_CONFIG || {}, ZONES = window.BNCP_ZONES || [], CATS = window.BNCP_CATEGORIES || [], STATUSES = window.BNCP_STATUSES || ["접수", "접수완료", "진행 중", "완료"];
 var TZ = CFG.timezone || "Asia/Baghdad";
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -429,7 +430,7 @@ var Demo = { key: "bncp.demo.repairs",
   all: function () { return lsGet(this.key, []); },
   mask: function (p) { var d = String(p || "").replace(/\D/g, ""); return d.length >= 8 ? d.slice(0, 3) + "****" + d.slice(-4) : "****"; },
   list: function (token) {
-    var rows = this.all(), c = { "접수": 0, "진행 중": 0, "완료": 0 }, urgent = 0, self = this;
+    var rows = this.all(), c = { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 }, urgent = 0, self = this;
     rows.forEach(function (r) { c[r.status] = (c[r.status] || 0) + 1; if (r.status !== "완료" && r.urgency === "긴급") urgent++; });
     return Promise.resolve({ ok: true, admin: !!token, counts: c, urgentOpen: urgent, requests: rows.map(function (r) { return Object.assign({}, r, { phone: token ? r.phone : self.mask(r.phone) }); }) });
   },
@@ -477,7 +478,7 @@ function closeLogin() { $("loginModal").classList.remove("open"); }
  *  3. 데이터 저장소 — 하자보수 목록을 한 곳에서 가져와 히어로 KPI·모듈이 공유
  * ===================================================================== */
 var Data = {
-  state: { requests: [], counts: { "접수": 0, "진행 중": 0 }, urgentOpen: 0, loaded: false, error: "", at: null },
+  state: { requests: [], counts: { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 }, urgentOpen: 0, loaded: false, error: "", at: null },
   busy: null,
   refresh: function () {
     if (this.busy) return this.busy;
@@ -515,9 +516,10 @@ function renderKpi() { // 하자보수 탭 상단 4개 상태 카드 (탭을 열
   var box = $("kpis"); if (!box) return;
   var c = Data.state.counts || {}, loaded = Data.state.loaded, v = function (n) { return loaded ? (n || 0) : "–"; };
   box.innerHTML = '<div class="kpi k1"><b>' + v(c["접수"]) + "</b><span>접수 대기</span></div>" +
-    '<div class="kpi k2"><b>' + v(c["진행 중"]) + "</b><span>처리 중</span></div>" +
-    '<div class="kpi k3"><b>' + v(c["완료"]) + "</b><span>완료(누적)</span></div>" +
-    '<div class="kpi k4"><b>' + v(Data.state.urgentOpen) + "</b><span>긴급 미완료</span></div>";
+    '<div class="kpi k2"><b>' + v(c["접수완료"]) + "</b><span>접수완료</span></div>" +
+    '<div class="kpi k3"><b>' + v(c["진행 중"]) + "</b><span>처리 중</span></div>" +
+    '<div class="kpi k4"><b>' + v(c["완료"]) + "</b><span>완료(누적)</span></div>" +
+    '<div class="kpi k5"><b>' + v(Data.state.urgentOpen) + "</b><span>긴급 미완료</span></div>";
 }
 function renderAdminBtn() { var b = $("adminBtn"); if (b) { b.innerHTML = Auth.isAdmin() ? '🔓 <span class="tx">관리자 · 로그아웃</span>' : '🔒 <span class="tx">관리자</span>'; b.title = Auth.isAdmin() ? "관리자 로그인 중 — 클릭하면 로그아웃" : "관리자 로그인"; } }
 
