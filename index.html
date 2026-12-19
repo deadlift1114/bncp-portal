@@ -575,11 +575,14 @@ var Notify = (function () {
   function placeSp(r) { return [r.zone, r.building, r.location].filter(function (x) { return x && String(x).trim(); }).join(" "); }
   function workOrder(r) { // 1) 방글라어 + 영문 작업 지시문
     var urgent = r.urgency === "긴급";
-    return (urgent ? "🚨 জরুরি মেরামত অনুরোধ (URGENT REPAIR)" : "🔧 মেরামত অনুরোধ (REPAIR REQUEST)") + "\n\n" +
-      "📍 অবস্থান (Location): " + place(r) + "\n" +
-      "🛠 কাজের ধরন (Trade): " + (CAT_BN[r.category] || r.category || "-") + "\n" +
-      "📝 বিবরণ (Details): " + (r.detail || "-") + "\n" +
-      "👤 আবেদনকারী (Requester): " + (r.name || "-") + " · " + (r.team || "-") + " (" + (r.phone || "-") + ")";
+    var orig = r.detail || "-";
+    var details = r.descBn ? (r.descBn + " (" + orig + ")") : orig; // 방글라어 자동 번역(descBn) + 괄호 원문(detail)
+    return ((urgent ? "*[URGENT] জরুরি মেরামত অনুরোধ*" : "*[REPAIR] মেরামত অনুরোধ*") + "\n\n" +
+      "- অবস্থান (Location): " + place(r) + "\n" +
+      "- কাজের ধরন (Trade): " + (CAT_BN[r.category] || r.category || "-") + "\n" +
+      "- বিবরণ (Details): " + details + "\n" +
+      "- আবেদনকারী (Requester): " + (r.name || "-") + " · " + (r.team || "-") + " (" + (r.phone || "-") + ")")
+      .replace(/[\uD800-\uDFFF]/g, ""); // 서로게이트 페어(이모지)는 WhatsApp 공유에서 깨지므로 제거
   }
   function doneMsg(r) { // 2) 완료 안내 문구
     var note = String(r.adminNote || "").trim();
