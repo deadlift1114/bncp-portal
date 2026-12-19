@@ -156,6 +156,54 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
  .nav-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab{gap:2px;padding:9px 6px}.tab:last-child:nth-child(odd){grid-column:1/-1}.tab small{display:none}.lockmark{top:4px;right:6px;font-size:11px}.tab .ic{font-size:20px}.tab b{font-size:12.5px;line-height:1.25}
  .row2{grid-template-columns:1fr}.card{padding:14px}
 }
+
+/* ===== 하자보수 상세 화면 전용: 빈티지 서류/양피지 테마 ===== */
+#detail.repair-theme{min-height:100vh;background:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.045),transparent 42%),linear-gradient(145deg,#242528 0%,#1b1c1e 100%);color:#2b2118}
+#detail.repair-theme #view{color:#2b2118}
+#detail.repair-theme .rbar b{color:#eadfc9}
+#detail.repair-theme .card,#detail.repair-theme .kpi,#detail.repair-theme .rc{color:#2b2118;background-color:#eadeca;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,rgba(112,87,57,.13) 31px,transparent 32px);border:3px double #806b4d;border-radius:13px;box-shadow:0 7px 18px rgba(0,0,0,.28),inset 0 0 22px rgba(255,255,255,.2)}
+#detail.repair-theme .card{background-color:#efe5d0;padding:18px}
+#detail.repair-theme .kpi{background-color:#e9ddc7;padding:12px 14px}
+#detail.repair-theme .rc{background-color:#eee3ce;border-width:2px;margin-bottom:12px}
+#detail.repair-theme .rc.st-완료{background-color:#e8dfca}
+#detail.repair-theme h2,#detail.repair-theme h3,#detail.repair-theme .sec-title,#detail.repair-theme label.f,#detail.repair-theme .rc-h b,#detail.repair-theme details.done>summary{color:#2b2118}
+#detail.repair-theme .hint,#detail.repair-theme .kpi span,#detail.repair-theme .rc-m,#detail.repair-theme .rc-t{color:#62513c}
+#detail.repair-theme .kpi b{color:#2b2118}
+#detail.repair-theme .kpi.k1 b{color:#936500}#detail.repair-theme .kpi.k2 b{color:#244f70}#detail.repair-theme .kpi.k3 b{color:#286044}#detail.repair-theme .kpi.k4 b{color:#963d31}
+#detail.repair-theme input[type=text],#detail.repair-theme input[type=tel],#detail.repair-theme input[type=password],#detail.repair-theme select,#detail.repair-theme textarea{color:#2b2118;background:#fffcf5;border:1px solid #a99574;border-radius:8px;box-shadow:inset 0 1px 3px rgba(65,45,20,.08)}
+#detail.repair-theme input::placeholder,#detail.repair-theme textarea::placeholder{color:#887b67;opacity:1}
+#detail.repair-theme input:focus,#detail.repair-theme select:focus,#detail.repair-theme textarea:focus{outline:2px solid rgba(145,105,54,.28);border-color:#80633d}
+#detail.repair-theme .chips label{color:#493923;background:#fffaf0;border-color:#aa9674}
+#detail.repair-theme .chips input:checked+label{color:#fff;background:#51412d;border-color:#51412d}
+#detail.repair-theme .info{color:#403321;background:rgba(255,250,239,.72);border:1px solid #b49d76;border-radius:9px}
+#detail.repair-theme .info b{color:#2b2118}
+#detail.repair-theme .cnt{color:#4c3c28;background:#d9c9aa}
+#detail.repair-theme .rc-n{color:#403321;background:rgba(255,252,245,.7);border:1px dashed #aa9674}
+#detail.repair-theme .adm{border-top-color:#a99574}
+#detail.repair-theme .adm .seg button{color:#493923;background:#fffaf0;border-color:#aa9674}
+#detail.repair-theme .adm .seg button[aria-pressed=true]{color:#fff;background:#51412d;border-color:#51412d}
+#detail.repair-theme .empty{color:#6d5d46;border-color:#aa9674}
+#detail.repair-theme .btn:not(.primary):not(.wa):not(.sms){color:#493923;background:#fffaf0;border-color:#a99574}
+#detail.repair-theme .btn.primary{color:#fff;background:#72502c;border-color:#72502c}
+#detail.repair-theme .btn.primary:hover{background:#5e4023}
+#detail.repair-theme .rc-m a{color:#245b83}
+#detail.repair-theme .repair,#detail.repair-theme .repair>.card{min-width:0}
+#detail.repair-theme .listhead>*{min-width:0;max-width:100%}
+#detail.repair-theme .listhead input{flex:1 1 150px}
+#detail.repair-theme .listhead select{flex:0 1 auto}
+#detail.repair-theme .rc,#detail.repair-theme .rc *{overflow-wrap:anywhere}
+@media(max-width:640px){
+ #detail.repair-theme main{width:calc(100% - 20px);padding:66px 0 28px}
+ #detail.repair-theme .card{padding:13px}
+ #detail.repair-theme .kpis{gap:7px}
+ #detail.repair-theme .kpi{padding:10px}
+ #detail.repair-theme .kpi b{font-size:21px}
+ #detail.repair-theme .listhead{gap:7px}
+ #detail.repair-theme .listhead input{flex-basis:100%;width:100%}
+ #detail.repair-theme .listhead select{flex:1 1 0;width:100%;min-width:0}
+ #detail.repair-theme .listhead button{flex:0 0 auto}
+}
+
 </style>
 </head>
 <body>
@@ -749,7 +797,7 @@ var Router = {
   cur: null, fromHome: false,
   home: function () {
     this.cur = null; $("view").innerHTML = ""; // iframe 등 상세 화면 제거
-    $("detail").hidden = true; $("home").hidden = false; document.title = "BNCP Camp Maintenance Portal";
+    $("detail").classList.remove("repair-theme"); $("detail").hidden = true; $("home").hidden = false; document.title = "BNCP Camp Maintenance Portal";
     Promo.on();
     window.scrollTo(0, 0);
   },
@@ -757,6 +805,7 @@ var Router = {
     var m = MODULES.filter(function (x) { return x.id === id; })[0];
     if (!m) return this.home();
     this.cur = m;
+    $("detail").classList.toggle("repair-theme", m.id === "repair");
     Promo.off(); $("home").hidden = true; $("detail").hidden = false; window.scrollTo(0, 0);
     document.title = m.label + " · BNCP Camp Maintenance Portal";
     var v = $("view"); v.innerHTML = ""; m.mount(v);
