@@ -343,7 +343,8 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
     modules: {
       materials: { url: "https://deadlift1114.github.io/maintenance-inventory/", mode: "embed" },
       weather:   { url: "https://deadlift1114.github.io/bncp-weather/",          mode: "embed" },
-      dailyLog:  { url: "https://deadlift1114.github.io/daily-log/",             mode: "embed" }
+      dailyLog:  { url: "https://deadlift1114.github.io/daily-log/",             mode: "embed" },
+      orgchart:  { url: "https://deadlift1114.github.io/bncp-orq/",              mode: "embed" }
     }
   };
 
@@ -865,7 +866,7 @@ var RepairModule = (function () {
  * ===================================================================== */
 var MODULES = [
   PlaceholderModule({ id: "occupancy", icon: "🏢", label: "캠프 입실 현황", desc: "구역·호실 입실 현황 (준비 중)", longDesc: "구역·호실별 입실 현황을 확인하는 메뉴입니다." }),
-  PlaceholderModule({ id: "orgchart", icon: "👥", label: "Maintenance 조직도", desc: "팀·파트별 조직도 (준비 중)", longDesc: "팀·파트별 Maintenance 조직도를 확인하는 메뉴입니다." }),
+  LinkModule({ id: "orgchart", cfgKey: "orgchart", icon: "👥", label: "Maintenance 조직도", desc: "팀·파트별 조직도 · 인사", longDesc: "Maintenance 6개 공종 피라미드 조직도 및 인사·평가 관리 페이지로 연결됩니다." }),
   PlaceholderModule({ id: "preventive", icon: "🛡️", label: "캠프 설비 예방 보전 현황", desc: "정기 점검·예방 보전 (준비 중)", longDesc: "캠프 설비의 정기 점검 및 예방 보전 현황을 확인하는 메뉴입니다." }),
   LinkModule({ id: "materials", cfgKey: "materials", icon: "📦", label: "자재 관리 현황", desc: "자재 재고 · 입출고", longDesc: "Maintenance 자재 재고 및 입출고 현황 페이지로 연결됩니다. (향후 본 플랫폼으로 통합 예정)" }),
   LinkModule({ id: "weather", cfgKey: "weather", icon: "🌤️", label: "기온·날씨 현황", desc: "일별 기온 · 날씨 · 설비 이슈", longDesc: "일별 대기온도·날씨 기록과 설비 이슈 분석 페이지로 연결됩니다." }),
@@ -915,7 +916,7 @@ function renderTopbar() {
 }
 function renderNav() {
   $("nav").innerHTML = MODULES.map(function (m) {
-    var soon = ["occupancy", "orgchart", "preventive"].indexOf(m.id) >= 0; // 준비 중 메뉴
+    var soon = ["occupancy", "preventive"].indexOf(m.id) >= 0; // 준비 중 메뉴
     return '<button class="tab ' + (soon ? "soon" : "live") + '" type="button" data-id="' + m.id + '"><span class="ic" aria-hidden="true">' + m.icon + '</span><span style="min-width:0"><b>' + esc(m.label) + "</b><small>" + esc(m.desc) + "</small></span>" + '<span class="stbadge ' + (soon ? "soon" : "live") + '">' + (soon ? "준비 중" : "LIVE") + "</span>" + (m.locked ? '<span class="lockmark" aria-hidden="true">' + (Auth.isAdmin() ? "🔓" : "🔒") + "</span>" : "") + "</button>";
   }).join("");
 }
