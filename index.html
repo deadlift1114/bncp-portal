@@ -115,6 +115,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #f26a1b55;border-color
 .adm .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .adm textarea{grid-column:1/-1;min-height:60px;font-size:13px}
 .adm .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.adm .ntf{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn.wa{background:#e8f8ee;border-color:#9fdcb7;color:#0f6b3a}
+.btn.wa:hover{border-color:#5cc487}
+.btn.sms{background:#eaf2fb;border-color:#a9c9ec;color:#15578f}
+.btn.sms:hover{border-color:#6ea6dc}
+#doneModal .box{width:min(420px,100%)}
+#doneModal pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fc;border-radius:10px;padding:10px 12px;font:13px/1.55 inherit;font-family:inherit;margin:10px 0;max-height:34vh;overflow:auto}
+#doneModal .ntf2{display:flex;gap:8px;flex-wrap:wrap}#doneModal .ntf2 .btn{flex:1;min-width:140px}
 details.done{margin-top:16px}
 details.done>summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:15px;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 0}
 details.done>summary::-webkit-details-marker{display:none}
@@ -187,6 +195,15 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
   <div class="err" id="loginErr" role="alert"></div>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" id="loginCancel" style="flex:1">취소</button><button class="btn primary" type="submit" id="loginOk" style="flex:1">로그인</button></div>
  </form>
+</div>
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+ <div class="box">
+  <h3 id="doneTitle">✅ 수리 완료 처리됨</h3>
+  <p class="hint" style="margin:6px 0 0" id="doneWho"></p>
+  <pre id="doneMsg"></pre>
+  <div class="ntf2"><button class="btn sms" type="button" id="doneSms">📩 완료 문자(SMS)</button><button class="btn wa" type="button" id="doneWa">💬 완료 WhatsApp</button></div>
+  <button class="btn" type="button" id="doneClose" style="width:100%;margin-top:8px">닫기</button>
+ </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="text-align:center;padding:20px">이 페이지는 JavaScript가 필요합니다.</p></noscript>
@@ -488,6 +505,71 @@ function PlaceholderModule(o) {
 }
 
 /* =====================================================================
+ *  5-1. 알림 도우미 — WhatsApp 작업 지시(방글라어+영문) / 완료 SMS·WhatsApp
+ * ===================================================================== */
+var Notify = (function () {
+  var CAT_BN = { "전기": "ইলেকট্রিক্যাল/Electrical", "배관": "প্লাম্বিং/Plumbing", "에어컨": "এসি/Air Conditioner", "온수기": "ওয়াটার হিটার/Water Heater", "보일러": "বয়লার/Boiler", "건축": "সিভিল/Civil", "기타": "অন্যান্য/Others" };
+  function place(r) { return [r.zone, r.building, r.location].filter(function (x) { return x && String(x).trim(); }).join(" - "); }
+  function placeSp(r) { return [r.zone, r.building, r.location].filter(function (x) { return x && String(x).trim(); }).join(" "); }
+  function workOrder(r) { // 1) 방글라어 + 영문 작업 지시문
+    var urgent = r.urgency === "긴급";
+    return (urgent ? "🚨 জরুরি মেরামত অনুরোধ (URGENT REPAIR)" : "🔧 মেরামত অনুরোধ (REPAIR REQUEST)") + "\n\n" +
+      "📍 অবস্থান (Location): " + place(r) + "\n" +
+      "🛠 কাজের ধরন (Trade): " + (CAT_BN[r.category] || r.category || "-") + "\n" +
+      "📝 বিবরণ (Details): " + (r.detail || "-") + "\n" +
+      "👤 আবেদনকারী (Requester): " + (r.name || "-") + " (" + (r.phone || "-") + ")";
+  }
+  function doneMsg(r) { // 2) 완료 안내 문구
+    var note = String(r.adminNote || "").trim();
+    return "[BNCP Camp Maintenance]\n" + (r.name || "") + "님, 요청하신 수리가 완료되었습니다.\n" +
+      "• 위치: " + placeSp(r) + "\n" +
+      "• 공종: " + (r.category || "-") + "\n" +
+      "• 처리내용: " + (note || "수리 완료") + "\n" +
+      "(Your maintenance request has been completed.)";
+  }
+  function cleanPhone(p) { // 숫자와 '+' 만 남김 ('+'는 맨 앞 하나만 허용)
+    var t = String(p || "").replace(/[^\d+]/g, ""), plus = t.charAt(0) === "+";
+    return (plus ? "+" : "") + t.replace(/\+/g, "");
+  }
+  function waNumber(p) { // wa.me 용 국가번호 보정 (숫자만)
+    var t = cleanPhone(p), d = t.replace(/\D/g, "");
+    if (!d) return "";
+    if (t.charAt(0) === "+") return d.indexOf("9640") === 0 ? "964" + d.slice(4) : d; // +964 0780… 실수 입력 보정
+    if (d.indexOf("00") === 0) return d.slice(2);                                   // 00964… / 0082… → 국제 형식
+    if (/^01[016789]\d{7,8}$/.test(d)) return "82" + d.slice(1);                      // 010… → 8210… (한국)
+    if (d.charAt(0) === "0") return "964" + d.slice(1);                              // 07xx… → 964 7xx… (이라크)
+    return d;                                                                         // 이미 국가번호가 붙은 번호
+  }
+  function copy(text) { // 클립보드 복사 (비동기 실패 시 execCommand 대체). 팝업 차단을 피하려고 호출 순서에 영향 주지 않음
+    function legacy() {
+      try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta); return Promise.resolve(ok); } catch (e) { return Promise.resolve(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, legacy);
+    return legacy();
+  }
+  function openUrl(url) { var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; }
+  function forwardWork(r) { // [📲 WhatsApp 전달]
+    var text = workOrder(r), url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+    var p = copy(text); openUrl(url); // 클릭 직후 동기적으로 새 창을 열어 팝업 차단 방지
+    p.then(function (ok) { toast(ok ? "📋 작업 지시문이 복사되었습니다. WhatsApp 창에서 전달할 대상을 선택하세요." : "WhatsApp 창을 열었습니다. (자동 복사는 지원되지 않았습니다)"); });
+  }
+  function sendSms(r) { // [📩 완료 문자(SMS)]
+    var num = cleanPhone(r.phone), text = doneMsg(r);
+    if (num.replace(/\D/g, "").length < 6) { toast("신청자 연락처가 올바르지 않아 문자를 보낼 수 없습니다."); return; }
+    var a = document.createElement("a"); a.href = "sms:" + num + "?body=" + encodeURIComponent(text); a.style.display = "none"; document.body.appendChild(a);
+    var p = copy(text); a.click(); document.body.removeChild(a); // sms 앱이 없는 PC 대비: 동시에 클립보드 복사
+    p.then(function (ok) { toast(ok ? "📋 완료 안내 문구가 복사되었습니다." : "문자 앱을 열었습니다. (자동 복사는 지원되지 않았습니다)"); });
+  }
+  function sendWa(r) { // [💬 완료 WhatsApp]
+    var num = waNumber(r.phone), text = doneMsg(r);
+    if (num.length < 8) { toast("신청자 연락처가 올바르지 않아 WhatsApp을 열 수 없습니다."); return; }
+    openUrl("https://wa.me/" + num + "?text=" + encodeURIComponent(text));
+    copy(text);
+  }
+  return { workOrder: workOrder, doneMsg: doneMsg, cleanPhone: cleanPhone, waNumber: waNumber, forwardWork: forwardWork, sendSms: sendSms, sendWa: sendWa };
+})();
+
+/* =====================================================================
  *  6. 모듈: 하자보수 신청란
  * ===================================================================== */
 var RepairModule = (function () {
@@ -528,6 +610,9 @@ var RepairModule = (function () {
       (r.adminNote ? '<div class="rc-n"><b>처리 메모</b>\n' + esc(r.adminNote) + "</div>" : "");
     if (adm) {
       h += '<div class="adm"><div class="seg" role="group" aria-label="상태">' + STATUSES.map(function (s) { return '<button type="button" data-act="st" data-v="' + esc(s) + '" aria-pressed="' + (s === st) + '">' + esc(s) + "</button>"; }).join("") + "</div>" +
+        (st === "완료"
+          ? '<div class="ntf"><button class="btn sms" type="button" data-act="sms">📩 완료 문자(SMS)</button><button class="btn wa" type="button" data-act="wadone">💬 완료 WhatsApp</button></div>'
+          : '<div class="ntf"><button class="btn wa" type="button" data-act="wa">📲 WhatsApp 전달</button></div>') +
         '<textarea data-note placeholder="처리 메모 (예: 자재 입고 후 12/20 방문 예정)" maxlength="1000" aria-label="처리 메모">' + esc(r.adminNote || "") + "</textarea>" +
         '<div class="acts"><button class="btn danger" type="button" data-act="del">삭제</button><button class="btn navy" type="button" data-act="save">저장</button></div></div>';
     }
@@ -588,13 +673,27 @@ var RepairModule = (function () {
     var card = b.closest(".rc"), id = card && card.dataset.id; if (!id) return;
     var act = b.dataset.act;
     if (act === "st") { [].forEach.call(card.querySelectorAll('[data-act="st"]'), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
+    if (act === "wa" || act === "sms" || act === "wadone") {
+      var rec = Data.state.requests.filter(function (x) { return x.id === id; })[0]; if (!rec) return;
+      if (act === "wa") Notify.forwardWork(rec); else if (act === "sms") Notify.sendSms(rec); else Notify.sendWa(rec);
+      return;
+    }
     if (act === "del") { if (!confirm("이 신청 건을 삭제할까요? (복구할 수 없습니다)")) return; Backend.remove(Auth.token(), id).then(function () { toast("삭제했습니다."); return Data.refresh(); }).catch(failAdmin); return; }
     if (act === "save") {
       var cur = card.querySelector('[data-act="st"][aria-pressed="true"]'), status = cur ? cur.dataset.v : "접수", note = card.querySelector("[data-note]").value;
       b.disabled = true;
-      Backend.update(Auth.token(), { id: id, status: status, adminNote: note }).then(function () { toast("저장했습니다. (" + status + ")"); return Data.refresh(); }).catch(failAdmin).then(function () { b.disabled = false; });
+      var prev = (Data.state.requests.filter(function (x) { return x.id === id; })[0] || {}).status;
+      Backend.update(Auth.token(), { id: id, status: status, adminNote: note }).then(function () {
+        toast("저장했습니다. (" + status + ")");
+        return Data.refresh().then(function () { if (status === "완료" && prev !== "완료") { var rec = Data.state.requests.filter(function (x) { return x.id === id; })[0]; if (rec) openDone(rec); } });
+      }).catch(failAdmin).then(function () { b.disabled = false; });
     }
   }
+  var doneRec = null;
+  function openDone(r) { // 상태를 '완료'로 저장한 직후 뜨는 안내 창
+    doneRec = r; $("doneWho").textContent = r.name + " · " + (r.phone || "연락처 없음"); $("doneMsg").textContent = Notify.doneMsg(r); $("doneModal").classList.add("open");
+  }
+  function closeDone() { $("doneModal").classList.remove("open"); doneRec = null; }
   function failAdmin(e) { if (e.message === "UNAUTHORIZED") Auth.logout("관리자 로그인이 만료되었습니다."); else toast("처리하지 못했습니다: " + e.message); }
   function mountHtml() {
     root.innerHTML = '<div class="rbar"><b>📊 하자보수 현황</b></div>' +
@@ -605,6 +704,10 @@ var RepairModule = (function () {
     $("rfZone").onchange = onZone;
     $("rfBld").onchange = function () { var o = this.value === "__other"; $("rfBldOther").style.display = o ? "" : "none"; if (o) $("rfBldOther").focus(); };
     $("rf").onsubmit = submit;
+    $("doneSms").onclick = function () { if (doneRec) Notify.sendSms(doneRec); };
+    $("doneWa").onclick = function () { if (doneRec) Notify.sendWa(doneRec); };
+    $("doneClose").onclick = closeDone;
+    $("doneModal").onclick = function (e) { if (e.target === this) closeDone(); };
     $("rq").oninput = function () { filter.q = this.value.trim(); shown = 30; drawLists(); };
     $("rz").onchange = function () { filter.zone = this.value; shown = 30; drawLists(); };
     $("rrefresh").onclick = function () { Data.refresh().then(function () { toast("새로고침했습니다."); }); };
@@ -684,7 +787,7 @@ $("adminBtn").onclick = function () { if (Auth.isAdmin()) Auth.logout("로그아
 window.addEventListener("hashchange", function () { Router.fromHash(); });
 $("loginCancel").onclick = closeLogin;
 $("loginModal").addEventListener("click", function (e) { if (e.target === this) closeLogin(); });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLogin(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLogin(); var dm = $("doneModal"); if (dm) dm.classList.remove("open"); } });
 $("loginForm").onsubmit = function (e) {
   e.preventDefault(); var ok = $("loginOk"); ok.disabled = true; $("loginErr").textContent = "";
   Auth.login($("loginPw").value).then(function () { closeLogin(); toast("관리자로 로그인했습니다."); }).catch(function (er) { $("loginErr").textContent = er.message; }).then(function () { ok.disabled = false; });
