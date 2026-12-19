@@ -42,6 +42,18 @@ button{cursor:pointer}
 .tab[aria-selected=true] b,.tab[aria-selected=true] small{color:#fff}
 .tab[aria-selected=true] small{opacity:.8}
 .lockmark{position:absolute;top:6px;right:8px;font-size:12px;flex:none}
+/* ===== 1번 시안(한화 네이비·오렌지 기업 포털형): 상태 컬러·포인트 바·배지 (배치·크기는 기존 그대로) ===== */
+.tab.live{border-left:4px solid var(--accent);background:linear-gradient(135deg,#ffffff 65%,#fff7f2 100%)}
+.tab.live b{color:#12315a}
+.tab.live:hover{border-color:#f6b98f;border-left-color:var(--accent)}
+.tab.soon{border:1px dashed #cbd5e1;border-left:4px solid #94a3b8;background:#f8fafc}
+.tab.soon b{color:#12315a}
+.tab.soon small{color:#7b8aa0}
+.tab.soon:hover{border-color:#b8c4d4;border-left-color:#94a3b8}
+.tab .stbadge{position:absolute;top:6px;right:8px;display:inline-block;font-style:normal;font-size:9px;font-weight:800;line-height:1.25;letter-spacing:.3px;padding:2px 6px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.tab .stbadge.live{background:var(--accent);color:#fff}
+.tab .stbadge.soon{background:#e2e8f0;color:#475569}
+.tab.live .lockmark{left:8px;right:auto}
 main{max-width:1200px;margin:0 auto;width:calc(100% - 32px);padding:68px 0 40px}
 /* ===== 상세 화면 상단 바 ===== */
 .topbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:0 12px;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(10,25,50,.25)}
@@ -153,7 +165,7 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 @media(max-width:640px){
  .hero-bg{aspect-ratio:763/306;border-radius:16px}.hero-title{max-width:62%}
  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi b{font-size:22px}
- .nav-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab{gap:2px;padding:9px 6px}.tab:last-child:nth-child(odd){grid-column:1/-1}.tab small{display:none}.lockmark{top:4px;right:6px;font-size:11px}.tab .ic{font-size:20px}.tab b{font-size:12.5px;line-height:1.25}
+ .nav-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tab{gap:2px;padding:9px 6px}.tab:last-child:nth-child(odd){grid-column:1/-1}.tab small{display:none}.lockmark{top:4px;right:6px;font-size:11px}.tab .ic{font-size:20px}.tab b{font-size:12.5px;line-height:1.25}.tab .stbadge{top:4px;right:6px;padding:1px 5px}.tab.live .lockmark{left:6px;top:4px}
  .row2{grid-template-columns:1fr}.card{padding:14px}
 }
 
@@ -823,7 +835,8 @@ function renderTopbar() {
 }
 function renderNav() {
   $("nav").innerHTML = MODULES.map(function (m) {
-    return '<button class="tab" type="button" data-id="' + m.id + '"><span class="ic" aria-hidden="true">' + m.icon + '</span><span style="min-width:0"><b>' + esc(m.label) + "</b><small>" + esc(m.desc) + "</small></span>" + (m.locked ? '<span class="lockmark" aria-hidden="true">' + (Auth.isAdmin() ? "🔓" : "🔒") + "</span>" : "") + "</button>";
+    var soon = ["occupancy", "orgchart", "preventive"].indexOf(m.id) >= 0; // 준비 중 메뉴
+    return '<button class="tab ' + (soon ? "soon" : "live") + '" type="button" data-id="' + m.id + '"><span class="ic" aria-hidden="true">' + m.icon + '</span><span style="min-width:0"><b>' + esc(m.label) + "</b><small>" + esc(m.desc) + "</small></span>" + '<span class="stbadge ' + (soon ? "soon" : "live") + '">' + (soon ? "준비 중" : "LIVE") + "</span>" + (m.locked ? '<span class="lockmark" aria-hidden="true">' + (Auth.isAdmin() ? "🔓" : "🔒") + "</span>" : "") + "</button>";
   }).join("");
 }
 
