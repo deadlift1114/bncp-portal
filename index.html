@@ -547,7 +547,7 @@ var Notify = (function () {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, legacy);
     return legacy();
   }
-  function openUrl(url) { var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; }
+  function openUrl(url) { var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
   function forwardWork(r) { // [📲 WhatsApp 전달]
     var text = workOrder(r), url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
     var p = copy(text); openUrl(url); // 클릭 직후 동기적으로 새 창을 열어 팝업 차단 방지
