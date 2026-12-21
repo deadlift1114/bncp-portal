@@ -925,16 +925,24 @@ function closeLogin() { $("loginModal").classList.remove("open"); }
 var Data = {
   state: { requests: [], counts: { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 }, urgentOpen: 0, loaded: false, error: "", at: null },
   busy: null,
-  refresh: function () {
-    if (this.busy) return this.busy;
+  refresh: function (force) {
     var self = this;
-    this.busy = Backend.list(Auth.token()).then(function (j) {
+    // force 조회는 기존 조회가 끝난 뒤 새 서버 조회를 반드시 한 번 더 수행한다.
+    if (this.busy) {
+      if (!force) return this.busy;
+      return this.busy.catch(function () {}).then(function () { return self.refresh(false); });
+    }
+    var request = Backend.list(Auth.token()).then(function (j) {
       self.state = { requests: j.requests || [], counts: j.counts || {}, urgentOpen: j.urgentOpen || 0, loaded: true, error: "", at: new Date() };
     }).catch(function (e) {
       if (e.message === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); }
       self.state.error = e.message; self.state.loaded = self.state.loaded || false;
-    }).then(function () { self.busy = null; Bus.emit("data"); });
-    return this.busy;
+    }).then(function () {
+      if (self.busy === request) self.busy = null;
+      Bus.emit("data");
+    });
+    this.busy = request;
+    return request;
   }
 };
 
@@ -1114,6 +1122,7 @@ var Notify = (function () {
  * ===================================================================== */
 var RepairModule = (function () {
   var root, shown = 30, pendingRender = false, filter = { q: "", zone: "" }, busy = false, currentPhoto = "";
+  var draftNotes = Object.create(null), savingMap = Object.create(null), queuedSave = Object.create(null);
   function clearPhoto(){currentPhoto="";var f=$("rfPhoto"),p=$("rfPhotoPreview");if(f)f.value="";if(p)p.style.display="none";}
   function compressPhoto(file){return new Promise(function(resolve,reject){if(!file||!/^image\//.test(file.type))return reject(new Error("이미지 파일을 선택해 주세요."));var rd=new FileReader();rd.onerror=function(){reject(new Error("사진을 읽지 못했습니다."));};rd.onload=function(){var im=new Image();im.onerror=function(){reject(new Error("사진 파일을 열 수 없습니다."));};im.onload=function(){var sc=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);var q=.55,data=c.toDataURL("image/jpeg",q);while(data.length>48000&&q>.25){q-=.05;data=c.toDataURL("image/jpeg",q);}if(data.length>48000)return reject(new Error("사진 용량을 48KB 이하로 줄이지 못했습니다. 다른 사진을 선택해 주세요."));resolve(data);};im.src=rd.result;};rd.readAsDataURL(file);});}
 
@@ -1162,7 +1171,8 @@ var RepairModule = (function () {
         (st === "완료"
           ? '<div class="ntf"><button class="btn sms" type="button" data-act="sms">' + esc(t.smsDone) + '</button><button class="btn wa" type="button" data-act="wadone">' + esc(t.waDone) + "</button></div>"
           : '<div class="ntf"><button class="btn wa" type="button" data-act="wa">' + esc(t.waFwd) + "</button></div>") +
-        '<textarea data-note placeholder="' + esc(t.phAdminNote) + '" maxlength="1000" aria-label="' + esc(t.adminNoteLbl) + '">' + esc(r.adminNote || "") + "</textarea>" +
+        '<textarea data-note placeholder="' + esc(t.phAdminNote) + '" maxlength="1000" aria-label="' + esc(t.adminNoteLbl) + '">' + esc(Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? draftNotes[r.id] : (r.adminNote || "")) + "</textarea>" +
+        '<div class="hint" data-save-state aria-live="polite" style="grid-column:1/-1;color:' + (savingMap[r.id] ? '#1f6fb8' : (Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? '#c98a00' : '#188a5c')) + '">' + (savingMap[r.id] ? (LANG === "en" ? "Saving…" : "저장 중…") : (Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? (LANG === "en" ? "Unsaved changes" : "미저장 변경 있음") : (LANG === "en" ? "Saved" : "저장됨"))) + '</div>' +
         '<div class="acts"><button class="btn danger" type="button" data-act="del">' + esc(t.del) + '</button><button class="btn navy" type="button" data-act="save">' + esc(t.save) + "</button></div></div>";
     }
     return h + "</article>";
@@ -1263,22 +1273,68 @@ var RepairModule = (function () {
       if (photoRec && photoRec.photo) photoAction(photoRec.photo, act);
       return;
     }
-    if (act === "st") { [].forEach.call(card.querySelectorAll('[data-act="st"]'), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
+    if (act === "st") {
+      [].forEach.call(card.querySelectorAll('[data-act="st"]'), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      queueCardSave(card, id);
+      return;
+    }
     if (act === "wa" || act === "sms" || act === "wadone") {
       var rec = Data.state.requests.filter(function (x) { return x.id === id; })[0]; if (!rec) return;
       if (act === "wa") Notify.forwardWork(rec); else if (act === "sms") Notify.sendSms(rec); else Notify.sendWa(rec);
       return;
     }
     if (act === "del") { if (!confirm(T().delConfirm)) return; Backend.remove(Auth.token(), id).then(function () { toast(T().deleted); return Data.refresh(); }).catch(failAdmin); return; }
-    if (act === "save") {
-      var cur = card.querySelector('[data-act="st"][aria-pressed="true"]'), status = cur ? cur.dataset.v : "접수", note = card.querySelector("[data-note]").value;
-      b.disabled = true;
-      var prev = (Data.state.requests.filter(function (x) { return x.id === id; })[0] || {}).status;
-      Backend.update(Auth.token(), { id: id, status: status, adminNote: note }).then(function () {
-        toast(T().savedPrefix + dispStatus(status) + T().savedPost);
-        return Data.refresh().then(function () { if (status === "완료" && prev !== "완료") { var rec = Data.state.requests.filter(function (x) { return x.id === id; })[0]; if (rec) openDone(rec); } });
-      }).catch(failAdmin).then(function () { b.disabled = false; });
-    }
+    if (act === "save") { queueCardSave(card, id); }
+  }
+  function setCardSaveState(card, message) {
+    var el = card && card.querySelector("[data-save-state]");
+    if (el) el.textContent = message;
+  }
+  function queueCardSave(card, id) {
+    var cur = card.querySelector('[data-act="st"][aria-pressed="true"]');
+    queuedSave[id] = {
+      status: cur ? cur.dataset.v : "접수",
+      adminNote: (card.querySelector("[data-note]") || {}).value || ""
+    };
+    setCardSaveState(card, LANG === "en" ? "Saving…" : "저장 중…");
+    if (savingMap[id]) return savingMap[id];
+    var task = (async function () {
+      while (queuedSave[id]) {
+        var payload = queuedSave[id];
+        delete queuedSave[id];
+        var before = Data.state.requests.find(function (x) { return x.id === id; }) || {};
+        var prevStatus = before.status;
+        try {
+          var result = await Backend.update(Auth.token(), { id: id, status: payload.status, adminNote: payload.adminNote });
+          var now = new Date().toISOString();
+          var returned = result && (result.request || result.item || result.data) || {};
+          var updated = Object.assign({}, before, returned, {
+            status: payload.status,
+            adminNote: payload.adminNote,
+            updatedAt: returned.updatedAt || now,
+            completedAt: payload.status === "완료" ? (returned.completedAt || before.completedAt || now) : (returned.completedAt || "")
+          });
+          Data.state.requests = Data.state.requests.map(function (x) { return x.id === id ? updated : x; });
+          if (Object.prototype.hasOwnProperty.call(draftNotes, id) && draftNotes[id] === payload.adminNote) delete draftNotes[id];
+          Bus.emit("data");
+          toast(T().savedPrefix + dispStatus(payload.status) + T().savedPost);
+          await Data.refresh(true);
+          if (payload.status === "완료" && prevStatus !== "완료") {
+            var rec = Data.state.requests.find(function (x) { return x.id === id; }) || updated;
+            openDone(rec);
+          }
+        } catch (err) {
+          failAdmin(err);
+          // 실패한 메모는 draftNotes에 유지한다.
+        }
+      }
+    })().finally(function () {
+      delete savingMap[id];
+      var currentCard = $("rlists") && $("rlists").querySelector('.rc[data-id="' + CSS.escape(String(id)) + '"]');
+      if (currentCard) setCardSaveState(currentCard, Object.prototype.hasOwnProperty.call(draftNotes, id) ? (LANG === "en" ? "Unsaved changes" : "미저장 변경 있음") : (LANG === "en" ? "Saved" : "저장됨"));
+    });
+    savingMap[id] = task;
+    return task;
   }
   var doneRec = null;
   function openDone(r) { // 상태를 '완료'로 저장한 직후 뜨는 안내 창
@@ -1308,6 +1364,14 @@ var RepairModule = (function () {
     $("rq").oninput = function () { filter.q = this.value.trim(); shown = 30; drawLists(); };
     $("rz").onchange = function () { filter.zone = this.value; shown = 30; drawLists(); };
     $("rrefresh").onclick = function () { Data.refresh().then(function () { toast(T().refreshed); }); };
+    $("rlists").addEventListener("input", function (e) {
+      if (e.target && e.target.matches("textarea[data-note]")) {
+        var c = e.target.closest(".rc"), id = c && c.dataset.id;
+        if (!id) return;
+        draftNotes[id] = e.target.value;
+        setCardSaveState(c, LANG === "en" ? "Unsaved changes" : "미저장 변경 있음");
+      }
+    });
     $("rlists").onclick = function (e) { if (e.target.id === "moreDone") { shown += 30; drawLists(); $("doneBox").open = true; } else adminAct(e); };
     $("rlists").addEventListener("focusout", function () { setTimeout(function () { if (pendingRender) safeDraw(); }, 150); });
   }
