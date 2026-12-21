@@ -460,7 +460,8 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
       materials: { url: "https://deadlift1114.github.io/maintenance-inventory/", mode: "embed" },
       weather:   { url: "https://deadlift1114.github.io/bncp-weather/",          mode: "embed" },
       dailyLog:  { url: "https://deadlift1114.github.io/daily-log/",             mode: "embed" },
-      orgchart:  { url: "https://deadlift1114.github.io/bncp-orq/",              mode: "embed" }
+      orgchart:  { url: "https://deadlift1114.github.io/bncp-orq/",              mode: "embed" },
+      occupancy: { url: "https://deadlift1114.github.io/bncp-camp/", mode: "embed" }
     }
   };
 
@@ -735,7 +736,7 @@ var STATUS_MAP = {
   "완료": "Completed"
 };
 var MODULE_I18N = {
-  occupancy:  { label: "Camp Occupancy", desc: "Room & zone occupancy (Soon)", longDesc: "Check room and zone occupancy status." },
+  occupancy:  { label: "Camp Occupancy", desc: "Zone & Room Occupancy", longDesc: "Link to the camp occupancy status page by zone and room." },
   orgchart:   { label: "Maintenance Org Chart", desc: "Team pyramid & HR", longDesc: "Link to the Maintenance 6-trade pyramid org chart and HR page." },
   preventive: { label: "Preventive Maintenance", desc: "Routine inspection (Soon)", longDesc: "Check routine inspection and preventive maintenance status." },
   materials:  { label: "Material Inventory", desc: "Stock · In/Out", longDesc: "Link to Maintenance material inventory and stock management." },
@@ -1418,7 +1419,7 @@ var RepairModule = (function () {
  *  7. 모듈 레지스트리 + 라우터  ← 새 메뉴는 여기에 한 줄 추가
  * ===================================================================== */
 var MODULES = [
-  PlaceholderModule({ id: "occupancy", icon: "🏢", label: "캠프 입실 현황", desc: "구역·호실 입실 현황 (준비 중)", longDesc: "구역·호실별 입실 현황을 확인하는 메뉴입니다." }),
+  LinkModule({ id: "occupancy", cfgKey: "occupancy", icon: "🏢", label: "캠프 입실 현황", desc: "구역·호실 입실 현황", longDesc: "구역·호실별 캠프 입실 현황 페이지로 연결됩니다." }),
   LinkModule({ id: "orgchart", cfgKey: "orgchart", icon: "👥", label: "Maintenance 조직도", desc: "팀·파트별 조직도 · 인사", longDesc: "Maintenance 6개 공종 피라미드 조직도 및 인사·평가 관리 페이지로 연결됩니다." }),
   PlaceholderModule({ id: "preventive", icon: "🛡️", label: "캠프 설비 예방 보전 현황", desc: "정기 점검·예방 보전 (준비 중)", longDesc: "캠프 설비의 정기 점검 및 예방 보전 현황을 확인하는 메뉴입니다." }),
   LinkModule({ id: "materials", cfgKey: "materials", icon: "📦", label: "자재 관리 현황", desc: "자재 재고 · 입출고", longDesc: "Maintenance 자재 재고 및 입출고 현황 페이지로 연결됩니다. (향후 본 플랫폼으로 통합 예정)" }),
@@ -1471,7 +1472,7 @@ function renderTopbar() {
 function renderNav() {
   var t = T();
   $("nav").innerHTML = MODULES.map(function (m) {
-    var soon = ["occupancy", "preventive"].indexOf(m.id) >= 0; // 준비 중 메뉴
+    var soon = ["preventive"].indexOf(m.id) >= 0; // 준비 중 메뉴
     var d = dispMod(m);
     return '<button class="tab ' + (soon ? "soon" : "live") + '" type="button" data-id="' + m.id + '"><span class="ic" aria-hidden="true">' + m.icon + '</span><span style="min-width:0"><b>' + esc(d.label) + "</b><small>" + esc(d.desc) + "</small></span>" + '<span class="stbadge ' + (soon ? "soon" : "live") + '">' + (soon ? esc(t.soonBadge) : "LIVE") + "</span>" + (m.locked ? '<span class="lockmark" aria-hidden="true">' + (Auth.isAdmin() ? "🔓" : "🔒") + "</span>" : "") + "</button>";
   }).join("");
