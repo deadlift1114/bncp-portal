@@ -60,6 +60,8 @@ main{max-width:1200px;margin:0 auto;width:calc(100% - 32px);padding:68px 0 40px}
 .topbar .tb-l,.topbar .tb-r{display:flex;align-items:center;gap:8px;min-width:0}
 .topbar .tb-r{justify-content:flex-end}
 .topbar .tb-t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;text-align:center}
+/* 좁은 화면: 우측 버튼 묶음이 1fr 칸보다 넓어 제목 칸을 침범하지 않도록 좌/우는 내용 폭, 가운데 제목만 남는 폭 */
+@media(max-width:900px){.topbar{grid-template-columns:auto minmax(0,1fr) auto}.topbar .tb-t{max-width:100%}}
 .tb-btn{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .tb-btn:hover{background:rgba(255,255,255,.22)}
 .fs-frame{position:fixed;top:52px;left:0;right:0;height:calc(100vh - 52px);height:calc(100dvh - 52px);background:#fff}
