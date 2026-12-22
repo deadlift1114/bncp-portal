@@ -345,6 +345,9 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
   background:linear-gradient(90deg,#0e7490,#6d28d9,#be185d);
   box-shadow:0 0 8px rgba(56,189,248,.45);
 }
+/* ===== 관리자 전용: 생활 안전·예방 안내 문구 수정 버튼 ===== */
+.cat-tip-edit{display:inline-block;margin:0 0 6px 8px;padding:2px 9px;font-size:11.5px;font-weight:800;line-height:1.5;color:#493923;background:#fffaf0;border:1px solid #a99574;border-radius:8px;cursor:pointer;vertical-align:top}
+.cat-tip-edit:hover{border-color:#72502c;background:#fff}
 @media(prefers-reduced-motion:reduce){
   #detail.repair-theme .cat-tip-card,#detail.repair-theme .cat-tip-bubble,#detail.repair-theme .cat-tip-bubble::before,#detail.repair-theme .cat-tip-bubble:after{animation:none}
 }
@@ -419,6 +422,24 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
   <pre id="doneMsg"></pre>
   <div class="ntf2"><button class="btn sms" type="button" id="doneSms">📩 완료 문자(SMS)</button><button class="btn wa" type="button" id="doneWa">💬 완료 WhatsApp</button></div>
   <button class="btn" type="button" id="doneClose" style="width:100%;margin-top:8px">닫기</button>
+ </div>
+</div>
+<div class="modal" id="tipEditModal" role="dialog" aria-modal="true" aria-labelledby="tipEditTitle">
+ <div class="box" style="width:min(560px,100%);max-height:92vh;overflow:auto">
+  <h3 id="tipEditTitle">✏️ 생활 안전·예방 안내 문구 수정</h3>
+  <p class="hint" id="tipEditHint" style="margin:4px 0 4px"></p>
+  <label class="f" for="tipEditItem" id="tipEditItemLbl">안내 대상</label>
+  <select id="tipEditItem"></select>
+  <label class="f" for="tipEditTitleKo" id="tipEditTitleKoLbl">제목 (한국어)</label>
+  <input type="text" id="tipEditTitleKo" maxlength="80">
+  <label class="f" for="tipEditTitleEn" id="tipEditTitleEnLbl">제목 (English)</label>
+  <input type="text" id="tipEditTitleEn" maxlength="120">
+  <label class="f" for="tipEditTextKo" id="tipEditTextKoLbl">본문 (한국어)</label>
+  <textarea id="tipEditTextKo" maxlength="500"></textarea>
+  <label class="f" for="tipEditTextEn" id="tipEditTextEnLbl">본문 (English)</label>
+  <textarea id="tipEditTextEn" maxlength="700"></textarea>
+  <div class="err" id="tipEditErr" role="alert"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" id="tipEditReset">기본값 복원</button><span style="flex:1"></span><button class="btn" type="button" id="tipEditCancel">닫기</button><button class="btn primary" type="button" id="tipEditSave">저장</button></div>
  </div>
 </div>
 <div class="modal" id="photoModal" role="dialog" aria-modal="true" aria-label="문제 사진 크게 보기"><div class="box" style="width:min(900px,100%);padding:10px"><img id="photoLarge" alt="문제 사진 확대" style="display:block;max-width:100%;max-height:80vh;margin:auto;object-fit:contain"><button class="btn" id="photoClose" type="button" style="width:100%;margin-top:8px">닫기</button></div></div>
@@ -620,6 +641,25 @@ var I18N = {
     tipDefaultTitle: "공종을 선택해 주세요",
     tipDefaultText: "왼쪽에서 공종(전기·배관·에어컨·온수기·보일러·건축·기타)을 선택하시면 해당 설비의 안전 수칙과 예방 당부 문구를 안내해 드립니다.",
     tipImgAlt: "안내 캐릭터",
+    tipEdit: "✏️ 문구 수정",
+    tipEditTitle: "✏️ 생활 안전·예방 안내 문구 수정",
+    tipEditHint: "관리자만 수정할 수 있습니다. 저장한 문구는 모든 방문자·기기에 공통 적용됩니다.",
+    tipEditItemLbl: "안내 대상",
+    tipEditItemDefault: "기본 안내 (공종 미선택)",
+    tipEditTitleKoLbl: "제목 (한국어)",
+    tipEditTitleEnLbl: "제목 (English)",
+    tipEditTextKoLbl: "본문 (한국어)",
+    tipEditTextEnLbl: "본문 (English)",
+    tipEditReset: "기본값 복원",
+    tipEditCancel: "닫기",
+    tipEditSave: "저장",
+    tipEditSaving: "저장 중…",
+    tipEditSaved: "안내 문구를 저장했습니다. (모든 방문자·기기에 적용됩니다)",
+    tipEditResetDone: "기본값으로 복원했습니다. (모든 방문자·기기에 적용됩니다)",
+    tipEditSaveFail: "저장하지 못했습니다: ",
+    tipEditErrDeploy: "서버에 안내 문구 저장 기능이 없습니다. Apps Script에 새 Code.gs를 붙여 새 버전으로 배포해 주세요.",
+    tipEditErrTitle: "제목을 입력해 주세요.",
+    tipEditErrText: "본문을 입력해 주세요.",
     errName: "신청자 이름을 입력해 주세요.",
     errPhone: "연락처를 숫자/하이픈 형식으로 입력해 주세요. (예: 0780-000-0000)",
     errTeam: "팀 명을 선택해 주세요.",
@@ -696,6 +736,25 @@ var I18N = {
     tipDefaultTitle: "Select a trade",
     tipDefaultText: "Choose a trade on the left (Electrical, Plumbing, Air Conditioner, Water Heater, Boiler, Architecture, Other) to view safety and preventive tips.",
     tipImgAlt: "Guide character",
+    tipEdit: "✏️ Edit Text",
+    tipEditTitle: "✏️ Edit Safety & Care Tips",
+    tipEditHint: "Admins only. Saved texts apply to all visitors and devices.",
+    tipEditItemLbl: "Tip to edit",
+    tipEditItemDefault: "Default (no trade selected)",
+    tipEditTitleKoLbl: "Title (Korean)",
+    tipEditTitleEnLbl: "Title (English)",
+    tipEditTextKoLbl: "Body (Korean)",
+    tipEditTextEnLbl: "Body (English)",
+    tipEditReset: "Restore Defaults",
+    tipEditCancel: "Close",
+    tipEditSave: "Save",
+    tipEditSaving: "Saving…",
+    tipEditSaved: "Tip text saved. (Applied to all visitors and devices.)",
+    tipEditResetDone: "Restored to default. (Applied to all visitors and devices.)",
+    tipEditSaveFail: "Could not save: ",
+    tipEditErrDeploy: "The server has no tip-saving action yet. Paste the new Code.gs into Apps Script and deploy a new version.",
+    tipEditErrTitle: "Please enter a title.",
+    tipEditErrText: "Please enter the body text.",
     errName: "Please enter the requester's name.",
     errPhone: "Please enter a phone number using digits and hyphens. (e.g. 0780-000-0000)",
     errTeam: "Please select a team.",
@@ -870,7 +929,9 @@ var Remote = {
   submit: function (d) { return this.call("POST", "submit", d); },
   login: function (pw) { return this.call("POST", "login", { password: pw }); },
   update: function (token, d) { return this.call("POST", "update", d, token); },
-  remove: function (token, id) { return this.call("POST", "remove", { id: id }, token); }
+  remove: function (token, id) { return this.call("POST", "remove", { id: id }, token); },
+  tips: function () { return this.call("GET", "tips"); },
+  saveTips: function (token, tips) { return this.call("POST", "saveTips", { tips: tips }, token); }
 };
 var Demo = { key: "bncp.demo.repairs",
   all: function () { return lsGet(this.key, []); },
@@ -900,6 +961,11 @@ var Demo = { key: "bncp.demo.repairs",
   remove: function (token, id) {
     if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
     lsSet(this.key, this.all().filter(function (x) { return x.id !== id; })); return Promise.resolve({ ok: true });
+  },
+  tips: function () { return Promise.resolve({ ok: true, tips: null }); }, // DEMO: 서버 없음 — 브라우저 localStorage 값 유지
+  saveTips: function (token, tips) {
+    if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
+    lsSet("bncp.repairTips", tips || {}); return Promise.resolve({ ok: true, tips: tips || {} });
   }
 };
 var Backend = LIVE ? Remote : Demo;
@@ -1124,6 +1190,35 @@ var Notify = (function () {
 var RepairModule = (function () {
   var root, shown = 30, pendingRender = false, filter = { q: "", zone: "" }, busy = false, currentPhoto = "";
   var draftNotes = Object.create(null), savingMap = Object.create(null), queuedSave = Object.create(null);
+  var TIP_KEY = "bncp.repairTips", tipOverrides = lsGet(TIP_KEY, {});
+  if (!tipOverrides || typeof tipOverrides !== "object" || Object.prototype.toString.call(tipOverrides) === "[object Array]") tipOverrides = {};
+  function normalizeTips(src) { // 서버·로컬 저장값 검증: 기본("")+7개 공종, 한/영 제목·본문 문자열만 허용
+    var out = {};
+    if (!src || typeof src !== "object" || Object.prototype.toString.call(src) === "[object Array]") return out;
+    [""].concat(CATS).forEach(function (k) {
+      var e = src[k]; if (!e || typeof e !== "object" || Object.prototype.toString.call(e) === "[object Array]") return;
+      var o = {}, has = false;
+      [["ko", 80, 500], ["en", 120, 700]].forEach(function (sp) {
+        var x = e[sp[0]]; if (!x || typeof x !== "object") return;
+        var ti = typeof x.title === "string" ? x.title.slice(0, sp[1]) : "", tx = typeof x.text === "string" ? x.text.slice(0, sp[2]) : "";
+        if (!ti && !tx) return;
+        o[sp[0]] = { title: ti, text: tx }; has = true;
+      });
+      if (has) out[k] = o;
+    });
+    return out;
+  }
+  function applyTips(tips) { // 서버 저장본을 메모리+localStorage 캐시에 반영하고 카드 즉시 갱신
+    tipOverrides = normalizeTips(tips);
+    lsSet(TIP_KEY, tipOverrides);
+    if ($("catTipCard")) updateCatTip(currentCat());
+  }
+  function syncTips() { // GET ?action=tips → 캐시·카드 반영. 구버전 Code.gs(unknown action)·오프라인은 조용히 기존 값 유지
+    return Backend.tips().then(function (j) {
+      if (j && j.tips && typeof j.tips === "object") applyTips(j.tips);
+      return j;
+    }).catch(function () { return null; });
+  }
   function clearPhoto(){currentPhoto="";var f=$("rfPhoto"),p=$("rfPhotoPreview");if(f)f.value="";if(p)p.style.display="none";}
   function compressPhoto(file){return new Promise(function(resolve,reject){if(!file||!/^image\//.test(file.type))return reject(new Error("이미지 파일을 선택해 주세요."));var rd=new FileReader();rd.onerror=function(){reject(new Error("사진을 읽지 못했습니다."));};rd.onload=function(){var im=new Image();im.onerror=function(){reject(new Error("사진 파일을 열 수 없습니다."));};im.onload=function(){var sc=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);var q=.55,data=c.toDataURL("image/jpeg",q);while(data.length>48000&&q>.25){q-=.05;data=c.toDataURL("image/jpeg",q);}if(data.length>48000)return reject(new Error("사진 용량을 48KB 이하로 줄이지 못했습니다. 다른 사진을 선택해 주세요."));resolve(data);};im.src=rd.result;};rd.readAsDataURL(file);});}
 
@@ -1193,10 +1288,12 @@ var RepairModule = (function () {
     var h = "";
     if (S.error && !S.loaded) h += '<div class="empty">' + esc(t.loadFail) + " " + esc(S.error) + "</div>";
     else {
-      h += '<div class="sec-title">' + esc(t.openTitle) + ' <span class="cnt">' + open.length + esc(t.countUnit) + "</span></div>";
+      var openOpen = $("openBox") ? $("openBox").open : false;
+      var doneOpen = $("doneBox") ? $("doneBox").open : false;
+      h += '<details class="done" id="openBox"' + (openOpen ? " open" : "") + "><summary>" + esc(t.openTitle) + ' <span class="cnt">' + open.length + esc(t.countUnit) + "</span></summary>";
       h += open.length ? open.map(cardHtml).join("") : '<div class="empty">' + esc(S.requests.length ? t.emptyNoMatch : t.emptyOpen) + "</div>";
-      var open_ = $("doneBox") ? $("doneBox").open : false;
-      h += '<details class="done" id="doneBox"' + (open_ ? " open" : "") + "><summary>" + esc(t.doneTitle) + ' <span class="cnt">' + doneTotal + esc(t.countUnit) + "</span></summary>";
+      h += "</details>";
+      h += '<details class="done" id="doneBox"' + (doneOpen ? " open" : "") + "><summary>" + esc(t.doneTitle) + ' <span class="cnt">' + doneTotal + esc(t.countUnit) + "</span></summary>";
       h += done.length ? done.slice(0, shown).map(cardHtml).join("") : '<div class="empty">' + esc(t.emptyDone) + "</div>";
       if (done.length > shown) h += '<button class="btn" id="moreDone" type="button" style="width:100%">' + esc(t.moreDone(done.length - shown)) + "</button>";
       if (!filter.q && !filter.zone && doneTotal > done.length) h += '<div class="hint" style="text-align:center;margin-top:6px">' + esc(t.recentNote(done.length)) + "</div>";
@@ -1218,6 +1315,7 @@ var RepairModule = (function () {
     return '<aside class="cat-tip-card" id="catTipCard" aria-live="polite">' +
       '<div class="cat-tip-bubble">' +
         '<span class="cat-tip-badge">' + esc(t.tipBadge) + '</span>' +
+        '<span id="catTipAdminSlot"></span>' +
         '<h3 class="cat-tip-title" id="catTipTitle">' + esc(t.tipDefaultTitle) + '</h3>' +
         '<p class="cat-tip-text" id="catTipText">' + esc(t.tipDefaultText) + '</p>' +
       '</div>' +
@@ -1225,16 +1323,114 @@ var RepairModule = (function () {
     '</aside>';
   }
 
+  function tipCatLabel(cat, lang) { return lang === "en" ? (CAT_MAP[cat] || cat) : cat; }
+  function tipDefault(item, lang) { // 내장 기본 문구(수정 전 원문) — "기본값 복원"의 기준
+    var l = lang === "en" ? "en" : "ko", packs = I18N[l];
+    if (!item || !CAT_TIPS[item]) return { title: packs.tipDefaultTitle, text: packs.tipDefaultText };
+    var c = CAT_TIPS[item];
+    return { title: tipCatLabel(item, l) + (l === "en" ? " · Safety Tip" : " · 안전·예방 당부"), text: (l === "en" ? c.en : c.ko) || c.ko || "" };
+  }
+  function tipKey(item) { return (item && CAT_TIPS[item]) ? item : ""; }
+  function tipValue(item, lang) { // 관리자 저장값(localStorage) 우선, 없으면 기본 문구
+    var key = tipKey(item), l = lang === "en" ? "en" : "ko", d = tipDefault(key, l);
+    var o = (tipOverrides[key] && tipOverrides[key][l]) || {};
+    return {
+      title: typeof o.title === "string" && o.title !== "" ? o.title : d.title,
+      text: typeof o.text === "string" && o.text !== "" ? o.text : d.text
+    };
+  }
+  function currentCat() { var c = document.querySelector("#rfCat input:checked"); return c && CAT_TIPS[c.value] ? c.value : ""; }
   function updateCatTip(cat) {
     var ti = $("catTipTitle"), tx = $("catTipText"); if (!ti || !tx) return;
-    var t = T();
-    if (!cat || !CAT_TIPS[cat]) {
-      ti.textContent = t.tipDefaultTitle;
-      tx.textContent = t.tipDefaultText;
-      return;
+    var v = tipValue(tipKey(cat), LANG);
+    ti.textContent = v.title;
+    tx.textContent = v.text;
+  }
+  function syncTipEdit() { // 관리자 로그인 상태에서만 [문구 수정] 버튼 표시
+    var slot = $("catTipAdminSlot"); if (!slot) return;
+    if (Auth.isAdmin()) {
+      var b = $("catTipEditBtn");
+      if (!b) {
+        slot.innerHTML = '<button class="cat-tip-edit" type="button" id="catTipEditBtn"></button>';
+        b = $("catTipEditBtn");
+        if (b) b.onclick = openTipEdit;
+      }
+      b.textContent = T().tipEdit;
+    } else {
+      slot.innerHTML = "";
+      closeTipEdit();
     }
-    ti.textContent = dispCat(cat) + (LANG === "en" ? " · Safety Tip" : " · 안전·예방 당부");
-    tx.textContent = CAT_TIPS[cat][LANG] || CAT_TIPS[cat].ko;
+  }
+  function syncTipEditLang() {
+    var t = T();
+    if ($("tipEditTitle")) $("tipEditTitle").textContent = t.tipEditTitle;
+    if ($("tipEditHint")) $("tipEditHint").textContent = t.tipEditHint;
+    if ($("tipEditItemLbl")) $("tipEditItemLbl").textContent = t.tipEditItemLbl;
+    if ($("tipEditTitleKoLbl")) $("tipEditTitleKoLbl").textContent = t.tipEditTitleKoLbl;
+    if ($("tipEditTitleEnLbl")) $("tipEditTitleEnLbl").textContent = t.tipEditTitleEnLbl;
+    if ($("tipEditTextKoLbl")) $("tipEditTextKoLbl").textContent = t.tipEditTextKoLbl;
+    if ($("tipEditTextEnLbl")) $("tipEditTextEnLbl").textContent = t.tipEditTextEnLbl;
+    if ($("tipEditReset")) $("tipEditReset").textContent = t.tipEditReset;
+    if ($("tipEditCancel")) $("tipEditCancel").textContent = t.tipEditCancel;
+    if ($("tipEditSave")) $("tipEditSave").textContent = t.tipEditSave;
+    var sel = $("tipEditItem");
+    if (sel) {
+      var cur = sel.value;
+      sel.innerHTML = '<option value="">' + esc(t.tipEditItemDefault) + '</option>' + CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(dispCat(c)) + '</option>'; }).join("");
+      if (cur && CATS.indexOf(cur) >= 0) sel.value = cur;
+    }
+  }
+  function fillTipEditFields(item) {
+    var key = tipKey(item), ko = tipValue(key, "ko"), en = tipValue(key, "en");
+    $("tipEditTitleKo").value = ko.title; $("tipEditTitleEn").value = en.title;
+    $("tipEditTextKo").value = ko.text; $("tipEditTextEn").value = en.text;
+    $("tipEditErr").textContent = "";
+  }
+  function openTipEdit() {
+    if (!Auth.isAdmin()) return;
+    syncTipEditLang();
+    var cur = currentCat();
+    $("tipEditItem").value = cur;
+    fillTipEditFields(cur);
+    $("tipEditModal").classList.add("open");
+  }
+  function closeTipEdit() { var m = $("tipEditModal"); if (m) m.classList.remove("open"); }
+  function tipSaveBusy(busy) {
+    var t = T(), s = $("tipEditSave"), r = $("tipEditReset");
+    if (s) { s.disabled = busy; s.textContent = busy ? t.tipEditSaving : t.tipEditSave; }
+    if (r) r.disabled = busy;
+  }
+  function persistTips(next, okMsg, afterOk) { // 관리자 토큰으로 POST saveTips → 성공 시에만 화면·캐시 반영
+    var t = T(), err = $("tipEditErr"); if (err) err.textContent = "";
+    tipSaveBusy(true);
+    return Backend.saveTips(Auth.token(), next).then(function (j) {
+      applyTips((j && j.tips && typeof j.tips === "object") ? j.tips : next);
+      if (afterOk) afterOk();
+      toast(okMsg);
+      return j;
+    }).catch(function (e) {
+      var msg = (e && e.message) ? e.message : "";
+      if (msg === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
+      if (err) err.textContent = t.tipEditSaveFail + (msg === "unknown action" ? t.tipEditErrDeploy : msg);
+    }).then(function () { tipSaveBusy(false); });
+  }
+  function saveTipEdit() {
+    var t = T(), item = tipKey($("tipEditItem").value);
+    var tko = $("tipEditTitleKo").value.trim(), ten = $("tipEditTitleEn").value.trim();
+    var bko = $("tipEditTextKo").value.trim(), ben = $("tipEditTextEn").value.trim();
+    if (!tko || !ten) { $("tipEditErr").textContent = t.tipEditErrTitle; return; }
+    if (!bko || !ben) { $("tipEditErr").textContent = t.tipEditErrText; return; }
+    var dko = tipDefault(item, "ko"), den = tipDefault(item, "en");
+    var next = {}; Object.keys(tipOverrides).forEach(function (k) { next[k] = tipOverrides[k]; });
+    if (tko === dko.title && ten === den.title && bko === dko.text && ben === den.text) delete next[item];
+    else next[item] = { ko: { title: tko, text: bko }, en: { title: ten, text: ben } };
+    persistTips(next, t.tipEditSaved, function () { closeTipEdit(); });
+  }
+  function resetTipEdit() {
+    var item = tipKey($("tipEditItem").value);
+    var next = {}; Object.keys(tipOverrides).forEach(function (k) { next[k] = tipOverrides[k]; });
+    delete next[item];
+    persistTips(next, T().tipEditResetDone, function () { fillTipEditFields(item); });
   }
 
   function onZone() {
@@ -1351,6 +1547,13 @@ var RepairModule = (function () {
       '<div class="repair-right"><div class="card"><div class="listhead"><input type="text" id="rq" placeholder="' + esc(t.phSearch) + '" aria-label="' + esc(t.lblSearch) + '"><select id="rz" aria-label="' + esc(t.lblZoneFilter) + '"><option value="">' + esc(t.allZones) + '</option>' + ZONES.map(function (z) { return '<option value="' + esc(z.id) + '">' + esc(dispZone(z.id, z.name)) + '</option>'; }).join("") + '</select><button class="btn" id="rrefresh" type="button">' + esc(t.refresh) + '</button></div><div class="hint" id="rstamp" style="margin:-4px 0 4px"></div><div id="rlists"></div></div>' + tipCardHtml() + '</div></div>';
     renderKpi();
     $("rfCat").addEventListener("change", function (e) { if (e.target && e.target.name === "cat") updateCatTip(e.target.value); });
+    $("tipEditItem").onchange = function () { fillTipEditFields(this.value); };
+    $("tipEditSave").onclick = saveTipEdit;
+    $("tipEditReset").onclick = resetTipEdit;
+    $("tipEditCancel").onclick = closeTipEdit;
+    $("tipEditModal").onclick = function (e) { if (e.target === this) closeTipEdit(); };
+    syncTipEdit();
+    syncTipEditLang();
     $("rfZone").onchange = onZone;
     $("rfTeam").onchange=function(){var other=this.value==="기타(직접 입력)";$("rfTeamOther").style.display=other?"":"none";if(other)$("rfTeamOther").focus();};
     $("rfPhoto").onchange=function(){var file=this.files&&this.files[0];if(!file){clearPhoto();return;}$("rfPhotoInfo").textContent=T().photoCompress;compressPhoto(file).then(function(data){currentPhoto=data;$("rfPhotoImg").src=data;$("rfPhotoPreview").style.display="flex";$("rfPhotoInfo").textContent=Math.round(data.length*.75/1024)+T().photoSize;}).catch(function(e){clearPhoto();$("rfErr").textContent=e.message;});};
@@ -1364,7 +1567,7 @@ var RepairModule = (function () {
     $("doneModal").onclick = function (e) { if (e.target === this) closeDone(); };
     $("rq").oninput = function () { filter.q = this.value.trim(); shown = 30; drawLists(); };
     $("rz").onchange = function () { filter.zone = this.value; shown = 30; drawLists(); };
-    $("rrefresh").onclick = function () { Data.refresh().then(function () { toast(T().refreshed); }); };
+    $("rrefresh").onclick = function () { Promise.all([Data.refresh(), syncTips()]).then(function () { toast(T().refreshed); }); };
     $("rlists").addEventListener("input", function (e) {
       if (e.target && e.target.matches("textarea[data-note]")) {
         var c = e.target.closest(".rc"), id = c && c.dataset.id;
@@ -1385,6 +1588,7 @@ var RepairModule = (function () {
       detail: $("rfDetail").value,
       urg: (document.querySelector("#rfUrg input:checked") || {}).value || "일반",
       err: $("rfErr").textContent,
+      openOpen: $("openBox") ? $("openBox").open : false,
       doneOpen: $("doneBox") ? $("doneBox").open : false,
       photo: currentPhoto, q: filter.q, zoneF: filter.zone
     };
@@ -1405,14 +1609,16 @@ var RepairModule = (function () {
     updateCatTip(keep.cat || "");
     $("rq").value = keep.q; $("rz").value = keep.zoneF;
     drawLists();
+    if (keep.openOpen && $("openBox")) $("openBox").open = true;
     if (keep.doneOpen && $("doneBox")) $("doneBox").open = true;
     Data.refresh();
   }
   return { id: "repair", icon: "🔧", label: "하자보수 신청란", desc: "수리 접수 · 진행/완료 현황", locked: false,
-    mount: function (el) { root = el; shown = 30; mountHtml(); drawLists(); Data.refresh(); },
+    mount: function (el) { root = el; shown = 30; mountHtml(); drawLists(); Data.refresh(); syncTips(); },
+    syncTips: syncTips,
     relang: relang,
     onData: function () { if (root && $("rlists")) { renderKpi(); safeDraw(); } },
-    onAuth: function () { if (root && $("rlists")) { drawLists(); Data.refresh(); } } };
+    onAuth: function () { if (root && $("rlists")) { drawLists(); syncTipEdit(); Data.refresh(); } } };
 })();
 
 /* =====================================================================
@@ -1503,6 +1709,7 @@ Hero.init();
 renderNav();
 Router.fromHash();
 Data.refresh();
+if (RepairModule && RepairModule.syncTips) RepairModule.syncTips();
 setInterval(function () { if (!document.hidden) Data.refresh(); }, Math.max(15, +CFG.pollSeconds || 60) * 1000);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) Data.refresh(); });
 }
