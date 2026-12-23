@@ -364,6 +364,26 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 /* ===== 관리자 전용: 일일 작업일보 취합창 (하자보수 신청란 내부) ===== */
 #dailyReportSlot:empty{display:none}
 .dr-card{margin:0 0 16px}
+#detail .dr-card#dailyReportCard{padding:0;overflow:visible}
+#dailyReportCard>summary.dr-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;font-weight:800;font-size:16.5px;line-height:1.35;color:#2b2118;user-select:none;min-width:0}
+#dailyReportCard>summary.dr-summary::-webkit-details-marker{display:none}
+#dailyReportCard>summary.dr-summary::before{content:"▸";transition:transform .15s;display:inline-block;flex:none;color:#72502c}
+#dailyReportCard[open]>summary.dr-summary::before{transform:rotate(90deg)}
+#dailyReportCard>summary.dr-summary:focus-visible{outline:2px solid #72502c;outline-offset:-2px}
+#dailyReportCard[open]>summary.dr-summary{border-bottom:1px dashed #a99574}
+.dr-sum-title{font-weight:800;min-width:0}
+.dr-sum-badges{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.dr-sumbadge{font-size:11.5px;font-weight:800;line-height:1.5;border-radius:999px;padding:2px 9px;background:#fff3e0;border:1px solid #f0d4ac;color:#8a5a1a;white-space:nowrap}
+.dr-sumbadge.rep{background:#eaf6ef;border-color:#bfe0cc;color:#11704a}
+.dr-sumbadge.tcn{background:#eef5fc;border-color:#cfe2f4;color:#274463}
+.dr-sum-toggle{margin-left:auto;font-size:12px;font-weight:800;color:#72502c;white-space:nowrap}
+.dr-card>.dr-body{padding:14px 18px 18px;min-width:0}
+@media(max-width:760px){
+  #detail .dr-card#dailyReportCard{padding:0}
+  #dailyReportCard>summary.dr-summary{padding:12px 13px;font-size:14.5px;gap:6px}
+  .dr-sum-badges{gap:4px}
+  .dr-card>.dr-body{padding:12px 13px 14px}
+}
 .dr-card .dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .dr-card .dr-head h2{margin:0}
 .dr-card .dr-head .hint{margin-top:3px}
@@ -1845,6 +1865,8 @@ var DailyReport = (function () {
   var DRT = {
     ko: {
       title: "📋 일일 작업일보 취합",
+      openBar: "클릭하여 열기 ▾", closeBar: "클릭하여 접기 ▴",
+      sumRepair: "당일 접수", sumTcn: "TCN", sumUnit: "건", sumLoading: "불러오는 중…",
       sub: "선택한 날짜의 하자보수 접수~완료 내역과 TCN 제출 내역을 자동 취합합니다. (관리자 전용)",
       date: "날짜", reload: "↻ 새로고침", save: "💾 저장", print: "🖨️ A4 인쇄",
       saving: "저장 중…", stateLoading: "불러오는 중…", stateSaved: "저장됨", stateDirty: "미저장 변경 있음", stateIdle: "", stateNew: "새 보고서 — 저장 전",
@@ -1882,6 +1904,8 @@ var DailyReport = (function () {
     },
     en: {
       title: "📋 Daily Work Report (Admin)",
+      openBar: "Click to open ▾", closeBar: "Click to close ▴",
+      sumRepair: "Same-day requests", sumTcn: "TCN", sumUnit: "", sumLoading: "Loading…",
       sub: "Auto-collects repair requests submitted~completed on the selected date and TCN field entries. (Admins only)",
       date: "Date", reload: "↻ Reload", save: "💾 Save", print: "🖨️ A4 Print",
       saving: "Saving…", stateLoading: "Loading…", stateSaved: "Saved", stateDirty: "Unsaved changes", stateIdle: "", stateNew: "New report — not saved",
@@ -1926,9 +1950,12 @@ var DailyReport = (function () {
   }
 
   function blankForm() { return { weather: "", tcnDay: 0, tcnNight: 0, localDay: 0, localNight: 0, pmNotes: "", specialIssue: "", nightWork: "", dailyActionNote: "", signDraft: "", signApprove: "" }; }
+  var OPEN_KEY = "bncp.dailyReport.open";
+  function readOpen() { try { return sessionStorage.getItem(OPEN_KEY) === "1"; } catch (e) { return false; } }
+  function writeOpen(v) { try { if (v) sessionStorage.setItem(OPEN_KEY, "1"); else sessionStorage.removeItem(OPEN_KEY); } catch (e) {} }
   var ST = {
     date: "", loadedFor: "", data: null, repair: null, logs: [], tcnSummary: null, saved: null,
-    dirty: false, loading: false, saving: false, weatherBusy: false, trBusy: false, lastError: "", seq: 0, form: blankForm(), orig: {}
+    dirty: false, loading: false, saving: false, weatherBusy: false, trBusy: false, lastError: "", seq: 0, form: blankForm(), orig: {}, open: readOpen()
   };
   function pad2(n) { return String(n).padStart(2, "0"); }
   function todayStr() { var p = tzParts(new Date()); return p.y + "-" + pad2(p.m) + "-" + pad2(p.d); }
@@ -1944,7 +1971,11 @@ var DailyReport = (function () {
   }
   function html() {
     var u = tcnUrl();
-    return '<div class="card dr-card" id="dailyReportCard">' +
+    return '<details class="card dr-card" id="dailyReportCard"' + (ST.open ? " open" : "") + '>' +
+      '<summary class="dr-summary" id="drSummary"><span class="dr-sum-title">' + esc(tx("title")) + '</span>' +
+      '<span class="dr-sum-badges" id="drSummaryBadges"></span>' +
+      '<span class="dr-sum-toggle" id="drSummaryToggle">' + esc(ST.open ? tx("closeBar") : tx("openBar")) + '</span></summary>' +
+      '<div class="dr-body">' +
       '<div class="dr-head"><div><h2>' + esc(tx("title")) + '</h2><div class="hint">' + esc(tx("sub")) + '</div></div>' +
       '<div class="dr-head-act"><button class="btn sm" type="button" id="drTranslateBtn">' + esc(tx("translateBtn")) + '</button><button class="btn navy" type="button" id="drSaveBtn">' + esc(tx("save")) + '</button><button class="btn primary" type="button" id="drPrintBtn">' + esc(tx("print")) + '</button></div></div>' +
       '<div class="dr-toolbar"><label for="drDate">' + esc(tx("date")) + ' <input type="date" id="drDate" value="' + esc(ST.date) + '"></label>' +
@@ -1972,7 +2003,25 @@ var DailyReport = (function () {
       '<div class="dr-sec"><h3>' + esc(tx("sign")) + '</h3><div class="dr-sign-grid">' +
         signInput("drSignDraft", "signDraft", tx("signDraft")) + signInput("drSignApprove", "signApprove", tx("signApprove")) + '</div>' +
         '<div class="dr-print-hint">' + esc(tx("printHint")) + '</div></div>' +
-    '</div>';
+      '</div>' +
+    '</details>';
+  }
+
+  function renderSummary() {
+    var card = $("dailyReportCard"); if (card) ST.open = !!card.open;
+    var tg = $("drSummaryToggle"); if (tg) tg.textContent = ST.open ? tx("closeBar") : tx("openBar");
+    var box = $("drSummaryBadges"); if (!box) return;
+    var d = ST.date || todayStr();
+    var loaded = !!(ST.data && ST.loadedFor === d);
+    var h = '<span class="dr-sumbadge" data-drsum="date">' + esc(d) + '</span>';
+    if (loaded) {
+      var c = (ST.repair && ST.repair.counts) || {};
+      h += '<span class="dr-sumbadge rep" data-drsum="repair">' + esc(tx("sumRepair")) + ' ' + (c.total || 0) + esc(tx("sumUnit")) + '</span>';
+      h += '<span class="dr-sumbadge tcn" data-drsum="tcn">' + esc(tx("sumTcn")) + ' ' + ((ST.logs || []).length) + esc(tx("sumUnit")) + '</span>';
+    } else {
+      h += '<span class="dr-sumbadge" data-drsum="loading">' + esc(tx("sumLoading")) + '</span>';
+    }
+    box.innerHTML = h;
   }
 
   function renderBnNotes() {
@@ -2191,7 +2240,7 @@ var DailyReport = (function () {
           ST.dirty = true;
         }
       }
-      applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox();
+      applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox(); renderSummary();
       setState(ST.dirty ? "dirty" : "saved");
       if (!ST.form.weather) fetchWeather(false);
       else setWeatherStat(ST.saved ? tx("weatherSaved") : "", !!ST.saved);
@@ -2200,6 +2249,7 @@ var DailyReport = (function () {
       ST.loading = false;
       if (e && e.message === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
       ST.lastError = e && e.message ? e.message : String(e);
+      renderSummary();
       setState("err", tx("loadFail") + (ST.lastError === "unknown action" ? tx("deployOld") : ST.lastError));
     });
   }
@@ -2324,8 +2374,10 @@ var DailyReport = (function () {
 
   /* ---------- 이벤트 바인딩 ---------- */
   function bind() {
+    var card = $("dailyReportCard");
+    if (card) card.addEventListener("toggle", function () { ST.open = !!card.open; writeOpen(ST.open); renderSummary(); });
     var d = $("drDate");
-    if (d) d.onchange = function () { var v = this.value; if (!v) { this.value = ST.date; return; } ST.date = v; ST.dirty = false; ST.loadedFor = ""; load(false); };
+    if (d) d.onchange = function () { var v = this.value; if (!v) { this.value = ST.date; return; } ST.date = v; ST.dirty = false; ST.loadedFor = ""; renderSummary(); load(false); };
     var rb = $("drReloadBtn"); if (rb) rb.onclick = function () { ST.loadedFor = ""; load(false); };
     var wb = $("drWeatherBtn"); if (wb) wb.onclick = function () { fetchWeather(true); };
     var sb = $("drSaveBtn"); if (sb) sb.onclick = save;
@@ -2354,7 +2406,7 @@ var DailyReport = (function () {
     if (!Auth.isAdmin()) {
       slot.innerHTML = "";
       var pa = $("drPrintArea"); if (pa) pa.innerHTML = "";
-      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.form = blankForm();
+      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.form = blankForm(); ST.open = false; writeOpen(false);
       document.documentElement.classList.remove("dr-printing"); document.body.classList.remove("dr-printing");
       return;
     }
@@ -2362,12 +2414,12 @@ var DailyReport = (function () {
     var keepForm = ST.dirty && ST.loadedFor === ST.date && !!ST.data;
     slot.innerHTML = html();
     bind();
-    applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox();
+    applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox(); renderSummary();
     setState(keepForm ? "dirty" : "loading");
     load(keepForm);
   }
 
-  return { sync: sync, refresh: function () { if (Auth.isAdmin()) load(false); }, save: save, openPrint: openPrint, buildPrintSheet: buildPrintSheet, translateBn: translateBnFields, _state: ST, _today: todayStr };
+  return { sync: sync, close: function () { ST.open = false; writeOpen(false); }, refresh: function () { if (Auth.isAdmin()) load(false); }, save: save, openPrint: openPrint, buildPrintSheet: buildPrintSheet, translateBn: translateBnFields, _state: ST, _today: todayStr };
 })();
 
 /* =====================================================================
@@ -2460,7 +2512,7 @@ $("loginForm").onsubmit = function (e) {
   e.preventDefault(); var ok = $("loginOk"); ok.disabled = true; $("loginErr").textContent = "";
   Auth.login($("loginPw").value).then(function () { closeLogin(); toast(T().loggedIn); }).catch(function (er) { $("loginErr").textContent = er.message; }).then(function () { ok.disabled = false; });
 };
-Bus.on("auth", function () { renderNav(); renderTopbar(); if (Router.cur && Router.cur.onAuth) Router.cur.onAuth(); });
+Bus.on("auth", function () { if (!Auth.isAdmin() && typeof DailyReport !== "undefined") DailyReport.close(); renderNav(); renderTopbar(); if (Router.cur && Router.cur.onAuth) Router.cur.onAuth(); });
 Bus.on("data", function () { if (Router.cur && Router.cur.onData) Router.cur.onData(); });
 
 function boot() {
