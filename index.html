@@ -416,6 +416,9 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 .dr-tcn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .dr-tcn-sum{font-size:12px;font-weight:800;color:#403321}
 .dr-log{border:1px solid #b49d76;background:rgba(255,252,245,.72);border-radius:9px;padding:8px 10px;margin-top:6px;font-size:12.5px;color:#403321;line-height:1.5}
+.dr-log-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dr-log-top .dr-log-h{flex:1 1 auto;min-width:0}
+.dr-log-del{flex:none;white-space:nowrap;font-size:11.5px;padding:4px 10px;line-height:1.35}
 .dr-log-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800}
 .dr-log-shift{font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 8px;border:1px solid #e0c9a6;background:#fff3e0;color:#8a4a0a}
 .dr-log-shift.night{background:#f3edff;border-color:#d8c9f3;color:#4b2a86}
@@ -1111,6 +1114,7 @@ var Remote = {
   login: function (pw) { return this.call("POST", "login", { password: pw }); },
   update: function (token, d) { return this.call("POST", "update", d, token); },
   remove: function (token, id) { return this.call("POST", "remove", { id: id }, token); },
+  deleteDailyTcn: function (token, id, date) { return this.call("POST", "deleteDailyTcn", { id: id, date: date || "" }, token); },
   tips: function () { return this.call("GET", "tips"); },
   saveTips: function (token, tips) { return this.call("POST", "saveTips", { tips: tips }, token); },
   dailyReport: function (token, date) {
@@ -1187,7 +1191,18 @@ var Demo = { key: "bncp.demo.repairs",
     all[d.date] = rec; lsSet("bncp.demo.dailyReports", all);
     return Promise.resolve({ ok: true, date: d.date, updatedAt: now, saved: rec });
   },
-  translateBn: function (text) { return Promise.resolve({ ok: true, text: String(text == null ? "" : text), translated: false }); }
+  translateBn: function (text) { return Promise.resolve({ ok: true, text: String(text == null ? "" : text), translated: false }); },
+  deleteDailyTcn: function (token, id, date) {
+    if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
+    var logs = this.dailyTcnLogs(), idx = -1;
+    for (var i = 0; i < logs.length; i++) { if (logs[i] && logs[i].id === id) { idx = i; break; } }
+    if (!id || idx < 0) return Promise.reject(new Error("NOT_FOUND"));
+    logs.splice(idx, 1); lsSet("bncp.demo.dailyTcnLogs", logs);
+    var d = date || "", day = logs.filter(function (o) { return o.date === d; });
+    var sum = { logs: day.length, tcnDay: 0, tcnNight: 0, localDay: 0, localNight: 0 };
+    day.forEach(function (o) { sum.tcnDay += (+o.tcnDay || 0); sum.tcnNight += (+o.tcnNight || 0); sum.localDay += (+o.localDay || 0); sum.localNight += (+o.localNight || 0); });
+    return Promise.resolve({ ok: true, deletedId: id, date: d, tcnLogs: day, tcnSummary: sum });
+  }
 };
 var Backend = LIVE ? Remote : Demo;
 
@@ -1925,6 +1940,11 @@ var DailyReport = (function () {
       tcnSub: "TCN 소계", localSub: "현지인 소계", dayTotal: "주간 합계", nightTotal: "야간 합계", grand: "총계",
       tcnBox: "TCN 현장 제출 내역", tcnNone: "선택한 날짜에 TCN이 제출한 기록이 없습니다.",
       applyTcn: "🔄 TCN 제출 내역 반영", applied: "TCN 제출 내역을 반영했습니다.",
+      tcnDel: "🗑 삭제", tcnDelAria: "이 TCN 제출 내역 삭제", tcnDeleting: "삭제 중…",
+      tcnDelTitle: "이 TCN 제출 내역을 삭제할까요? 삭제하면 복구할 수 없습니다.",
+      tcnDelWorker: "작업자: ", tcnDelTime: "제출 시각: ", tcnDelMan: "인력: ",
+      tcnDeleted: "TCN 제출 건을 삭제했습니다.", tcnDelFail: "TCN 제출 건을 삭제하지 못했습니다: ",
+      tcnDelNotFound: "이미 삭제되었거나 찾을 수 없는 제출 건입니다.",
       day: "주간", night: "야간", iraqi: "현지인", logNote: "비고",
       dailyAction: "Daily Action — 당일 접수 건 (하자보수 자동 반영)", dailyActionTag: "당일 접수만 · RepairRequests 자동",
       actionHint: "이 날짜에 접수된 당일 신청건만 자동 반영합니다. 전일 이월·누적 건은 제외됩니다.",
@@ -1964,6 +1984,11 @@ var DailyReport = (function () {
       tcnSub: "TCN subtotal", localSub: "Iraqi subtotal", dayTotal: "Day total", nightTotal: "Night total", grand: "Grand total",
       tcnBox: "TCN Field Submissions", tcnNone: "No TCN submissions for the selected date.",
       applyTcn: "🔄 Apply TCN submissions", applied: "TCN submissions applied.",
+      tcnDel: "🗑 Delete", tcnDelAria: "Delete this TCN submission", tcnDeleting: "Deleting…",
+      tcnDelTitle: "Delete this TCN submission? This cannot be undone.",
+      tcnDelWorker: "Worker: ", tcnDelTime: "Submitted: ", tcnDelMan: "Manpower: ",
+      tcnDeleted: "TCN submission deleted.", tcnDelFail: "Could not delete the TCN submission: ",
+      tcnDelNotFound: "It was already deleted or does not exist.",
       day: "Day", night: "Night", iraqi: "Iraqi", logNote: "Note",
       dailyAction: "Daily Action — Same-day requests only (auto repair requests)", dailyActionTag: "Created on this date only · auto",
       actionHint: "Only requests created on this date are shown automatically. Previous-day carry-overs and cumulative items are excluded.",
@@ -2001,7 +2026,7 @@ var DailyReport = (function () {
   function readOpen() { try { return sessionStorage.getItem(OPEN_KEY) === "1"; } catch (e) { return false; } }
   function writeOpen(v) { try { if (v) sessionStorage.setItem(OPEN_KEY, "1"); else sessionStorage.removeItem(OPEN_KEY); } catch (e) {} }
   var ST = {
-    date: "", loadedFor: "", data: null, repair: null, logs: [], tcnSummary: null, saved: null,
+    date: "", loadedFor: "", data: null, repair: null, logs: [], tcnSummary: null, saved: null, deleting: {},
     dirty: false, loading: false, saving: false, weatherBusy: false, trBusy: false, lastError: "", seq: 0, form: blankForm(), orig: {}, open: readOpen()
   };
   function pad2(n) { return String(n).padStart(2, "0"); }
@@ -2129,6 +2154,7 @@ var DailyReport = (function () {
       if (o.nightWork) lines += '<p><b>Night:</b> ' + esc(o.nightWork) + '</p>';
       if (o.note) lines += '<p><b>' + esc(tx("logNote")) + ':</b> ' + esc(o.note) + '</p>';
       var bn = o.translated ? '<span class="dr-bnbadge">' + esc(tx("bnBadge")) + '</span>' : "";
+      var delBtn = '<button class="btn sm danger dr-log-del" type="button" data-tcn-del="' + esc(o.id) + '" aria-label="' + esc(tx("tcnDelAria")) + '">' + esc(tx("tcnDel")) + '</button>';
       var origs = "";
       if (o.translated) {
         var oo = [];
@@ -2138,8 +2164,51 @@ var DailyReport = (function () {
         if (o.noteOrig && o.noteOrig !== o.noteEn) oo.push('Note: ' + o.noteOrig);
         if (oo.length) origs = '<details><summary>' + esc(tx("bnOrig")) + '</summary><span class="dr-bnorig">' + esc(oo.join("\n")) + '</span></details>';
       }
-      return '<div class="dr-log" data-log-id="' + esc(o.id) + '"><div class="dr-log-h"><span class="dr-log-shift' + (sh ? " night" : "") + '">' + esc(sh ? tx("night") : tx("day")) + '</span><b>' + esc(o.workerName) + '</b><span class="hint">' + esc(fmtTime(o.submittedAt)) + '</span><span class="dr-chip">TCN ' + td + 'D/' + tn + 'N · ' + esc(tx("iraqi")) + ' ' + ld + 'D/' + ln + 'N</span>' + bn + '</div>' + lines + origs + '</div>';
+      return '<div class="dr-log" data-log-id="' + esc(o.id) + '"><div class="dr-log-top"><div class="dr-log-h"><span class="dr-log-shift' + (sh ? " night" : "") + '">' + esc(sh ? tx("night") : tx("day")) + '</span><b>' + esc(o.workerName) + '</b><span class="hint">' + esc(fmtTime(o.submittedAt)) + '</span><span class="dr-chip">TCN ' + td + 'D/' + tn + 'N · ' + esc(tx("iraqi")) + ' ' + ld + 'D/' + ln + 'N</span>' + bn + '</div>' + delBtn + '</div>' + lines + origs + '</div>';
     }).join("");
+  }
+
+  /* ---------- TCN 제출 건 삭제 (관리자 전용 · id 정확 매칭) ---------- */
+  function tcnSummarize(logs) {
+    var s = { logs: logs.length, tcnDay: 0, tcnNight: 0, localDay: 0, localNight: 0 };
+    logs.forEach(function (o) {
+      s.tcnDay += (+o.tcnDay || 0); s.tcnNight += (+o.tcnNight || 0);
+      s.localDay += (+o.localDay || 0); s.localNight += (+o.localNight || 0);
+    });
+    return s;
+  }
+  function tcnDelConfirmText(o) {
+    var td = (+o.tcnDay || 0), tn = (+o.tcnNight || 0), ld = (+o.localDay || 0), ln = (+o.localNight || 0);
+    return tx("tcnDelTitle") + "\n\n" +
+      tx("tcnDelWorker") + (o.workerName || "") + "\n" +
+      tx("tcnDelTime") + (fmtTime(o.submittedAt) || "-") + "\n" +
+      tx("tcnDelMan") + tx("tcnDay") + " " + td + " / " + tx("night") + " " + tn + " · " + tx("localDay") + " " + ld + " / " + tx("night") + " " + ln;
+  }
+  function deleteTcnLog(id, btn) {
+    if (!id || ST.deleting[id]) return;
+    var log = (ST.logs || []).filter(function (x) { return x.id === id; })[0];
+    if (!log) return;
+    if (!confirm(tcnDelConfirmText(log))) return;
+    ST.deleting[id] = true;
+    var prevLogs = ST.logs.slice(), prevSummary = ST.tcnSummary ? Object.assign({}, ST.tcnSummary) : null;
+    ST.logs = prevLogs.filter(function (x) { return x.id !== id; });   // 낙관적 반영 — 카드·배지·인력 요약 즉시 갱신
+    ST.tcnSummary = tcnSummarize(ST.logs);
+    renderTcnBox(); renderSummary();
+    if (btn) { btn.disabled = true; btn.textContent = tx("tcnDeleting"); }
+    Backend.deleteDailyTcn(Auth.token(), id, ST.date).then(function (j) {
+      delete ST.deleting[id];
+      if (j && Object.prototype.toString.call(j.tcnLogs) === "[object Array]") { ST.logs = j.tcnLogs; ST.tcnSummary = j.tcnSummary || tcnSummarize(j.tcnLogs); }
+      renderTcnBox(); renderSummary();                                  // 폼 입력값(수동 메모 등)은 건드리지 않음
+      toast(tx("tcnDeleted"));
+    }).catch(function (e) {
+      delete ST.deleting[id];
+      ST.logs = prevLogs; ST.tcnSummary = prevSummary;                 // 실패·인증 만료 → 롤백
+      renderTcnBox(); renderSummary();
+      var msg = e && e.message ? e.message : "";
+      if (msg === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
+      if (msg === "NOT_FOUND") { toast(tx("tcnDelFail") + tx("tcnDelNotFound")); return; }
+      toast(tx("tcnDelFail") + msg);
+    });
   }
   function recalcRepairCounts(items) {
     var c = { total: items.length, createdToday: items.length, updatedToday: 0, completedToday: 0, urgent: 0, byStatus: { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 } };
@@ -2455,6 +2524,12 @@ var DailyReport = (function () {
       translateBnFields().then(function (any) { toast(any ? tx("translatedToast") : tx("translatedNone")); });
     };
     var ab = $("drApplyTcn"); if (ab) ab.onclick = function () { if (mergeTcnIntoForm()) { applyFormToInputs(); renderTotals(); markDirty(); toast(tx("applied")); } };
+    var tbox = $("drTcnBox"); if (tbox) tbox.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-tcn-del]") : null;
+      if (!b) return;
+      e.preventDefault();
+      deleteTcnLog(b.getAttribute("data-tcn-del"), b);
+    });
     var cb = $("drCopyUrl"); if (cb) cb.onclick = function () {
       var u = tcnUrl();
       try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(tx("copied")); }, function () { toast(u); }); else toast(u); } catch (e) { toast(u); }
@@ -2475,7 +2550,7 @@ var DailyReport = (function () {
     if (!Auth.isAdmin()) {
       slot.innerHTML = "";
       var pa = $("drPrintArea"); if (pa) pa.innerHTML = "";
-      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.form = blankForm(); ST.open = false; writeOpen(false);
+      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.deleting = {}; ST.form = blankForm(); ST.open = false; writeOpen(false);
       document.documentElement.classList.remove("dr-printing"); document.body.classList.remove("dr-printing");
       return;
     }
