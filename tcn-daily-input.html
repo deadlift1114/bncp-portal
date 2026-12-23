@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12315a">
+<title>BNCP Daily Work Report · দৈনিক কাজের রিপোর্ট · 일일 작업일보 입력</title>
+<style>
+:root{
+  --navy:#12315a; --navy-d:#0d2545; --accent:#f26a1b; --accent-d:#d4560f;
+  --ink:#182334; --muted:#66758c; --line:#dfe6f0; --bg:#eef2f8; --card:#fff;
+  --ok:#1c7449; --ng:#b3261e; --night:#4b2a86; --night-bg:#f3edff;
+  --r:16px; --shadow:0 1px 2px rgba(16,36,70,.06),0 6px 18px rgba(16,36,70,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Noto Sans Bengali','Hind Siliguri','Pretendard','Segoe UI',system-ui,-apple-system,'Malgun Gothic',sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;
+  padding-bottom:calc(116px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+
+/* ---------- header ---------- */
+.top{background:linear-gradient(140deg,#173a66 0%,#0f2a4d 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 14px;box-shadow:0 6px 20px rgba(9,25,50,.25)}
+.top-row{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;font-weight:900;font-size:12px;letter-spacing:.3px;flex:none;color:#ffb37e}
+.tt{flex:1;min-width:0;line-height:1.25}
+.tt h1{font-size:17.5px;font-weight:900;letter-spacing:-.2px}
+.tt .sub{font-size:11.5px;color:#b9cde4;font-weight:600;margin-top:1px}
+.lang-btn{flex:none;min-width:46px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#dbe7f5;font-size:12px;font-weight:900;letter-spacing:.4px;padding:0 10px}
+.lang-btn.on{background:#fff;color:var(--navy);border-color:#fff}
+.state{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:#fff;background:rgba(0,0,0,.18);border-radius:999px;padding:5px 11px;width:fit-content;max-width:100%}
+.state i{width:8px;height:8px;border-radius:50%;background:#ffe0a8;flex:none}
+.state.ok i{background:#8ef0b8}.state.bad i{background:#ffb3b3}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 15px;box-shadow:var(--shadow);margin-top:12px}
+.lab{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab .n{width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center;flex:none;font-weight:900}
+.lab .bn{font-size:12.5px;font-weight:600;color:var(--muted);display:block}
+.lab .hd{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.lab .ko{font-size:12.5px;color:var(--muted);font-weight:700}
+.lab .tag{margin-left:auto;font-size:10.5px;font-weight:800;color:#8a5a1a;background:#fff3e0;border:1px solid #f0d4ac;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+.hint b{color:var(--ink)}
+
+.field{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;margin-top:9px;min-width:0}
+.field:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,106,27,.16)}
+textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;line-height:1.45}
+
+/* manpower numbers — TCN/현지인 × 주간/야간 4칸 */
+.num-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.num-box{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px 10px;background:#fff;min-width:0}
+.num-box label{display:block;font-size:12px;font-weight:800;color:#3e4b5d;line-height:1.3}
+.num-box label .bn{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.num-box label .ko{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.num-box input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:21px;font-weight:900;text-align:center;margin-top:7px;background:#fbfdff;min-width:0}
+.num-box input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,106,27,.16)}
+.num-box.tcn{border-color:#f0d4ac;background:#fffaf3}
+.num-box.local{border-color:#cfe2f4;background:#f7fbff}
+.num-box.tcn input{background:#fff}
+.num-box.local input{background:#fff}
+.mp-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.mp-tot{background:#eef4fc;border:1px solid #d5e3f5;border-radius:10px;padding:6px 3px;text-align:center;min-width:0}
+.mp-tot span{display:block;font-size:10px;font-weight:800;color:#4a5b73;line-height:1.2;overflow-wrap:anywhere}
+.mp-tot b{display:block;font-size:19px;font-weight:900;color:var(--navy);line-height:1.15}
+.mp-tot.grand{background:#fff3e6;border-color:#f0c99a}
+.mp-tot.grand b{color:var(--accent-d)}
+
+/* night highlight frame */
+#cardNight{border-color:#e2d6f6}
+#cardNight .lab .n{background:var(--night)}
+
+/* error */
+.err{display:none;margin-top:11px;border-radius:12px;padding:11px 13px;background:#fdecec;color:#8f2020;font-size:13px;line-height:1.45;border:1px solid #f6c9c9}
+.err.on{display:block}
+.err b{display:block;font-size:13.5px}
+.err .bn{display:block;font-size:12px;opacity:.9;margin-top:2px}
+
+/* queue banner */
+.queue{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;background:#fff7e8;border:1px solid #f0d4ac;border-radius:13px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#7a4b08}
+.queue[hidden]{display:none}
+.queue .qt{flex:1;min-width:160px;line-height:1.4}
+.queue .qt .bn{display:block;font-size:11.5px;font-weight:600;color:#8a5a1a}
+.queue button{height:36px;border-radius:999px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:800;padding:0 13px;white-space:nowrap}
+.queue button:active{background:var(--accent-d)}
+
+/* submit bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .wrap{padding:0}
+.send{width:100%;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;font-size:16.5px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2;padding:8px 12px;box-shadow:0 6px 18px rgba(242,106,27,.3)}
+.send .bn{font-size:11.5px;font-weight:600;opacity:.92;display:block}
+.send:active{background:var(--accent-d)}
+.send[disabled]{opacity:.65;box-shadow:none}
+.send .sp{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:none;flex:none}
+.send.busy .sp{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sum{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px;min-height:15px;font-weight:700}
+
+/* receipt */
+.receipt{display:none;padding:16px 0 12px}
+.receipt.on{display:block}
+.ok-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center;box-shadow:var(--shadow)}
+.ok-ic{width:64px;height:64px;border-radius:50%;background:#e6f7ef;color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:31px;font-weight:900;border:2px solid #bfe1cd}
+.ok-card h2{font-size:19px;font-weight:900}
+.ok-card .rsub{font-size:13px;color:var(--muted);margin-top:2px;font-weight:600}
+.rc-bn{margin-top:6px;font-size:11.5px;font-weight:800;color:#5b3a8a;background:#f3edff;border:1px solid #d8c9f3;border-radius:9px;padding:5px 8px}
+.rc-bn[hidden]{display:none}
+.sumbox{text-align:left;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.sumbox .r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13.5px;border-bottom:1px solid #f0f4fa;font-weight:700}
+.sumbox .r:last-child{border-bottom:0}
+.sumbox .r span{color:var(--muted);font-weight:700;flex:none}
+.sumbox .r b{text-align:right;overflow-wrap:anywhere;min-width:0;white-space:pre-wrap}
+.pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#eef2f8;border-radius:8px;padding:2px 7px}
+.bn-badge{display:inline-block;font-size:10px;font-weight:800;color:#5b3a8a;background:#f3edff;border:1px solid #d8c9f3;border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:middle}
+.rc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rc-act{min-height:54px;border-radius:14px;font-size:13.5px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;padding:6px 8px;text-align:center}
+.rc-act .bn{font-size:10.5px;font-weight:600;opacity:.9}
+.rc-act.pv{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(18,49,90,.28)}
+.rc-act.pr{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(242,106,27,.3)}
+.rc-act:active{filter:brightness(.94)}
+.again{width:100%;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:15.5px;font-weight:900;margin-top:10px}
+.again:active{background:#f4f7fc}
+.again .bn{font-size:12px;font-weight:600;color:var(--muted);display:block}
+.foot{text-align:center;font-size:11px;color:#93a1b5;margin:16px 0 8px;line-height:1.5}
+
+/* ---------- A4 preview overlay ---------- */
+.pv-overlay{position:fixed;inset:0;z-index:60;background:#dde3ec;display:flex;flex-direction:column}
+.pv-overlay[hidden]{display:none}
+.pv-bar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--navy);color:#fff;padding:8px 12px calc(8px + env(safe-area-inset-top));box-shadow:0 4px 14px rgba(9,25,50,.3)}
+.pv-close{height:36px;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:800;font-size:12.5px;padding:0 11px}
+.pv-w{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;min-width:0}
+.pv-w input{height:36px;border-radius:9px;border:1px solid #8aa2c0;background:#fff;color:var(--navy);padding:0 8px;font-size:13px;font-weight:800;min-width:0;width:210px;max-width:48vw}
+.pv-stat{font-size:11px;color:#b9cde4;font-weight:700}
+.pv-sp{flex:1}
+.pv-edit-t{height:36px;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:800;font-size:12.5px;padding:0 11px}
+.pv-print{height:38px;border-radius:10px;background:var(--accent);color:#fff;font-weight:900;font-size:13.5px;padding:0 14px}
+.pv-edit{flex:none;display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#f4f7fc;border-bottom:1px solid var(--line)}
+.pv-edit[hidden]{display:none}
+.pv-edit label{flex:1;min-width:170px;font-size:11.5px;font-weight:800;color:#3e4b5d}
+.pv-edit textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;margin-top:3px;background:#fff;line-height:1.4}
+.pv-bnline{flex:none;padding:6px 12px;background:#f3edff;color:#4b2a86;font-size:11.5px;font-weight:800;border-bottom:1px solid #d8c9f3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pv-bnline[hidden]{display:none}
+.pv-bnline details summary{cursor:pointer}
+.pv-bnline .bnorig{display:block;white-space:pre-wrap;background:#fff;border:1px dashed #c9b6ee;border-radius:8px;padding:6px 8px;margin-top:4px;color:#3f2a66;font-weight:600}
+.pv-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 30px}
+#tcnPrintArea{display:block}
+#tcnPrintArea:empty{display:none}
+
+/* ---------- A4 시트 (Sample-1 양식 · 결재란 담당/승인 2칸 · Plans+Daily Activities 2열) ---------- */
+.drp-sheet{display:flex;flex-direction:column;width:194mm;height:281mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:calc(8.4pt * var(--drf,1));line-height:1.25;border:0.8pt solid #1F497D;overflow:hidden;margin:0 auto}
+.drp-sheet *{box-sizing:border-box}
+.drp-title{flex:none;height:8.5mm;display:flex;align-items:center;justify-content:center;font-size:2.15em;font-weight:800;letter-spacing:.4px;border-bottom:0.6pt solid #1F497D;color:#1F497D}
+.drp-meta{flex:none;height:14.5mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
+.drp-meta-l{padding:1.1mm 1.6mm;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.drp-proj{font-weight:800;font-size:1.08em}
+.drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:0.98em;flex-wrap:wrap}
+.drp-appr{width:100%;border-collapse:collapse;table-layout:fixed;font-size:0.86em;color:#1F497D}
+.drp-appr th,.drp-appr td{border:0.6pt solid #1F497D;text-align:center;padding:0.3mm 0.4mm;height:4.4mm;vertical-align:middle}
+.drp-appr th{background:#D9E2F3;font-weight:800}
+.drp-appr .drp-appr-t{width:16%;background:#1F497D;color:#fff;font-weight:800;letter-spacing:1px}
+.drp-appr td.drp-sign-name{font-weight:800;font-size:0.98em;color:#17233a}
+.drp-appr td.drp-sign-space{color:#6b7c96;font-size:0.8em}
+.drp-sec{flex:none;display:grid;border-bottom:0.6pt solid #1F497D}
+.drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);height:7.6mm}
+.drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);height:18.5mm}
+.drp-sec-title{display:flex;align-items:center;padding:0.6mm 1.6mm;font-weight:800;font-size:1.02em}
+.drp-sec-body{display:flex;align-items:center;gap:0.8mm 2.4mm;padding:0.6mm 1.6mm;flex-wrap:wrap;min-width:0;overflow:hidden}
+.drp-sec-body .drp-weather-text{color:#1b2a3d;font-size:1.14em;font-weight:800;letter-spacing:.2px}
+.drp-sec-body .drp-weather-empty{color:#8a97a8;font-size:1.02em}
+.drp-mp-inner{padding:0.7mm 1.2mm;min-width:0;overflow:hidden}
+.drp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.drp-tbl th,.drp-tbl td{border:0.5pt solid #1F497D;padding:0.35mm 0.9mm;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word}
+.drp-tbl th{background:#D9E2F3;font-weight:800}
+.drp-mp-tbl th:first-child{width:24%}
+.drp-mp-tbl td{font-weight:800;font-size:1.04em}
+.drp-mp-tbl thead th{font-size:0.9em}
+.drp-sec-acttitle{flex:none;height:5.6mm;display:flex;align-items:center;padding:0.4mm 1.6mm;font-weight:800;font-size:1.02em;border-bottom:0.6pt solid #1F497D}
+.drp-sec-head{flex:none;height:6mm;display:grid;grid-template-columns:19% minmax(0,1fr);border-bottom:0.6pt solid #1F497D;font-weight:800}
+.drp-sec-head>div{display:flex;align-items:center;padding:0.4mm 1.6mm;border-right:0.6pt solid #1F497D;background:#D9E2F3;font-size:0.95em}
+.drp-sec-head>div:last-child{border-right:0}
+.drp-act{display:grid;grid-template-columns:19% minmax(0,1fr);min-height:0;border-bottom:0.6pt solid #1F497D}
+.drp-act-req{flex:1.28}
+.drp-act-pm{flex:1.02}
+.drp-act-sp{flex:.86}
+.drp-act-night{flex:.86}
+.drp-act>div{padding:1mm 1.4mm;min-width:0;min-height:0;overflow:hidden;border-right:0.6pt solid #1F497D}
+.drp-act>div:last-child{border-right:0}
+.drp-side{font-weight:800;font-size:1.02em;display:flex;flex-direction:column;gap:0.5mm;align-items:flex-start;word-break:keep-all;overflow-wrap:break-word}
+.drp-side-sub{font-size:0.82em;font-weight:700;color:#5b6d86}
+.drp-act .drp-wide{min-width:0}
+.drp-text{font-size:0.94em;line-height:1.34;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:#1b2a3d}
+.drp-text .drp-empty{color:#8a97a8}
+.drp-foot{flex:none;height:6.6mm;display:flex;align-items:center;justify-content:center;font-size:0.98em;font-weight:800;letter-spacing:.2px;color:#1F497D}
+
+/* ---------- A4 print ---------- */
+@page{size:A4 portrait;margin:8mm}
+@page tcnreport{size:A4 portrait;margin:8mm}
+@media print{
+  html.tcn-printing,html.tcn-printing body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body.tcn-printing > *:not(#previewOverlay){display:none!important}
+  body.tcn-printing #previewOverlay{display:block!important;position:static!important;visibility:visible!important;background:#fff!important;padding:0!important;margin:0!important;border:0!important;overflow:visible!important;height:auto!important;width:auto!important;z-index:auto!important}
+  body.tcn-printing .pv-bar,body.tcn-printing .pv-edit,body.tcn-printing .pv-bnline{display:none!important}
+  body.tcn-printing .pv-scroll{display:block!important;padding:0!important;margin:0!important;overflow:visible!important;height:auto!important;background:#fff!important}
+  body.tcn-printing #tcnPrintArea{display:block!important;position:static!important;visibility:visible!important}
+  /* 인쇄 시트가 있으면 인쇄 모드가 아닐 때도 #tcnPrintArea(미리보기)만 출력 */
+  html:has(#tcnPrintArea:not(:empty)){background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body:has(#tcnPrintArea:not(:empty)){background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body:has(#tcnPrintArea:not(:empty)) > *:not(#previewOverlay){display:none!important}
+  body:has(#tcnPrintArea:not(:empty)) #previewOverlay{display:block!important;position:static!important;visibility:visible!important;background:#fff!important;padding:0!important;margin:0!important;border:0!important;overflow:visible!important;height:auto!important;width:auto!important;z-index:auto!important}
+  body:has(#tcnPrintArea:not(:empty)) .pv-bar,body:has(#tcnPrintArea:not(:empty)) .pv-edit,body:has(#tcnPrintArea:not(:empty)) .pv-bnline{display:none!important}
+  body:has(#tcnPrintArea:not(:empty)) .pv-scroll{display:block!important;padding:0!important;margin:0!important;overflow:visible!important;height:auto!important;background:#fff!important}
+  body:has(#tcnPrintArea:not(:empty)) #tcnPrintArea{display:block!important;position:static!important;visibility:visible!important}
+  #tcnPrintArea .drp-sheet{page:tcnreport;break-inside:avoid;page-break-after:avoid;zoom:1!important;margin:0!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <div class="logo">BNCP</div>
+    <div class="tt">
+      <h1 id="hTitle">Daily Work Report</h1>
+      <div class="sub" id="hSub">দৈনিক কাজের রিপোর্ট</div>
+    </div>
+    <button type="button" class="lang-btn" id="langBtn" aria-pressed="false" aria-label="Language toggle">KR</button>
+  </div>
+  <div class="wrap">
+    <div class="state" id="netState"><i></i><span id="netTxt">Ready · প্রস্তুত</span></div>
+  </div>
+</header>
+
+<div class="wrap" id="formView">
+  <div class="queue" id="queueBox" hidden>
+    <div class="qt" id="queueTxt"></div>
+    <button type="button" id="retryQueue"></button>
+  </div>
+
+  <section class="card">
+    <div class="lab"><span class="n">1</span><span class="hd" id="labWorker"></span></div>
+    <input class="field" id="worker" type="text" autocomplete="name" maxlength="60" />
+  </section>
+
+  <section class="card">
+    <div class="lab"><span class="n">2</span><span class="hd" id="labDate"></span></div>
+    <input class="field" id="date" type="date" />
+  </section>
+
+  <section class="card">
+    <div class="lab"><span class="n">3</span><span class="hd" id="labManpower"></span></div>
+    <div class="num-grid">
+      <div class="num-box tcn">
+        <label for="tcnDay" id="labTcnDay"></label>
+        <input id="tcnDay" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="0" />
+      </div>
+      <div class="num-box tcn">
+        <label for="tcnNight" id="labTcnNight"></label>
+        <input id="tcnNight" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="0" />
+      </div>
+      <div class="num-box local">
+        <label for="localDay" id="labLocalDay"></label>
+        <input id="localDay" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="0" />
+      </div>
+      <div class="num-box local">
+        <label for="localNight" id="labLocalNight"></label>
+        <input id="localNight" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="0" />
+      </div>
+    </div>
+    <div class="mp-totals" id="mpSum" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <div class="lab"><span class="n">4</span><span class="hd" id="labPm"></span><span class="tag" id="pmTag"></span></div>
+    <div class="hint" id="pmHint"></div>
+    <textarea class="field" id="pmManual" maxlength="2000"></textarea>
+  </section>
+
+  <section class="card">
+    <div class="lab"><span class="n">5</span><span class="hd" id="labSpecial"></span></div>
+    <div class="hint" id="specialHint"></div>
+    <textarea class="field" id="specialIssue" maxlength="2000"></textarea>
+  </section>
+
+  <section class="card" id="cardNight">
+    <div class="lab"><span class="n">6</span><span class="hd" id="labNight"></span></div>
+    <div class="hint" id="nightNote"></div>
+    <textarea class="field" id="nightWork" maxlength="2000"></textarea>
+  </section>
+
+  <section class="card">
+    <div class="lab"><span class="n">7</span><span class="hd" id="labNote"></span></div>
+    <textarea class="field" id="note" maxlength="600"></textarea>
+  </section>
+
+  <div class="err" id="err"><b id="errT"></b><span id="errB"></span></div>
+  <p class="foot" id="footTxt">BNCP Camp Maintenance · TCN Daily Work Report</p>
+</div>
+
+<div class="wrap receipt" id="receipt" hidden>
+  <div class="ok-card">
+    <div class="ok-ic">✓</div>
+    <h2 id="rcTitle"></h2>
+    <div class="rsub" id="rcSub"></div>
+    <div class="rc-bn" id="rcBn" hidden></div>
+    <div class="sumbox" id="rcBox"></div>
+  </div>
+  <div class="rc-actions">
+    <button type="button" class="rc-act pv" id="previewBtn"></button>
+    <button type="button" class="rc-act pr" id="printBtn"></button>
+  </div>
+  <button type="button" class="again" id="againBtn"></button>
+  <p class="foot" style="margin-top:12px" id="rcFoot"></p>
+</div>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <button type="button" class="send" id="sendBtn"><span class="sp"></span><span id="sendTx"></span></button>
+    <div class="sum" id="sumLine"></div>
+  </div>
+</div>
+
+<div class="pv-overlay" id="previewOverlay" hidden>
+  <div class="pv-bar">
+    <button type="button" class="pv-close" id="pvCloseBtn"></button>
+    <label class="pv-w" for="pvWeather"><span id="pvWeatherLab"></span>
+      <input id="pvWeather" type="text" maxlength="120" placeholder="Sunny · 14.2°C / 5.1°C" />
+    </label>
+    <span class="pv-stat" id="pvWeatherStat" aria-live="polite"></span>
+    <span class="pv-sp"></span>
+    <button type="button" class="pv-edit-t" id="pvEditToggle"></button>
+    <button type="button" class="pv-print" id="pvPrintBtn"></button>
+  </div>
+  <div class="pv-edit" id="pvEdit" hidden>
+    <label for="pvPm"><span id="pvPmLab"></span><textarea id="pvPm" maxlength="2000"></textarea></label>
+    <label for="pvSp"><span id="pvSpLab"></span><textarea id="pvSp" maxlength="2000"></textarea></label>
+    <label for="pvNt"><span id="pvNtLab"></span><textarea id="pvNt" maxlength="2000"></textarea></label>
+  </div>
+  <div class="pv-bnline" id="pvBnLine" hidden></div>
+  <div class="pv-scroll">
+    <div id="tcnPrintArea"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  /* bncp-portal 의 Code.gs 와 같은 Apps Script /exec 주소 — 배포 즉시 연동 */
+  var CONFIG = { sheetUrl: 'https://script.google.com/macros/s/AKfycbzX23wKOSPIkLzyRO5YUOe6fszAvKwPNyQmDYKEIWnVyh_gnBK0A8LZfgXvQvj3tm7AiA/exec' };
+  var SHEET_URL = String(CONFIG.sheetUrl || '').trim();
+  var LS_NAME = 'bncp-tcn-daily-name-v1';
+  var LS_QUEUE = 'bncp-tcn-daily-queue-v1';
+  var LS_LANG = 'bncp-tcn-daily-lang-v1';
+  var WEATHER_LAT = 33.193, WEATHER_LON = 44.618;   // 비스마야 캠프 (Open-Meteo)
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function baghdadToday(){
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Baghdad', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); }
+    catch(e){ var d = new Date(Date.now() + 3 * 3600 * 1000); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+  }
+  function fmtDT(iso){
+    if(!iso) return '—';
+    try {
+      var d = new Date(iso); if(isNaN(d.getTime())) return String(iso);
+      var p = {};
+      new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Baghdad', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(d).forEach(function(x){ p[x.type] = x.value; });
+      return p.year + '-' + p.month + '-' + p.day + ' ' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute;
+    } catch(e){ return String(iso).slice(0,16).replace('T',' '); }
+  }
+  function uid(){ return 'tcn-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); }
+
+  /* ---------- 문구 (English + বাংলা 병기 기본, KR 토글) ---------- */
+  var TXT = {
+    hTitle:{en:'Daily Work Report', bn:'দৈনিক কাজের রিপোর্ট', ko:'일일 작업일보 입력'},
+    hSub:{en:'Bismayah Camp · TCN Field Input', bn:'বিসমায়াহ ক্যাম্প · টিসিএন ফিল্ড ইনপুট', ko:'비스마야 캠프 · TCN 현장 입력'},
+    worker:{en:'Worker Name', bn:'কর্মীর নাম', ko:'작업자 이름'},
+    workerPh:{en:'e.g. Rahim Uddin', bn:'যেমন: রহিম উদ্দিন', ko:'예: Rahim Uddin'},
+    date:{en:'Date', bn:'তারিখ', ko:'날짜'},
+    manpower:{en:'Manpower — TCN · Iraqi (Day / Night)', bn:'জনবল — টিসিএন · ইরাকি (দিন / রাত)', ko:'인력 — TCN · 현지인 (주간 / 야간)'},
+    tcnDay:{en:'TCN — Day', bn:'টিসিএন — দিন', ko:'TCN 주간 (Day)'},
+    tcnNight:{en:'TCN — Night', bn:'টিসিএন — রাত', ko:'TCN 야간 (Night)'},
+    localDay:{en:'Iraqi — Day', bn:'ইরাকি — দিন', ko:'현지인 주간 (Day)'},
+    localNight:{en:'Iraqi — Night', bn:'ইরাকি — রাত', ko:'현지인 야간 (Night)'},
+    tcnSub:{en:'TCN subtotal', bn:'টিসিএন উপমোট', ko:'TCN 소계'},
+    localSub:{en:'Iraqi subtotal', bn:'ইরাকি উপমোট', ko:'현지인 소계'},
+    dayTotal:{en:'Day total', bn:'দিনের মোট', ko:'주간 합계'},
+    nightTotal:{en:'Night total', bn:'রাতের মোট', ko:'야간 합계'},
+    grand:{en:'Grand total', bn:'সর্বমোট', ko:'총계'},
+    mpSum:{en:'Total: {n}', bn:'মোট: {n}', ko:'총 인원: {n}명'},
+    mpDetail:{en:'TCN {td} Day / {tn} Night · Iraqi {ld} Day / {ln} Night', bn:'টিসিএন {td} দিন / {tn} রাত · ইরাকি {ld} দিন / {ln} রাত', ko:'TCN 주간 {td} · 야간 {tn} / 현지인 주간 {ld} · 야간 {ln}'},
+    pm:{en:'Preventive Maintenance (PM)', bn:'প্রতিরোধমূলক রক্ষণাবেক্ষণ (পিএম)', ko:'예방 점검 (PM)'},
+    pmTag:{en:'Manual input', bn:'হাতে লেখা', ko:'수기 입력'},
+    pmHint:{en:'PM auto-sync will be added later. Write today’s PM work manually for now.', bn:'পিএম স্বয়ংক্রিয় লিংক পরে যোগ হবে। এখন আজকের পিএম কাজ হাতে লিখুন।', ko:'예방 점검 자동 연동은 추후 예정입니다. 지금은 오늘 한 PM 작업을 수기로 입력해 주세요.'},
+    pmPh:{en:'e.g. Daily PM inspection — T1 Camp AC filters cleaned (Bldg 3)', bn:'যেমন: দৈনিক পিএম পরিদর্শন — টি১ ক্যাম্পের এসি ফিল্টার পরিষ্কার', ko:'예: T1 캠프 에어컨 필터 청소, 일일 PM 점검'},
+    special:{en:'Special Issue (Common Area / Emergency)', bn:'বিশেষ বিষয় (কমন এরিয়া / জরুরি)', ko:'Special Issue (공용부 / 긴급)'},
+    specialHint:{en:'You can write or edit Special issue directly. (Bengali is auto-translated to English on submit)', bn:'বিশেষ বিষয় সরাসরি লিখতে বা সম্পাদনা করতে পারেন। (জমা দিলে বাংলা স্বয়ংক্রিয়ভাবে ইংরেজিতে অনূদিত হবে)', ko:'Special issue는 직접 작성·편집할 수 있습니다. (벵골어 입력은 제출 시 영문으로 자동 번역)'},
+    specialPh:{en:'e.g. Main water pipe burst near Canteen 1 — urgent', bn:'যেমন: ক্যান্টিন ১ এর কাছে পানির পাইপ ফেটে গেছে — জরুরি', ko:'예: Canteen 1 옆 상수관 누수 — 긴급 조치 필요'},
+    nightWork:{en:'Night Shift Work', bn:'রাতের শিফটের কাজ', ko:'야간 작업 내용'},
+    nightPh:{en:'e.g. Boiler night watch, lighting check, night repair works', bn:'যেমন: বয়লার রাতের নজরদারি, লাইট পরীক্ষা', ko:'예: 보일러 야간 감시, 조명 점검, 야간 보수'},
+    nightNote:{en:'This goes to the Night time section of the report.', bn:'এটি রিপোর্টের “রাতের কাজ” অংশে যাবে।', ko:'입력한 내용은 일보의 Night time(야간 작업) 란에 취합됩니다.'},
+    note:{en:'Note (optional)', bn:'মন্তব্য (ঐচ্ছিক)', ko:'비고 (선택)'},
+    notePh:{en:'Optional — anything the office should know', bn:'ঐচ্ছিক — অফিসের জন্য অতিরিক্ত তথ্য', ko:'선택 — 사무실에 전달할 추가 메모'},
+    submit:{en:'Submit Daily Report', bn:'দৈনিক রিপোর্ট জমা দিন', ko:'일일 작업일보 제출'},
+    sending:{en:'Sending…', bn:'পাঠানো হচ্ছে…', ko:'전송 중…'},
+    errWorker:{en:'Enter the worker name.', bn:'কর্মীর নাম লিখুন।', ko:'작업자 이름을 입력해 주세요.'},
+    errEmpty:{en:'Enter manpower or work details (at least one).', bn:'অন্তত একটি তথ্য দিন (জনবল বা কাজের বিবরণ)।', ko:'인원이나 작업 내용을 하나 이상 입력해 주세요.'},
+    errSend:{en:'Could not send the report.', bn:'রিপোর্ট পাঠানো যায়নি।', ko:'일일 작업일보를 제출하지 못했습니다.'},
+    submittedTitle:{en:'Daily Report Submitted', bn:'দৈনিক রিপোর্ট জমা হয়েছে', ko:'일일 작업일보가 제출되었습니다'},
+    submittedSub:{en:'Appears on the admin daily report automatically', bn:'অ্যাডমিন দৈনিক রিপোর্টে স্বয়ংক্রিয়ভাবে দেখা যাবে', ko:'관리자 일일 작업일보 취합창에 자동으로 반영됩니다'},
+    translatedNote:{en:'Original Bengali was auto-translated to English.', bn:'মূল বাংলা স্বয়ংক্রিয়ভাবে ইংরেজিতে অনূদিত হয়েছে।', ko:'원문 BN 번역됨 — 방글라어 원문을 영문으로 자동 번역했습니다.'},
+    bnBadge:{en:'원문 BN 번역됨', bn:'원문 BN 번역됨', ko:'원문 BN 번역됨'},
+    rcId:{en:'Submission No.', bn:'জমা নম্বর', ko:'제출번호'},
+    rcTime:{en:'Submitted at', bn:'জমার সময়', ko:'제출 시각'},
+    rcWorker:{en:'Worker', bn:'কর্মী', ko:'작업자'},
+    rcDate:{en:'Date', bn:'তারিখ', ko:'날짜'},
+    rcManpower:{en:'Manpower', bn:'জনবল', ko:'인력'},
+    rcTotal:{en:'Total', bn:'মোট', ko:'총 인원'},
+    rcPm:{en:'PM (manual)', bn:'পিএম (হাতে লেখা)', ko:'예방 점검 (수기)'},
+    rcSpecial:{en:'Special Issue', bn:'বিশেষ বিষয়', ko:'Special Issue'},
+    rcNight:{en:'Night Shift Work', bn:'রাতের শিফটের কাজ', ko:'야간 작업'},
+    rcNote:{en:'Note', bn:'মন্তব্য', ko:'비고'},
+    previewBtn:{en:'👁️ Preview A4 Report', bn:'👁️ A4 রিপোর্ট দেখুন', ko:'👁️ A4 미리보기'},
+    printBtn:{en:'🖨️ Print A4', bn:'🖨️ A4 প্রিন্ট', ko:'🖨️ A4 인쇄'},
+    pvClose:{en:'✕ Close', bn:'✕ বন্ধ', ko:'✕ 닫기'},
+    pvWeather:{en:'Weather', bn:'আবহাওয়া', ko:'날씨'},
+    pvWeatherPh:{en:'Auto — type if failed', bn:'স্বয়ংক্রিয় — ব্যর্থ হলে লিখুন', ko:'자동 — 실패 시 직접 입력'},
+    pvWeatherBusy:{en:'Loading weather…', bn:'আবহাওয়া আনা হচ্ছে…', ko:'날씨 불러오는 중…'},
+    pvWeatherAuto:{en:'☁️ Open-Meteo auto', bn:'☁️ Open-Meteo স্বয়ংক্রিয়', ko:'☁️ Open-Meteo 자동 입력'},
+    pvWeatherFail:{en:'Auto failed — type weather', bn:'স্বয়ংক্রিয় ব্যর্থ — আবহাওয়া লিখুন', ko:'자동 실패 — 직접 입력'},
+    pvEditToggle:{en:'✏️ Edit texts', bn:'✏️ লেখা সম্পাদনা', ko:'✏️ 내용 편집'},
+    pvPm:{en:'Preservation work (PM)', bn:'পিএম', ko:'예방 점검 (PM)'},
+    pvSp:{en:'Special issue', bn:'বিশেষ বিষয়', ko:'Special issue'},
+    pvNt:{en:'Night time', bn:'রাতের কাজ', ko:'야간 작업 (Night time)'},
+    pvOrig:{en:'View original', bn:'মূল দেখুন', ko:'원문 보기'},
+    pvNone:{en:'No report to preview.', bn:'দেখানোর রিপোর্ট নেই।', ko:'미리 볼 보고서가 없습니다.'},
+    again:{en:'Register another report', bn:'আরেকটি রিপোর্ট নিবন্ধন করুন', ko:'다른 작업일보 등록'},
+    queueBanner:{en:'{n} pending submission(s) on this phone — will be sent automatically.', bn:'{n} টি জমা অপেক্ষমাণ — স্বয়ংক্রিয়ভাবে পাঠানো হবে।', ko:'이 폰의 전송 대기열에 {n}건이 있습니다. 연결되면 자동으로 전송됩니다.'},
+    queueRetry:{en:'Send now', bn:'এখনই পাঠান', ko:'지금 재전송'},
+    queueSaved:{en:'Saved to the pending queue on this phone.', bn:'এই ফোনের অপেক্ষমাণ তালিকায় সংরক্ষিত হয়েছে।', ko:'이 폰의 전송 대기열에 저장했습니다.'},
+    queueOld:{en:'The server is an older Code.gs (no submitDailyTcn yet). Deploy the new version, then tap “Send now”.', bn:'সার্ভারটি পুরনো Code.gs — নতুন সংস্করণ ডিপ্লয় করে “এখনই পাঠান” চাপুন।', ko:'서버(Code.gs)가 아직 구버전입니다. 새 버전을 배포한 뒤 “지금 재전송”을 눌러 주세요.'},
+    queueFlushed:{en:'Pending submissions sent ({n}).', bn:'অপেক্ষমাণ জমা পাঠানো হয়েছে ({n})।', ko:'대기열 {n}건을 전송했습니다.'},
+    netReady:{en:'Ready · প্রস্তুত', bn:'প্রস্তুত', ko:'준비됨'},
+    netSending:{en:'Sending… · পাঠানো হচ্ছে…', bn:'পাঠানো হচ্ছে…', ko:'전송 중…'},
+    netSent:{en:'Submitted ✓', bn:'জমা হয়েছে ✓', ko:'제출 완료 ✓'},
+    netQueued:{en:'Offline · saved in queue ({n})', bn:'অফলাইন · তালিকায় সংরক্ষিত ({n})', ko:'오프라인 · 대기열 저장 ({n})'},
+    sendingSummary:{en:'Sending to the sheet…', bn:'শিটে পাঠানো হচ্ছে…', ko:'시트로 전송 중…'},
+    readySummary:{en:'The report is added to the selected date automatically.', bn:'রিপোর্টটি নির্বাচিত তারিখে স্বয়ংক্রিয়ভাবে যুক্ত হবে।', ko:'선택한 날짜의 일일 작업일보에 자동으로 반영됩니다.'},
+    rcFoot:{en:'BNCP Camp Maintenance · TCN Daily Work Report', bn:'বিএনসিপি ক্যাম্প রক্ষণাবেক্ষণ · টিসিএন দৈনিক কাজের রিপোর্ট', ko:'BNCP 캠프 Maintenance · TCN 일일 작업일보'},
+    footTxt:{en:'BNCP Camp Maintenance · TCN Daily Work Report', bn:'বিএনসিপি ক্যাম্প রক্ষণাবেক্ষণ · টিসিএন দৈনিক কাজের রিপোর্ট', ko:'BNCP 캠프 Maintenance · TCN 일일 작업일보'}
+  };
+
+  var st = {
+    lang:'bi', worker:'', date:baghdadToday(),
+    tcnDay:'', tcnNight:'', localDay:'', localNight:'',
+    pmManual:'', specialIssue:'', nightWork:'', note:'', busy:false, last:null
+  };
+  try {
+    var sl = localStorage.getItem(LS_LANG); if(sl === 'bi' || sl === 'kr') st.lang = sl;
+    var sn = localStorage.getItem(LS_NAME); if(sn) st.worker = sn;
+  } catch(e){}
+  try {
+    var q = new URLSearchParams(location.search);
+    var qd = q.get('date'); if(qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) st.date = qd;
+  } catch(e){}
+
+  /* ---------- i18n 렌더 도우미 ---------- */
+  function tx(key, vars){
+    var o = TXT[key] || { en:key, bn:'', ko:key };
+    var out;
+    if(st.lang === 'kr') out = esc(o.ko);
+    else out = esc(o.en) + (o.bn ? '<span class="bn">' + esc(o.bn) + '</span>' : '');
+    if(vars){ Object.keys(vars).forEach(function(k){ out = out.split('{' + k + '}').join(esc(vars[k])); }); }
+    return out;
+  }
+  function txPlain(key, vars){
+    var o = TXT[key] || { en:key, bn:'', ko:key };
+    var out = st.lang === 'kr' ? o.ko : (o.en + (o.bn ? ' · ' + o.bn : ''));
+    if(vars){ Object.keys(vars).forEach(function(k){ out = out.split('{' + k + '}').join(vars[k]); }); }
+    return out;
+  }
+  function txShort(key, vars){
+    var o = TXT[key] || { en:key, bn:'', ko:key };
+    var out = st.lang === 'kr' ? o.ko : o.en;
+    if(vars){ Object.keys(vars).forEach(function(k){ out = out.split('{' + k + '}').join(vars[k]); }); }
+    return out;
+  }
+  function labHtml(key){
+    var o = TXT[key] || {};
+    if(st.lang === 'kr') return '<b>' + esc(o.ko || key) + '</b><span class="ko">' + esc(o.en || '') + '</span>';
+    return '<b>' + esc(o.en || key) + '</b><span class="bn">' + esc(o.bn || '') + '</span>';
+  }
+  function numVal(v){ var n = parseInt(v, 10); return (isNaN(n) || n < 0) ? 0 : Math.min(999, n); }
+
+  function applyStatic(){
+    document.documentElement.lang = st.lang === 'kr' ? 'ko' : 'en';
+    $('#hTitle').textContent = st.lang === 'kr' ? TXT.hTitle.ko : TXT.hTitle.en;
+    $('#hSub').textContent = st.lang === 'kr' ? TXT.hSub.ko : (TXT.hSub.en + ' · ' + TXT.hSub.bn);
+    var lb = $('#langBtn');
+    lb.className = 'lang-btn' + (st.lang === 'kr' ? ' on' : '');
+    lb.setAttribute('aria-pressed', st.lang === 'kr' ? 'true' : 'false');
+    lb.textContent = 'KR';
+    lb.title = st.lang === 'kr' ? 'Switch to English + বাংলা' : '한국어로 보기';
+
+    $('#labWorker').innerHTML = labHtml('worker');
+    $('#labDate').innerHTML = labHtml('date');
+    $('#labManpower').innerHTML = labHtml('manpower');
+    $('#labTcnDay').innerHTML = tx('tcnDay');
+    $('#labTcnNight').innerHTML = tx('tcnNight');
+    $('#labLocalDay').innerHTML = tx('localDay');
+    $('#labLocalNight').innerHTML = tx('localNight');
+    $('#labPm').innerHTML = labHtml('pm');
+    $('#pmTag').textContent = txPlain('pmTag');
+    $('#pmHint').textContent = txPlain('pmHint');
+    $('#labSpecial').innerHTML = labHtml('special');
+    $('#specialHint').textContent = txPlain('specialHint');
+    $('#labNight').innerHTML = labHtml('nightWork');
+    $('#nightNote').textContent = txPlain('nightNote');
+    $('#labNote').innerHTML = labHtml('note');
+    $('#worker').placeholder = txPlain('workerPh');
+    $('#pmManual').placeholder = txPlain('pmPh');
+    $('#specialIssue').placeholder = txPlain('specialPh');
+    $('#nightWork').placeholder = txPlain('nightPh');
+    $('#note').placeholder = txPlain('notePh');
+    $('#retryQueue').textContent = txPlain('queueRetry');
+    $('#againBtn').innerHTML = st.lang === 'kr' ? esc(TXT.again.ko) : (esc(TXT.again.en) + ' · <span class="bn">' + esc(TXT.again.bn) + '</span>');
+    $('#rcFoot').textContent = txPlain('rcFoot');
+    $('#footTxt').textContent = txPlain('footTxt');
+    $('#sendTx').innerHTML = st.busy ? txPlain('sending') : tx('submit');
+    $('#sumLine').textContent = st.busy ? txPlain('sendingSummary') : txPlain('readySummary');
+    $('#previewBtn').innerHTML = tx('previewBtn');
+    $('#printBtn').innerHTML = tx('printBtn');
+    $('#pvCloseBtn').textContent = txPlain('pvClose');
+    $('#pvPrintBtn').textContent = txShort('printBtn');
+    $('#pvWeatherLab').textContent = txShort('pvWeather');
+    $('#pvWeather').placeholder = txShort('pvWeatherPh');
+    $('#pvEditToggle').textContent = txPlain('pvEditToggle');
+    $('#pvPmLab').textContent = txShort('pvPm');
+    $('#pvSpLab').textContent = txShort('pvSp');
+    $('#pvNtLab').textContent = txShort('pvNt');
+  }
+
+  function mpNums(){
+    var td = numVal(st.tcnDay), tn = numVal(st.tcnNight), ld = numVal(st.localDay), ln = numVal(st.localNight);
+    var tS = td + tn, lS = ld + ln, dT = td + ld, nT = tn + ln, g = dT + nT;
+    return { td:td, tn:tn, ld:ld, ln:ln, tS:tS, lS:lS, dT:dT, nT:nT, g:g };
+  }
+  function updateManpower(){
+    var m = mpNums();
+    function chip(key, v, cls){ return '<div class="mp-tot' + (cls ? ' ' + cls : '') + '" data-mptot="' + key + '"><span>' + esc(txShort(key)) + '</span><b>' + v + '</b></div>'; }
+    $('#mpSum').innerHTML = chip('tcnSub', m.tS) + chip('localSub', m.lS) + chip('dayTotal', m.dT) + chip('nightTotal', m.nT) + chip('grand', m.g, 'grand');
+  }
+
+  /* ---------- queue ---------- */
+  function readQueue(){ try { var q = JSON.parse(localStorage.getItem(LS_QUEUE) || '[]'); return Array.isArray(q) ? q : []; } catch(e){ return []; } }
+  function saveQueue(q){ try { localStorage.setItem(LS_QUEUE, JSON.stringify(q)); } catch(e){} }
+  function setNet(kind, key){
+    var el = $('#netState'); el.className = 'state' + (kind ? ' ' + kind : '');
+    $('#netTxt').textContent = txPlain(key);
+  }
+  function updateQueueBox(){
+    var q = readQueue(), box = $('#queueBox');
+    if(!q.length){ box.hidden = true; return; }
+    box.hidden = false;
+    if(st.lang === 'kr'){
+      $('#queueTxt').textContent = TXT.queueBanner.ko.replace('{n}', q.length);
+    } else {
+      $('#queueTxt').innerHTML = '<span>' + esc(TXT.queueBanner.en.replace('{n}', q.length)) + '</span><span class="bn">' + esc(TXT.queueBanner.bn.replace('{n}', q.length)) + '</span>';
+    }
+    if(!st.busy) $('#netTxt').textContent = txPlain('netQueued', { n: q.length });
+  }
+
+  function postJson(payload){
+    return fetch(SHEET_URL, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) })
+      .then(function(res){ return res.json().catch(function(){ var pe = new Error('network'); pe.code = 'NET'; throw pe; }); })
+      .catch(function(err){ if(err && err.code === 'NET') throw err; var ne = new Error('network'); ne.code = 'NET'; throw ne; });
+  }
+
+  var flushing = false;
+  function flushQueue(){
+    if(flushing) return Promise.resolve();
+    var q = readQueue();
+    if(!q.length) return Promise.resolve();
+    flushing = true;
+    var sent = 0;
+    function next(i){
+      if(i >= q.length){
+        flushing = false;
+        if(sent > 0){
+          saveQueue(q.slice(i)); updateQueueBox(); setNet('ok', 'netSent');
+          clearErr();
+          $('#sumLine').textContent = txPlain('queueFlushed', { n: sent });
+        }
+        return;
+      }
+      return postJson(q[i]).then(function(data){
+        if(data && data.ok){ q.splice(i, 1); saveQueue(q); sent++; return next(i); }
+        if(data && /unknown action/i.test(String(data.error || ''))){ throw new Error('OLD_SERVER'); }
+        flushing = false; updateQueueBox();
+      }).catch(function(){ flushing = false; updateQueueBox(); });
+    }
+    return next(0);
+  }
+
+  /* ---------- error ---------- */
+  function clearErr(){ var el = $('#err'); el.className = 'err'; }
+  function showErr(titleKey, bodyText){
+    var t = TXT[titleKey] || { en:titleKey, bn:'', ko:titleKey };
+    $('#errT').textContent = st.lang === 'kr' ? t.ko : t.en;
+    var bn = st.lang === 'kr' ? '' : (t.bn || '');
+    var body = bodyText || '';
+    $('#errB').innerHTML = esc(body) + (bn ? '<span class="bn">' + esc(bn) + '</span>' : '');
+    $('#err').className = 'err on';
+  }
+
+  function setBusy(b){
+    st.busy = b;
+    var btn = $('#sendBtn');
+    btn.disabled = b; btn.className = 'send' + (b ? ' busy' : '');
+    $('#sendTx').innerHTML = b ? txPlain('sending') : tx('submit');
+    $('#sumLine').textContent = b ? txPlain('sendingSummary') : txPlain('readySummary');
+    if(b) setNet('', 'netSending');
+  }
+
+  function showReceipt(res){
+    st.last = res;
+    pvReset(res);
+    $('#formView').hidden = true;
+    $('#bar').hidden = true;
+    var rc = $('#receipt'); rc.hidden = false; rc.className = 'wrap receipt on';
+    $('#rcTitle').textContent = st.lang === 'kr' ? TXT.submittedTitle.ko : TXT.submittedTitle.en;
+    $('#rcSub').textContent = st.lang === 'kr' ? TXT.submittedSub.ko : (TXT.submittedSub.en + ' · ' + TXT.submittedSub.bn);
+    var bnEl = $('#rcBn');
+    if(res.translated){ bnEl.hidden = false; bnEl.innerHTML = '<span class="bn-badge">' + esc(txShort('bnBadge')) + '</span> ' + esc(txShort('translatedNote')); } else { bnEl.hidden = true; bnEl.textContent = ''; }
+    var td = +res.tcnDay || 0, tn = +res.tcnNight || 0, ld = +res.localDay || 0, ln = +res.localNight || 0, g = td + tn + ld + ln;
+    var pmTxt = res.pmManualEn || res.pmManual || '';
+    var spTxt = res.specialIssueEn || res.specialIssue || '';
+    var ntTxt = res.nightWorkEn || res.nightWork || '';
+    var noteTxt = res.noteEn || res.note || '';
+    function row(k, v){ return '<div class="r"><span>' + esc(txPlain(k)) + '</span><b>' + v + '</b></div>'; }
+    $('#rcBox').innerHTML = ''
+      + row('rcId', '<span class="pid">' + esc(res.id || res.submissionId || '—') + '</span>')
+      + row('rcTime', esc(fmtDT(res.submittedAt)))
+      + row('rcWorker', esc(res.workerName || ''))
+      + row('rcDate', esc(res.date || ''))
+      + row('rcManpower', esc(txPlain('mpDetail', { td: td, tn: tn, ld: ld, ln: ln })))
+      + row('rcTotal', esc(txPlain('mpSum', { n: g })))
+      + (pmTxt ? row('rcPm', esc(pmTxt)) : '')
+      + (spTxt ? row('rcSpecial', esc(spTxt)) : '')
+      + (ntTxt ? row('rcNight', esc(ntTxt)) : '')
+      + (noteTxt ? row('rcNote', esc(noteTxt)) : '');
+    setNet('ok', 'netSent');
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- preview state (A4 미리보기 + 인쇄) ---------- */
+  var pv = { weather:'', weatherBusy:false, pm:'', sp:'', nt:'', fetchedFor:'' };
+  function pvReset(res){
+    pv.weather = ''; pv.weatherBusy = false; pv.fetchedFor = '';
+    pv.pm = (res && (res.pmManualEn || res.pmManual)) || '';
+    pv.sp = (res && (res.specialIssueEn || res.specialIssue)) || '';
+    pv.nt = (res && (res.nightWorkEn || res.nightWork)) || '';
+    var wi = $('#pvWeather'); if(wi) wi.value = '';
+    var el = $('#pvWeatherStat'); if(el) el.textContent = '';
+  }
+  function weatherKindInfo(code){
+    code = Number(code);
+    if (code >= 51 && code <= 57) return "Drizzling";
+    if (code === 61 || code === 80) return "Drizzling";
+    if ([63, 65, 66, 67, 81, 82, 71, 73, 75, 77, 85, 86, 95, 96, 99].indexOf(code) >= 0) return "Heavy Rain";
+    if (code === 45 || code === 48) return "Sunny (fog)";
+    if (code === 2) return "Sunny (partly cloudy)";
+    if (code === 3) return "Sunny (overcast)";
+    return "Sunny";
+  }
+  function setPvStat(msg, ok){ var el = $('#pvWeatherStat'); if(!el) return; el.textContent = msg || ''; el.style.color = ok ? '#9ff0c2' : '#ffd7a1'; }
+  function pvDate(){ return (st.last && st.last.date) || st.date || baghdadToday(); }
+  function fetchPvWeather(force){
+    if(pv.weatherBusy) return Promise.resolve(false);
+    if(pv.weather && !force) return Promise.resolve(true);
+    return new Promise(function(resolve){
+      var date = pvDate(), today = baghdadToday();
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(WEATHER_LAT) + '&longitude=' + encodeURIComponent(WEATHER_LON) + '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia/Baghdad';
+      url += (date === today) ? '&forecast_days=1' : '&start_date=' + encodeURIComponent(date) + '&end_date=' + encodeURIComponent(date);
+      pv.weatherBusy = true; setPvStat(txShort('pvWeatherBusy'), false);
+      var ctl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+      fetch(url, { cache:'no-store', signal: ctl ? ctl.signal : undefined }).then(function(r){ return r.json(); }).then(function(j){
+        clearTimeout(timer); pv.weatherBusy = false;
+        var dly = j && j.daily;
+        if(!dly || !dly.weather_code || dly.weather_code[0] === undefined || dly.weather_code[0] === null) throw new Error('no weather');
+        var label = weatherKindInfo(dly.weather_code[0]);
+        var mx = Number(dly.temperature_2m_max && dly.temperature_2m_max[0]), mn = Number(dly.temperature_2m_min && dly.temperature_2m_min[0]);
+        var temp = '';
+        if(!isNaN(mx) && !isNaN(mn)) temp = ' · ' + (Math.round(mx * 10) / 10) + '°C / ' + (Math.round(mn * 10) / 10) + '°C';
+        pv.weather = label + temp;
+        var inp = $('#pvWeather'); if(inp) inp.value = pv.weather;
+        setPvStat(txShort('pvWeatherAuto'), true);
+        buildTcnPrintSheet();
+        resolve(true);
+      }).catch(function(){
+        clearTimeout(timer); pv.weatherBusy = false;
+        setPvStat(txShort('pvWeatherFail'), false);
+        resolve(false);
+      });
+    });
+  }
+  function renderPvBnNote(){
+    var el = $('#pvBnLine'); if(!el) return;
+    var r = st.last || {};
+    if(!r.translated){ el.hidden = true; el.innerHTML = ''; return; }
+    var oo = [];
+    if(r.pmManualOrig && r.pmManualOrig !== r.pmManualEn) oo.push('PM: ' + r.pmManualOrig);
+    if(r.specialIssueOrig && r.specialIssueOrig !== r.specialIssueEn) oo.push('Special: ' + r.specialIssueOrig);
+    if(r.nightWorkOrig && r.nightWorkOrig !== r.nightWorkEn) oo.push('Night: ' + r.nightWorkOrig);
+    if(r.noteOrig && r.noteOrig !== r.noteEn) oo.push('Note: ' + r.noteOrig);
+    el.hidden = false;
+    el.innerHTML = '<span>🌐 ' + esc(txShort('translatedNote')) + '</span>' + (oo.length ? '<details><summary>' + esc(txShort('pvOrig')) + '</summary><span class="bnorig">' + esc(oo.join('\n')) + '</span></details>' : '');
+  }
+
+  var MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  function buildTcnPrintSheet(){
+    var host = $('#tcnPrintArea'); if(!host) return null;
+    var r = st.last || {};
+    var date = pvDate(); var ps = date.split('-');
+    var dateText = ps[2] + ' . ' + (MON[parseInt(ps[1], 10) - 1] || '') + ' . ' + ps[0];
+    var td = +r.tcnDay || 0, tn = +r.tcnNight || 0, ld = +r.localDay || 0, ln = +r.localNight || 0;
+    var tS = td + tn, lS = ld + ln, dT = td + ld, nT = tn + ln, g = dT + nT;
+    var weather = String(pv.weather || '').trim();
+    function textOrEmpty(t){ t = String(t == null ? '' : t).trim(); return t ? '<div class="drp-text">' + esc(t) + '</div>' : '<div class="drp-text"><span class="drp-empty">—</span></div>'; }
+    var widthNote = '<div class="drp-mp-inner"><table class="drp-tbl drp-mp-tbl"><thead><tr><th></th><th>Day</th><th>Night</th><th>Subtotal</th></tr></thead><tbody>'
+      + '<tr><th>TCN</th><td>' + td + '</td><td>' + tn + '</td><td>' + tS + '</td></tr>'
+      + '<tr><th>Iraqi</th><td>' + ld + '</td><td>' + ln + '</td><td>' + lS + '</td></tr>'
+      + '<tr><th>Total</th><td>' + dT + '</td><td>' + nT + '</td><td>' + g + '</td></tr>'
+      + '</tbody></table></div>';
+    var appr = '<table class="drp-appr" id="drpApproval"><tbody><tr><th rowspan="3" class="drp-appr-t">결재</th><th>담당</th><th>승인</th></tr>'
+      + '<tr><td class="drp-sign-name"> </td><td class="drp-sign-name"> </td></tr>'
+      + '<tr><td class="drp-sign-space">(서명)</td><td class="drp-sign-space">(서명)</td></tr></tbody></table>';
+    var htmlOut = '<div class="drp-sheet" id="drpSheet">'
+      + '<div class="drp-title">Maintenance Daily Report</div>'
+      + '<div class="drp-meta"><div class="drp-meta-l"><div class="drp-proj">Bismayah New City project</div><div class="drp-meta-row"><span>From : Air Cond\' EQUIPMENT</span><span>Date of Report : ' + esc(dateText) + '</span></div></div>' + appr + '</div>'
+      + '<div class="drp-sec drp-sec-weather"><div class="drp-sec-title">1. Weather</div><div class="drp-sec-body">'
+      + (weather ? '<span class="drp-weather-text">' + esc(weather) + '</span>' : '<span class="drp-weather-empty">—</span>') + '</div></div>'
+      + '<div class="drp-sec drp-sec-mp"><div class="drp-sec-title">2. Manpower</div>' + widthNote + '</div>'
+      + '<div class="drp-sec-acttitle">3. Daily Activities</div>'
+      + '<div class="drp-sec-head"><div>Plans</div><div>Daily Activities</div></div>'
+      + '<div class="drp-act drp-act-req"><div class="drp-side">Maintenance request<span class="drp-side-sub">Same-day requests · filled in admin portal</span></div>'
+      + '<div class="drp-wide"><div class="drp-text"><span class="drp-empty">—</span></div></div></div>'
+      + '<div class="drp-act drp-act-pm"><div class="drp-side">Preservation work<span class="drp-side-sub">예방 점검 (PM)</span></div>'
+      + '<div class="drp-wide">' + textOrEmpty(pv.pm) + '</div></div>'
+      + '<div class="drp-act drp-act-sp"><div class="drp-side">Special issue<span class="drp-side-sub">공용부 / 긴급</span></div>'
+      + '<div class="drp-wide">' + textOrEmpty(pv.sp) + '</div></div>'
+      + '<div class="drp-act drp-act-night"><div class="drp-side">Night time<span class="drp-side-sub">야간 작업</span></div>'
+      + '<div class="drp-wide">' + textOrEmpty(pv.nt) + '</div></div>'
+      + '<div class="drp-foot">Hanwha Engineering &amp; Construction Co . Ltd</div>'
+      + '</div>';
+    host.innerHTML = htmlOut;
+    fitTcnPrint();
+    fitPvZoom();
+    return $('#drpSheet');
+  }
+  function fitTcnPrint(){
+    var sheet = $('#drpSheet'); if(!sheet) return 1;
+    function over(){
+      var boxes = sheet.querySelectorAll('.drp-act > div, .drp-sec-body, .drp-mp-inner');
+      for(var i = 0; i < boxes.length; i++){ var b = boxes[i]; if(b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) return true; }
+      return sheet.scrollHeight > sheet.clientHeight + 1 || sheet.scrollWidth > sheet.clientWidth + 1;
+    }
+    var scale = 1; sheet.style.setProperty('--drf', '1');
+    for(var k = 0; k < 14 && over(); k++){
+      scale -= 0.04;
+      if(scale < 0.58){ scale = 0.58; sheet.style.setProperty('--drf', scale.toFixed(3)); break; }
+      sheet.style.setProperty('--drf', scale.toFixed(3));
+    }
+    sheet.setAttribute('data-fit', String(scale));
+    return scale;
+  }
+  function fitPvZoom(){
+    var sheet = $('#drpSheet'); if(!sheet) return;
+    var scale = Math.min(1, (window.innerWidth - 24) / 740);
+    sheet.style.zoom = scale < 1 ? scale.toFixed(3) : '';
+  }
+
+  function hasBn(s){ return /[\u0980-\u09FF]/.test(String(s == null ? '' : s)); }
+  function trPvIfBn(){
+    var keys = [['pm', '#pvPm'], ['sp', '#pvSp'], ['nt', '#pvNt']];
+    var jobs = keys.filter(function(k){ return hasBn(pv[k[0]]); }).map(function(k){
+      return postJson({ action:'translateBn', uid:uid(), data:{ text: pv[k[0]] } }).then(function(res){
+        if(res && res.ok && res.translated && res.text){ pv[k[0]] = String(res.text); var el = $(k[1]); if(el) el.value = pv[k[0]]; }
+      }).catch(function(){});
+    });
+    return Promise.all(jobs);
+  }
+  function printNow(){
+    if(!st.last) return;
+    trPvIfBn().then(function(){
+      buildTcnPrintSheet();
+      document.documentElement.classList.add('tcn-printing');
+      document.body.classList.add('tcn-printing');
+      try { window.print(); } catch(e){}
+    });
+  }
+  function openPreview(autoPrint){
+    if(!st.last){ showErr('pvNone'); return; }
+    $('#previewOverlay').hidden = false;
+    $('#pvPm').value = pv.pm; $('#pvSp').value = pv.sp; $('#pvNt').value = pv.nt;
+    $('#pvWeather').value = pv.weather || '';
+    renderPvBnNote();
+    buildTcnPrintSheet();
+    var date = pvDate();
+    var p;
+    if(pv.weather && pv.fetchedFor === date) p = Promise.resolve(true);
+    else p = fetchPvWeather(true).then(function(ok){ if(ok) pv.fetchedFor = date; return ok; });
+    if(autoPrint){ p.then(function(){ printNow(); }); }
+  }
+  function closePreview(){
+    $('#previewOverlay').hidden = true;
+    $('#tcnPrintArea').innerHTML = '';
+  }
+  if (window.addEventListener) {
+    window.addEventListener('afterprint', function(){
+      document.documentElement.classList.remove('tcn-printing');
+      document.body.classList.remove('tcn-printing');
+    });
+    window.addEventListener('resize', function(){ if(!$('#previewOverlay').hidden && $('#drpSheet')) fitPvZoom(); });
+  }
+
+  /* ---------- read form ---------- */
+  function collect(){
+    var m = mpNums();
+    return {
+      workerName: String(st.worker || '').trim(),
+      date: st.date || baghdadToday(),
+      tcnDay: m.td, tcnNight: m.tn, localDay: m.ld, localNight: m.ln,
+      tcnCount: m.tS, localCount: m.lS,
+      shift: (m.nT > 0 && m.dT === 0) ? 'night' : 'day',
+      pmManual: String(st.pmManual || '').trim(),
+      specialIssue: String(st.specialIssue || '').trim(),
+      nightWork: String(st.nightWork || '').trim(),
+      note: String(st.note || '').trim()
+    };
+  }
+  function isEmpty(a){ return !a.tcnDay && !a.tcnNight && !a.localDay && !a.localNight && !a.pmManual && !a.specialIssue && !a.nightWork && !a.note; }
+
+  function submit(){
+    if(st.busy) return;
+    clearErr();
+    var a = collect();
+    if(!a.workerName){ showErr('errWorker'); try { $('#worker').focus(); } catch(e){} return; }
+    if(isEmpty(a)){ showErr('errEmpty'); return; }
+    try { localStorage.setItem(LS_NAME, a.workerName); } catch(e){}
+    var payload = { action:'submitDailyTcn', uid:uid(), data:a };
+    var flat = Object.assign({ action:'submitDailyTcn', uid:payload.uid }, a);
+    setBusy(true);
+    postJson(payload).then(function(res){
+      setBusy(false);
+      if(res && res.ok){
+        var merged = Object.assign({}, a, res, { id: res.id || res.submissionId, submittedAt: res.submittedAt || new Date().toISOString(), date: res.date || a.date });
+        showReceipt(merged);
+        return;
+      }
+      if(res && res.error && /unknown action/i.test(String(res.error))){
+        var q = readQueue(); q.push(flat); saveQueue(q); updateQueueBox(); showErr('queueOld');
+        return;
+      }
+      showErr('errSend', (res && (res.error || res.message)) || '');
+    }).catch(function(err){
+      setBusy(false);
+      if(err && err.code === 'NET'){
+        var q2 = readQueue(); q2.push(flat); saveQueue(q2); updateQueueBox(); showErr('queueSaved');
+      } else {
+        showErr('errSend', err && err.message ? err.message : '');
+      }
+    });
+  }
+
+  function resetForm(){
+    st.tcnDay = ''; st.tcnNight = ''; st.localDay = ''; st.localNight = '';
+    st.pmManual = ''; st.specialIssue = ''; st.nightWork = ''; st.note = '';
+    st.last = null;
+    ['tcnDay','tcnNight','localDay','localNight','pmManual','specialIssue','nightWork','note'].forEach(function(id){ $('#' + id).value = ''; });
+    updateManpower();
+    closePreview();
+    $('#receipt').hidden = true; $('#receipt').className = 'wrap receipt';
+    $('#formView').hidden = false; $('#bar').hidden = false;
+    clearErr(); setNet('', 'netReady');
+    window.scrollTo(0, 0);
+  }
+
+  function renderAll(){
+    applyStatic();
+    updateManpower();
+    updateQueueBox();
+    if(!st.busy && readQueue().length === 0) setNet('', 'netReady');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('#langBtn').addEventListener('click', function(){
+    st.lang = st.lang === 'kr' ? 'bi' : 'kr';
+    try { localStorage.setItem(LS_LANG, st.lang); } catch(e){}
+    renderAll();
+  });
+  $('#worker').addEventListener('input', function(){ st.worker = this.value; try { localStorage.setItem(LS_NAME, this.value.trim()); } catch(e){} });
+  $('#date').addEventListener('change', function(){ st.date = this.value || baghdadToday(); });
+  ['tcnDay','tcnNight','localDay','localNight'].forEach(function(id){
+    $('#' + id).addEventListener('input', function(){
+      st[id] = this.value;
+      updateManpower();
+    });
+  });
+  $('#pmManual').addEventListener('input', function(){ st.pmManual = this.value; });
+  $('#specialIssue').addEventListener('input', function(){ st.specialIssue = this.value; });
+  $('#nightWork').addEventListener('input', function(){ st.nightWork = this.value; });
+  $('#note').addEventListener('input', function(){ st.note = this.value; });
+  $('#sendBtn').addEventListener('click', submit);
+  $('#againBtn').addEventListener('click', resetForm);
+  $('#retryQueue').addEventListener('click', function(){ flushQueue(); });
+  window.addEventListener('online', function(){ flushQueue(); });
+  window.addEventListener('offline', function(){ updateQueueBox(); });
+
+  $('#previewBtn').addEventListener('click', function(){ openPreview(false); });
+  $('#printBtn').addEventListener('click', function(){ openPreview(true); });
+  $('#pvCloseBtn').addEventListener('click', closePreview);
+  $('#pvPrintBtn').addEventListener('click', printNow);
+  $('#pvWeather').addEventListener('input', function(){ pv.weather = this.value; setPvStat('', false); buildTcnPrintSheet(); });
+  $('#pvEditToggle').addEventListener('click', function(){ var e = $('#pvEdit'); e.hidden = !e.hidden; });
+  $('#pvPm').addEventListener('input', function(){ pv.pm = this.value; buildTcnPrintSheet(); });
+  $('#pvSp').addEventListener('input', function(){ pv.sp = this.value; buildTcnPrintSheet(); });
+  $('#pvNt').addEventListener('input', function(){ pv.nt = this.value; buildTcnPrintSheet(); });
+
+  /* 초기 값 반영 */
+  $('#worker').value = st.worker;
+  $('#date').value = st.date;
+  $('#date').max = baghdadToday();
+  renderAll();
+  if(readQueue().length) flushQueue();
+})();
+</script>
+</body>
+</html>

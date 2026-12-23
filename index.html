@@ -360,6 +360,148 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 @media(prefers-reduced-motion:reduce){
   #detail.repair-theme .cat-tip-card,#detail.repair-theme .cat-tip-bubble,#detail.repair-theme .cat-tip-bubble::before,#detail.repair-theme .cat-tip-bubble:after{animation:none}
 }
+
+/* ===== 관리자 전용: 일일 작업일보 취합창 (하자보수 신청란 내부) ===== */
+#dailyReportSlot:empty{display:none}
+.dr-card{margin:0 0 16px}
+.dr-card .dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dr-card .dr-head h2{margin:0}
+.dr-card .dr-head .hint{margin-top:3px}
+.dr-card .dr-head-act{display:flex;gap:8px;flex-wrap:wrap}
+.dr-card .dr-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dr-card .dr-toolbar label{font-size:12px;font-weight:800;color:#3b4d66;display:flex;align-items:center;gap:6px}
+.dr-card input[type=date]{width:auto;min-width:150px;height:42px;padding:0 10px;font-size:14px;font-weight:800;margin:0;color:#2b2118;background:#fffcf5;border:1px solid #a99574;border-radius:8px;box-shadow:inset 0 1px 3px rgba(65,45,20,.08)}
+.dr-state{font-size:12px;font-weight:800;color:#188a5c}
+.dr-state.dirty{color:#c98a00}
+.dr-state.err{color:var(--red)}
+.dr-tcn-link{margin-top:10px;background:#eef5fc;border:1px solid #cfe2f4;border-radius:10px;padding:8px 10px;font-size:12px;color:#274463;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dr-tcn-link code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;overflow-wrap:anywhere;background:#fff;border:1px solid #d5e3f5;border-radius:6px;padding:2px 6px}
+.dr-tcn-link a{color:var(--blue);font-weight:800;text-decoration:none}
+.dr-sec{margin-top:16px;padding-top:12px;border-top:1px dashed #a99574}
+.dr-sec>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:14.5px;font-weight:800;color:#2b2118}
+.dr-sec .dr-tag{font-size:10.5px;font-weight:800;color:#8a5a1a;background:#fff3e0;border:1px solid #f0d4ac;border-radius:999px;padding:1px 8px}
+.dr-weather-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.dr-weather-row input{min-width:0;margin:0}
+.dr-hint{font-size:11.5px;color:#62513c;margin-top:5px;line-height:1.45}
+.dr-mp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dr-num{border:1px solid #a99574;border-radius:9px;background:rgba(255,252,245,.72);padding:7px 8px;min-width:0}
+.dr-num label{display:block;font-size:11px;font-weight:800;color:#493923;margin:0 0 4px;line-height:1.25}
+.dr-num input{width:100%;height:42px;min-height:42px;text-align:center;font-size:18px;font-weight:900;margin:0}
+.dr-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.dr-total{background:rgba(255,250,239,.72);border:1px solid #b49d76;border-radius:9px;padding:6px 4px;text-align:center;min-width:0}
+.dr-total span{display:block;font-size:10.5px;font-weight:800;color:#62513c;line-height:1.2;overflow-wrap:anywhere}
+.dr-total b{display:block;font-size:18px;font-weight:900;color:#2b2118;line-height:1.15}
+.dr-total.grand{background:#eef5fc;border-color:#9fbcd9}
+.dr-total.grand b{color:var(--navy)}
+.dr-tcn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.dr-tcn-sum{font-size:12px;font-weight:800;color:#403321}
+.dr-log{border:1px solid #b49d76;background:rgba(255,252,245,.72);border-radius:9px;padding:8px 10px;margin-top:6px;font-size:12.5px;color:#403321;line-height:1.5}
+.dr-log-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800}
+.dr-log-shift{font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 8px;border:1px solid #e0c9a6;background:#fff3e0;color:#8a4a0a}
+.dr-log-shift.night{background:#f3edff;border-color:#d8c9f3;color:#4b2a86}
+.dr-log p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dr-log p b{color:#62513c}
+.dr-rep-counts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.dr-chip{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:#eef2f7;color:#4a5b73;white-space:nowrap}
+.dr-chip.warn{background:#fde1dd;color:#b02a1c}
+.dr-chip.done{background:#d9f3e6;color:#11704a}
+.dr-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:start;border:1px solid #b49d76;background:rgba(255,252,245,.72);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:12.5px;color:#403321}
+.dr-r .dr-r-main{min-width:0}
+.dr-r b{color:#2b2118}
+.dr-r .dr-r-loc{font-weight:800;overflow-wrap:anywhere}
+.dr-r .dr-r-detail{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.dr-r .dr-r-events{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.dr-card textarea{min-height:68px;margin-top:0}
+.dr-sign-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dr-print-hint{font-size:11.5px;color:#62513c;margin-top:8px}
+.dr-bnbadge{display:inline-block;font-size:10.5px;font-weight:800;color:#5b3a8a;background:#f3edff;border:1px solid #d8c9f3;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.dr-bnnote{margin-top:4px;font-size:11px;color:#5b3a8a;line-height:1.45}
+.dr-bnnote[hidden]{display:none}
+.dr-bnnote details{margin-top:2px}
+.dr-bnnote summary{cursor:pointer;font-weight:800}
+.dr-bnorig{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f3ff;border:1px dashed #d8c9f3;border-radius:8px;padding:5px 8px;margin-top:3px;color:#3f2a66}
+.dr-log details{margin-top:3px}
+.dr-log summary{cursor:pointer;font-size:11px;font-weight:800;color:#5b3a8a}
+@media(max-width:760px){
+  .dr-mp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dr-totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dr-sign-grid{grid-template-columns:1fr}
+  .dr-weather-row{grid-template-columns:1fr}
+}
+
+/* ===== A4 일일 작업일보 인쇄 (Sample-1.xlsx 양식 · 결재란 포함) ===== */
+#drPrintArea{display:none}
+#drPrintArea.measuring{display:block;position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;z-index:-1}
+@page{size:A4 portrait;margin:8mm}
+@page dailyreport{size:A4 portrait;margin:8mm}
+@media print{
+  html.dr-printing,html.dr-printing body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body.dr-printing > *:not(#drPrintArea){display:none!important}
+  body.dr-printing #drPrintArea{display:block!important;position:static!important;visibility:visible!important}
+  /* 인쇄 시트가 있으면(인쇄 버튼을 누르면) 인쇄 모드가 끝난 뒤에도 #drPrintArea 만 출력되게 보장 */
+  html:has(#drPrintArea:not(:empty)){background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body:has(#drPrintArea:not(:empty)){background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body:has(#drPrintArea:not(:empty)) > *:not(#drPrintArea){display:none!important}
+  body:has(#drPrintArea:not(:empty)) #drPrintArea{display:block!important;position:static!important;visibility:visible!important}
+  #drPrintArea .drp-sheet{page:dailyreport;break-inside:avoid;page-break-after:avoid}
+}
+.drp-sheet{display:flex;flex-direction:column;width:194mm;height:281mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:calc(8.4pt * var(--drf,1));line-height:1.25;border:0.8pt solid #1F497D;overflow:hidden}
+.drp-sheet *{box-sizing:border-box}
+.drp-title{flex:none;height:8.5mm;display:flex;align-items:center;justify-content:center;font-size:2.15em;font-weight:800;letter-spacing:.4px;border-bottom:0.6pt solid #1F497D;color:#1F497D}
+.drp-meta{flex:none;height:14.5mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
+.drp-meta-l{padding:1.1mm 1.6mm;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.drp-proj{font-weight:800;font-size:1.08em}
+.drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:0.98em;flex-wrap:wrap}
+.drp-appr{width:100%;border-collapse:collapse;table-layout:fixed;font-size:0.86em;color:#1F497D}
+.drp-appr th,.drp-appr td{border:0.6pt solid #1F497D;text-align:center;padding:0.3mm 0.4mm;height:4.4mm;vertical-align:middle}
+.drp-appr th{background:#D9E2F3;font-weight:800}
+.drp-appr .drp-appr-t{width:16%;background:#1F497D;color:#fff;font-weight:800;letter-spacing:1px}
+.drp-appr td.drp-sign-name{font-weight:800;font-size:0.98em;color:#17233a}
+.drp-appr td.drp-sign-space{color:#6b7c96;font-size:0.8em}
+.drp-sec{flex:none;display:grid;border-bottom:0.6pt solid #1F497D}
+.drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);height:7.6mm}
+.drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);height:18.5mm}
+.drp-sec-title{display:flex;align-items:center;padding:0.6mm 1.6mm;font-weight:800;font-size:1.02em}
+.drp-sec-body{display:flex;align-items:center;gap:0.8mm 2.4mm;padding:0.6mm 1.6mm;flex-wrap:wrap;min-width:0;overflow:hidden}
+.drp-mp-inner{padding:0.7mm 1.2mm;min-width:0;overflow:hidden}
+.drp-sec-body .drp-weather-text{color:#1b2a3d;font-size:1.14em;font-weight:800;letter-spacing:.2px}
+.drp-sec-body .drp-weather-empty{color:#8a97a8;font-size:1.02em}
+.drp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.drp-tbl th,.drp-tbl td{border:0.5pt solid #1F497D;padding:0.35mm 0.9mm;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word}
+.drp-tbl th{background:#D9E2F3;font-weight:800}
+.drp-mp-tbl th:first-child{width:24%}
+.drp-mp-tbl td{font-weight:800;font-size:1.04em}
+.drp-mp-tbl thead th{font-size:0.9em}
+.drp-sec-acttitle{flex:none;height:5.6mm;display:flex;align-items:center;padding:0.4mm 1.6mm;font-weight:800;font-size:1.02em;border-bottom:0.6pt solid #1F497D}
+.drp-sec-head{flex:none;height:6mm;display:grid;grid-template-columns:19% minmax(0,1fr);border-bottom:0.6pt solid #1F497D;font-weight:800}
+.drp-sec-head>div{display:flex;align-items:center;padding:0.4mm 1.6mm;border-right:0.6pt solid #1F497D;background:#D9E2F3;font-size:0.95em}
+.drp-sec-head>div:last-child{border-right:0}
+.drp-act{display:grid;grid-template-columns:19% minmax(0,1fr);min-height:0;border-bottom:0.6pt solid #1F497D}
+.drp-act-req{flex:1.28}
+.drp-act-pm{flex:1.02}
+.drp-act-sp{flex:.86}
+.drp-act-night{flex:.86}
+.drp-act>div{padding:1mm 1.4mm;min-width:0;min-height:0;overflow:hidden;border-right:0.6pt solid #1F497D}
+.drp-act>div:last-child{border-right:0}
+.drp-side{font-weight:800;font-size:1.02em;display:flex;flex-direction:column;gap:0.5mm;align-items:flex-start;word-break:keep-all;overflow-wrap:break-word}
+.drp-side-sub{font-size:0.82em;font-weight:700;color:#5b6d86}
+.drp-act .drp-wide{min-width:0}
+.drp-rep-meta{font-size:0.82em;font-weight:800;color:#333;margin-bottom:0.6mm;display:flex;gap:1.5mm;flex-wrap:wrap}
+.drp-rep-tbl{font-size:0.88em}
+.drp-rep-tbl th{font-size:0.9em;padding:0.25mm 0.7mm}
+.drp-rep-tbl td{padding:0.28mm 0.7mm;text-align:left;vertical-align:top;line-height:1.22}
+.drp-rep-tbl th:nth-child(1),.drp-rep-tbl td:nth-child(1){width:5%;text-align:center}
+.drp-rep-tbl th:nth-child(2),.drp-rep-tbl td:nth-child(2){width:13%;text-align:center}
+.drp-rep-tbl th:nth-child(3),.drp-rep-tbl td:nth-child(3){width:10%;text-align:center}
+.drp-rep-tbl th:nth-child(4),.drp-rep-tbl td:nth-child(4){width:26%}
+.drp-st{font-weight:800}
+.drp-urg{color:#b02a1c;font-weight:900}
+.drp-rep-more{font-size:0.8em;color:#5b6d86;margin-top:0.4mm;font-weight:700}
+.drp-note-line{margin-top:0.7mm;font-size:0.86em;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.drp-note-line b{color:#1F497D}
+.drp-text{font-size:0.94em;line-height:1.34;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:#1b2a3d}
+.drp-text .drp-empty{color:#8a97a8}
+.drp-foot{flex:none;height:6.6mm;display:flex;align-items:center;justify-content:center;font-size:0.98em;font-weight:800;letter-spacing:.2px;color:#1F497D}
 </style>
 </head>
 <body>
@@ -417,6 +559,8 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
  </div>
  <main id="view" tabindex="-1"></main>
 </div>
+
+<div id="drPrintArea" aria-hidden="true"></div>
 
 <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
  <form class="box" id="loginForm" autocomplete="off">
@@ -477,6 +621,10 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 
     // 하자보수 신청란 상단 안내 박스의 담당자/문의처 (비우면 해당 줄이 숨겨집니다)
     contact: { name: "김수환 과장", phone: "0780-926-2434" },
+
+    // 일일 작업일보: TCN 현장 입력창 주소 + 날씨 자동 입력(Open-Meteo) 좌표 — 비스마야 캠프
+    dailyTcnUrl: "https://deadlift1114.github.io/bncp-portal/tcn-daily-input.html",
+    weatherApi: { lat: 33.193, lon: 44.618 },
 
     // DEMO 모드(sheetUrl 비어 있음)에서만 쓰는 관리자 비밀번호. 운영 시에는 Code.gs 의 비밀번호가 사용됩니다.
     demoAdminPassword: "demo1234",
@@ -945,7 +1093,15 @@ var Remote = {
   update: function (token, d) { return this.call("POST", "update", d, token); },
   remove: function (token, id) { return this.call("POST", "remove", { id: id }, token); },
   tips: function () { return this.call("GET", "tips"); },
-  saveTips: function (token, tips) { return this.call("POST", "saveTips", { tips: tips }, token); }
+  saveTips: function (token, tips) { return this.call("POST", "saveTips", { tips: tips }, token); },
+  dailyReport: function (token, date) {
+    var ctl = ("AbortController" in window) ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+    var u = CFG.sheetUrl + (CFG.sheetUrl.indexOf("?") >= 0 ? "&" : "?") + "action=dailyReport&date=" + encodeURIComponent(date) + "&token=" + encodeURIComponent(token || "") + "&t=" + Date.now();
+    return fetch(u, { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); if (!j || !j.ok) throw new Error((j && j.error) || "서버 오류"); return j; },
+      function (e) { clearTimeout(t); throw new Error(e && e.name === "AbortError" ? "응답 시간이 초과되었습니다." : "네트워크 연결을 확인해 주세요."); });
+  },
+  saveDailyReport: function (token, d) { return this.call("POST", "saveDailyReport", d, token); },
+  translateBn: function (text) { return this.call("POST", "translateBn", { text: String(text == null ? "" : text) }); }
 };
 var Demo = { key: "bncp.demo.repairs",
   all: function () { return lsGet(this.key, []); },
@@ -980,7 +1136,39 @@ var Demo = { key: "bncp.demo.repairs",
   saveTips: function (token, tips) {
     if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
     lsSet("bncp.repairTips", tips || {}); return Promise.resolve({ ok: true, tips: tips || {} });
-  }
+  },
+  dailyTcnLogs: function () { return lsGet("bncp.demo.dailyTcnLogs", []); },
+  dailyReports: function () { return lsGet("bncp.demo.dailyReports", {}); },
+  dailyReport: function (token, date) {
+    if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
+    var self = this;
+    function ld(iso) { if (!iso) return ""; try { var p = tzParts(new Date(iso)); return p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0"); } catch (e) { return String(iso).slice(0, 10); } }
+    // 당일 접수(createdAt === date)만 — 전일 이월·누적 제외
+    var items = this.all().filter(function (r) { return ld(r.createdAt) === date; }).map(function (r) {
+      var ev = ["created"]; if (ld(r.updatedAt) === date && r.updatedAt !== r.createdAt) ev.push("updated"); if (ld(r.completedAt) === date) ev.push("completed");
+      return Object.assign({}, r, { events: ev, hasPhoto: !!r.photo, photo: "" });
+    });
+    var counts = { total: items.length, createdToday: items.length, updatedToday: 0, completedToday: 0, urgent: 0, byStatus: { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 } };
+    items.forEach(function (r) { var st = STATUSES.indexOf(r.status) >= 0 ? r.status : "접수"; counts.byStatus[st]++; if ((r.events || []).indexOf("updated") >= 0) counts.updatedToday++; if ((r.events || []).indexOf("completed") >= 0) counts.completedToday++; if (r.urgency === "긴급" && st !== "완료") counts.urgent++; });
+    counts.done = counts.byStatus["완료"]; counts.inProgress = counts.byStatus["진행 중"]; counts.open = counts.total - counts.done;
+    var logs = this.dailyTcnLogs().filter(function (o) { return o.date === date; });
+    var sum = { logs: logs.length, tcnDay: 0, tcnNight: 0, localDay: 0, localNight: 0 };
+    logs.forEach(function (o) {
+      var hs = (o.tcnDay !== undefined || o.tcnNight !== undefined || o.localDay !== undefined || o.localNight !== undefined);
+      if (hs) { sum.tcnDay += (+o.tcnDay || 0); sum.tcnNight += (+o.tcnNight || 0); sum.localDay += (+o.localDay || 0); sum.localNight += (+o.localNight || 0); }
+      else if (o.shift === "night") { sum.tcnNight += (+o.tcnCount || 0); sum.localNight += (+o.localCount || 0); }
+      else { sum.tcnDay += (+o.tcnCount || 0); sum.localDay += (+o.localCount || 0); }
+    });
+    return Promise.resolve({ ok: true, date: date, repair: { date: date, scope: "createdOnDate", items: items, counts: counts }, tcnLogs: logs, tcnSummary: sum, saved: this.dailyReports()[date] || null });
+  },
+  saveDailyReport: function (token, d) {
+    if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
+    var all = this.dailyReports(), now = new Date().toISOString();
+    var rec = Object.assign({}, d, { updatedAt: now });
+    all[d.date] = rec; lsSet("bncp.demo.dailyReports", all);
+    return Promise.resolve({ ok: true, date: d.date, updatedAt: now, saved: rec });
+  },
+  translateBn: function (text) { return Promise.resolve({ ok: true, text: String(text == null ? "" : text), translated: false }); }
 };
 var Backend = LIVE ? Remote : Demo;
 
@@ -1566,6 +1754,7 @@ var RepairModule = (function () {
     var t = T();
     root.innerHTML = '<div class="rbar"><b>' + esc(t.statusBar) + '</b></div>' +
       '<div class="kpis" id="kpis" aria-live="polite"></div>' +
+      '<div id="dailyReportSlot"></div>' +
       '<div class="repair">' + formHtml() +
       '<div class="repair-right"><div class="card"><div class="listhead"><input type="text" id="rq" placeholder="' + esc(t.phSearch) + '" aria-label="' + esc(t.lblSearch) + '"><select id="rz" aria-label="' + esc(t.lblZoneFilter) + '"><option value="">' + esc(t.allZones) + '</option>' + ZONES.map(function (z) { return '<option value="' + esc(z.id) + '">' + esc(dispZone(z.id, z.name)) + '</option>'; }).join("") + '</select><button class="btn" id="rrefresh" type="button">' + esc(t.refresh) + '</button></div><div class="hint" id="rstamp" style="margin:-4px 0 4px"></div><div id="rlists"></div></div>' + tipCardHtml() + '</div></div>';
     renderKpi();
@@ -1601,6 +1790,7 @@ var RepairModule = (function () {
     });
     $("rlists").onclick = function (e) { if (e.target.id === "moreDone") { shown += 30; drawLists(); $("doneBox").open = true; } else adminAct(e); };
     $("rlists").addEventListener("focusout", function () { setTimeout(function () { if (pendingRender) safeDraw(); }, 150); });
+    if (typeof DailyReport !== "undefined") DailyReport.sync(); // 관리자만 일일 작업일보 취합창을 그림 (비로그인은 DOM 없음)
   }
   function relang() { // 언어 전환 시 작성 중인 폼 값·사진·필터를 그대로 보존하며 다시 그림
     if (!root || !$("rf")) return;
@@ -1641,7 +1831,543 @@ var RepairModule = (function () {
     syncTips: syncTips,
     relang: relang,
     onData: function () { if (root && $("rlists")) { renderKpi(); safeDraw(); } },
-    onAuth: function () { if (root && $("rlists")) { drawLists(); syncTipEdit(); Data.refresh(); } } };
+    onAuth: function () { if (root && $("rlists")) { drawLists(); syncTipEdit(); Data.refresh(); if (typeof DailyReport !== "undefined") DailyReport.sync(); } } };
+})();
+
+/* =====================================================================
+ *  6-2. 모듈: 관리자 전용 일일 작업일보 취합창 (하자보수 신청란 내부)
+ *      - 비로그인 시 DOM 자체를 그리지 않음(완전 숨김)
+ *      - RepairModule 이 mountHtml()/onAuth()/relang() 때 DailyReport.sync() 호출
+ *      - 날짜별 RepairRequests 자동 집계 + TCN 제출 내역 + DailyReports 저장본
+ *      - 🖨️ A4 인쇄: Sample-1.xlsx 양식(결재란 포함) 1페이지
+ * ===================================================================== */
+var DailyReport = (function () {
+  var DRT = {
+    ko: {
+      title: "📋 일일 작업일보 취합",
+      sub: "선택한 날짜의 하자보수 접수~완료 내역과 TCN 제출 내역을 자동 취합합니다. (관리자 전용)",
+      date: "날짜", reload: "↻ 새로고침", save: "💾 저장", print: "🖨️ A4 인쇄",
+      saving: "저장 중…", stateLoading: "불러오는 중…", stateSaved: "저장됨", stateDirty: "미저장 변경 있음", stateIdle: "", stateNew: "새 보고서 — 저장 전",
+      weather: "1. 날씨 (Weather)", weatherPh: "예: Sunny · 14.2°C / 5.1°C", weatherFetch: "🌤 자동 입력",
+      weatherAuto: "☁️ Open-Meteo 자동 입력됨", weatherFail: "자동 입력 실패 — 직접 입력해 주세요.", weatherBusy: "날씨 불러오는 중…", weatherSaved: "저장된 값",
+      weatherNote: "Open-Meteo 자동 조회(비스마야 33.193, 44.618) — 실패 시 직접 입력한 텍스트가 인쇄됩니다. (체크박스 없음)",
+      mp: "2. 인력 (Manpower)",
+      tcnDay: "TCN 주간", tcnNight: "TCN 야간", localDay: "현지인 주간", localNight: "현지인 야간",
+      tcnSub: "TCN 소계", localSub: "현지인 소계", dayTotal: "주간 합계", nightTotal: "야간 합계", grand: "총계",
+      tcnBox: "TCN 현장 제출 내역", tcnNone: "선택한 날짜에 TCN이 제출한 기록이 없습니다.",
+      applyTcn: "🔄 TCN 제출 내역 반영", applied: "TCN 제출 내역을 반영했습니다.",
+      day: "주간", night: "야간", iraqi: "현지인", logNote: "비고",
+      dailyAction: "Daily Action — 당일 접수 건 (하자보수 자동 반영)", dailyActionTag: "당일 접수만 · RepairRequests 자동",
+      actionHint: "이 날짜에 접수된 당일 신청건만 자동 반영합니다. 전일 이월·누적 건은 제외됩니다.",
+      countsTotal: "당일 접수 건", createdToday: "당일 접수", completedToday: "당일 완료", urgent: "긴급",
+      repairNone: "이 날짜에 접수된 당일 하자보수가 없습니다.",
+      evCreated: "접수", evUpdated: "갱신", evCompleted: "완료",
+      actionNote: "하자보수 추가 메모 (Daily Action Note)", actionNotePh: "당일 하자보수에 대한 추가 메모(선택)",
+      pm: "예방 점검 (PM) — Preservation work", pmTag: "추후 자동 연동 예정 · 현재 수기 입력", pmPh: "오늘 한 예방 점검 작업을 입력하세요. (TCN 제출값 자동 병합)",
+      special: "Special Issue (공용부 / 긴급)", specialPh: "공용부 이슈·긴급 내용을 직접 작성·편집하세요. (TCN 제출값 자동 병합)",
+      specialHint: "직접 작성·편집할 수 있습니다. TCN 제출 내용이 자동 병합되며, 수정·추가 후 저장/인쇄할 수 있습니다.",
+      nightWork: "야간 작업 (Night Shift Work)", nightWorkPh: "야간 교대 작업 내용을 입력하세요. (TCN 제출값 자동 취합)",
+      sign: "결재란 (Approval — 담당 / 승인)", signDraft: "담당 (Draft)", signApprove: "승인 (Approval)",
+      translateBtn: "🌐 영문 변환 (BN→EN)", translating: "번역 중…", translatedToast: "방글라어를 영문으로 변환했습니다.", translatedNone: "변환할 방글라어 텍스트가 없습니다.", translateFail: "영문 변환 실패(원문 유지): ",
+      bnBadge: "원문 BN 번역됨", bnOrig: "원문 보기", bnTcnNote: "TCN 제출 원문(벵골어)이 영문으로 자동 번역되어 반영되었습니다.",
+      printReqSub: "하자보수 · 당일 접수 건",
+      tcnLink: "TCN 현장 입력창 주소", open: "열기 ↗", copy: "주소 복사", copied: "주소를 복사했습니다.",
+      savedToast: "일일 작업일보를 저장했습니다.", loadFail: "일일 작업일보를 불러오지 못했습니다: ", saveFail: "저장하지 못했습니다: ",
+      deployOld: "서버(Code.gs)가 구버전입니다. 새 Code.gs를 배포한 뒤 다시 시도해 주세요.",
+      dateReq: "날짜를 선택해 주세요.", signBlank: "서명",
+      printHint: "🖨️ A4 인쇄는 현재 화면의 입력값 그대로 Sample-1 양식(결재란 포함) 1페이지로 출력합니다.",
+      moreItemsPre: "외 ", moreItemsPost: "건 — 포털에서 확인",
+      printNote: "메모", printMeta: "자동 집계", printRepRules: "접수",
+      printDay: "주간 Day", printNight: "야간 Night", printSub: "소계 Subtotal", printIraqi: "현지인 Iraqi", printTotal: "합계 Total"
+    },
+    en: {
+      title: "📋 Daily Work Report (Admin)",
+      sub: "Auto-collects repair requests submitted~completed on the selected date and TCN field entries. (Admins only)",
+      date: "Date", reload: "↻ Reload", save: "💾 Save", print: "🖨️ A4 Print",
+      saving: "Saving…", stateLoading: "Loading…", stateSaved: "Saved", stateDirty: "Unsaved changes", stateIdle: "", stateNew: "New report — not saved",
+      weather: "1. Weather", weatherPh: "e.g. Sunny · 14.2°C / 5.1°C", weatherFetch: "🌤 Auto fill",
+      weatherAuto: "☁️ Filled from Open-Meteo", weatherFail: "Auto fill failed — please type manually.", weatherBusy: "Loading weather…", weatherSaved: "Saved value",
+      weatherNote: "Open-Meteo auto lookup (Bismayah 33.193, 44.618) — if it fails, the text you type is printed. (No checkboxes)",
+      mp: "2. Manpower",
+      tcnDay: "TCN Day", tcnNight: "TCN Night", localDay: "Iraqi Day", localNight: "Iraqi Night",
+      tcnSub: "TCN subtotal", localSub: "Iraqi subtotal", dayTotal: "Day total", nightTotal: "Night total", grand: "Grand total",
+      tcnBox: "TCN Field Submissions", tcnNone: "No TCN submissions for the selected date.",
+      applyTcn: "🔄 Apply TCN submissions", applied: "TCN submissions applied.",
+      day: "Day", night: "Night", iraqi: "Iraqi", logNote: "Note",
+      dailyAction: "Daily Action — Same-day requests only (auto repair requests)", dailyActionTag: "Created on this date only · auto",
+      actionHint: "Only requests created on this date are shown automatically. Previous-day carry-overs and cumulative items are excluded.",
+      countsTotal: "Same-day requests", createdToday: "Created today", completedToday: "Completed today", urgent: "Urgent",
+      repairNone: "No repair requests were created on this date.",
+      evCreated: "New", evUpdated: "Updated", evCompleted: "Done",
+      actionNote: "Daily Action Note (additional memo)", actionNotePh: "Optional extra memo for today's repairs",
+      pm: "Preservation work (PM)", pmTag: "Auto-sync later · manual input now", pmPh: "Write today's PM work. (TCN entries are merged automatically)",
+      special: "Special Issue (Common Area / Emergency)", specialPh: "Write or edit common-area or urgent issues directly. (TCN entries are merged automatically)",
+      specialHint: "You can write and edit directly. TCN entries are merged automatically — edit or add, then save or print.",
+      nightWork: "Night Shift Work", nightWorkPh: "Write night shift work. (TCN entries are collected automatically)",
+      sign: "Approval (담당 / 승인)", signDraft: "Draft (담당)", signApprove: "Approval (승인)",
+      translateBtn: "🌐 Translate BN→EN", translating: "Translating…", translatedToast: "Bengali text translated to English.", translatedNone: "No Bengali text to translate.", translateFail: "Translation failed (original kept): ",
+      bnBadge: "원문 BN 번역됨", bnOrig: "View original", bnTcnNote: "The original Bengali TCN submission was auto-translated to English.",
+      printReqSub: "Repair · same-day requests only",
+      tcnLink: "TCN field input URL", open: "Open ↗", copy: "Copy URL", copied: "URL copied.",
+      savedToast: "Daily work report saved.", loadFail: "Could not load the daily report: ", saveFail: "Could not save: ",
+      deployOld: "The server Code.gs is outdated. Deploy the new Code.gs and try again.",
+      dateReq: "Select a date.", signBlank: "Sign",
+      printHint: "🖨️ A4 Print outputs the current values in the Sample-1 layout (with approval box) on one page.",
+      moreItemsPre: "+", moreItemsPost: " more — see portal",
+      printNote: "Note", printMeta: "auto", printRepRules: "",
+      printDay: "Day", printNight: "Night", printSub: "Subtotal", printIraqi: "Iraqi", printTotal: "Total"
+    }
+  };
+  function tx(k) { var m = (LANG === "en" ? DRT.en : DRT.ko); return (m[k] !== undefined && m[k] !== null) ? m[k] : k; }
+  function tcnSumText(n, td, tn, ld, ln) {
+    return LANG === "en"
+      ? ("Submitted " + n + " · TCN Day " + td + " / Night " + tn + " · Iraqi Day " + ld + " / Night " + ln)
+      : ("제출 " + n + "건 · TCN 주간 " + td + " / 야간 " + tn + " · 현지인 주간 " + ld + " / 야간 " + ln);
+  }
+
+  function blankForm() { return { weather: "", tcnDay: 0, tcnNight: 0, localDay: 0, localNight: 0, pmNotes: "", specialIssue: "", nightWork: "", dailyActionNote: "", signDraft: "", signApprove: "" }; }
+  var ST = {
+    date: "", loadedFor: "", data: null, repair: null, logs: [], tcnSummary: null, saved: null,
+    dirty: false, loading: false, saving: false, weatherBusy: false, trBusy: false, lastError: "", seq: 0, form: blankForm(), orig: {}
+  };
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function todayStr() { var p = tzParts(new Date()); return p.y + "-" + pad2(p.m) + "-" + pad2(p.d); }
+  function tcnUrl() { return CFG.dailyTcnUrl || "https://deadlift1114.github.io/bncp-portal/tcn-daily-input.html"; }
+  function numClamp(v) { var n = parseInt(String(v == null ? "" : v).replace(/[^0-9-]/g, ""), 10); if (isNaN(n) || n < 0) return 0; return Math.min(999, n); }
+
+  /* ---------- 화면 마크업 ---------- */
+  function numInput(id, key, label) {
+    return '<div class="dr-num"><label for="' + id + '">' + esc(label) + '</label><input type="number" id="' + id + '" min="0" max="999" step="1" inputmode="numeric" data-drf="' + key + '"></div>';
+  }
+  function signInput(id, key, label) {
+    return '<div><label class="f" for="' + id + '" style="margin-top:0">' + esc(label) + '</label><input type="text" id="' + id + '" maxlength="80" data-drf="' + key + '"></div>';
+  }
+  function html() {
+    var u = tcnUrl();
+    return '<div class="card dr-card" id="dailyReportCard">' +
+      '<div class="dr-head"><div><h2>' + esc(tx("title")) + '</h2><div class="hint">' + esc(tx("sub")) + '</div></div>' +
+      '<div class="dr-head-act"><button class="btn sm" type="button" id="drTranslateBtn">' + esc(tx("translateBtn")) + '</button><button class="btn navy" type="button" id="drSaveBtn">' + esc(tx("save")) + '</button><button class="btn primary" type="button" id="drPrintBtn">' + esc(tx("print")) + '</button></div></div>' +
+      '<div class="dr-toolbar"><label for="drDate">' + esc(tx("date")) + ' <input type="date" id="drDate" value="' + esc(ST.date) + '"></label>' +
+      '<button class="btn sm" type="button" id="drReloadBtn">' + esc(tx("reload")) + '</button>' +
+      '<span class="dr-state" id="drSaveState" aria-live="polite"></span></div>' +
+      '<div class="dr-tcn-link"><b>' + esc(tx("tcnLink")) + '</b><code id="drTcnUrl">' + esc(u) + '</code><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(tx("open")) + '</a><button class="btn sm" type="button" id="drCopyUrl">' + esc(tx("copy")) + '</button></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("weather")) + '</h3><div class="dr-weather-row"><input type="text" id="drWeather" maxlength="200" data-drf="weather" placeholder="' + esc(tx("weatherPh")) + '" aria-label="' + esc(tx("weather")) + '"><button class="btn sm" type="button" id="drWeatherBtn">' + esc(tx("weatherFetch")) + '</button></div><div class="dr-hint" id="drWeatherStat" aria-live="polite"></div><div class="dr-hint">' + esc(tx("weatherNote")) + '</div></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("mp")) + '</h3>' +
+        '<div class="dr-mp-grid">' + numInput("drTcnDay", "tcnDay", tx("tcnDay")) + numInput("drTcnNight", "tcnNight", tx("tcnNight")) + numInput("drLocalDay", "localDay", tx("localDay")) + numInput("drLocalNight", "localNight", tx("localNight")) + '</div>' +
+        '<div class="dr-totals" id="drMpTotals"></div>' +
+        '<div class="dr-tcn-head" style="margin-top:10px"><span class="dr-tcn-sum" id="drTcnSum"></span><button class="btn sm" type="button" id="drApplyTcn">' + esc(tx("applyTcn")) + '</button></div>' +
+        '<div id="drTcnBox"></div></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("dailyAction")) + ' <span class="dr-tag">' + esc(tx("dailyActionTag")) + '</span></h3>' +
+        '<div class="dr-hint">' + esc(tx("actionHint")) + '</div>' +
+        '<div class="dr-rep-counts" id="drRepairCounts"></div><div id="drRepairBox"></div>' +
+        '<label class="f" for="drDailyActionNote" style="margin-top:10px">' + esc(tx("actionNote")) + '</label>' +
+        '<textarea id="drDailyActionNote" maxlength="6000" data-drf="dailyActionNote" placeholder="' + esc(tx("actionNotePh")) + '"></textarea><div class="dr-bnnote" data-bnfor="dailyActionNote" hidden></div></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("pm")) + ' <span class="dr-tag">' + esc(tx("pmTag")) + '</span></h3>' +
+        '<textarea id="drPmNotes" maxlength="4000" data-drf="pmNotes" placeholder="' + esc(tx("pmPh")) + '"></textarea><div class="dr-bnnote" data-bnfor="pmNotes" hidden></div></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("special")) + '</h3>' +
+        '<div class="dr-hint">' + esc(tx("specialHint")) + '</div>' +
+        '<textarea id="drSpecialIssue" maxlength="4000" data-drf="specialIssue" placeholder="' + esc(tx("specialPh")) + '"></textarea><div class="dr-bnnote" data-bnfor="specialIssue" hidden></div></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("nightWork")) + '</h3>' +
+        '<textarea id="drNightWork" maxlength="4000" data-drf="nightWork" placeholder="' + esc(tx("nightWorkPh")) + '"></textarea><div class="dr-bnnote" data-bnfor="nightWork" hidden></div></div>' +
+      '<div class="dr-sec"><h3>' + esc(tx("sign")) + '</h3><div class="dr-sign-grid">' +
+        signInput("drSignDraft", "signDraft", tx("signDraft")) + signInput("drSignApprove", "signApprove", tx("signApprove")) + '</div>' +
+        '<div class="dr-print-hint">' + esc(tx("printHint")) + '</div></div>' +
+    '</div>';
+  }
+
+  function renderBnNotes() {
+    [].forEach.call(document.querySelectorAll("#dailyReportCard .dr-bnnote[data-bnfor]"), function (box) {
+      var k = box.getAttribute("data-bnfor"), o = ST.orig && ST.orig[k];
+      if (!o || !String(o).trim()) { box.hidden = true; box.innerHTML = ""; return; }
+      box.hidden = false;
+      box.innerHTML = '<span class="dr-bnbadge">' + esc(tx("bnBadge")) + '</span> <details><summary>' + esc(tx("bnOrig")) + '</summary><span class="dr-bnorig">' + esc(String(o)) + '</span></details>';
+    });
+  }
+
+  function applyFormToInputs() {
+    [].forEach.call(document.querySelectorAll("#dailyReportCard [data-drf]"), function (el) {
+      var k = el.getAttribute("data-drf"), v = ST.form[k];
+      if (el.type === "number") el.value = (numClamp(v) > 0) ? String(numClamp(v)) : "";
+      else el.value = (v == null ? "" : String(v));
+    });
+    var d = $("drDate"); if (d) d.value = ST.date;
+    renderBnNotes();
+  }
+  function collectForm() {
+    [].forEach.call(document.querySelectorAll("#dailyReportCard [data-drf]"), function (el) {
+      var k = el.getAttribute("data-drf");
+      if (el.type === "number") ST.form[k] = numClamp(el.value); else ST.form[k] = el.value;
+    });
+    return ST.form;
+  }
+  function setState(kind, msg) {
+    var el = $("drSaveState"); if (!el) return;
+    el.className = "dr-state" + (kind === "dirty" ? " dirty" : (kind === "err" ? " err" : ""));
+    if (kind === "loading") el.textContent = tx("stateLoading");
+    else if (kind === "saving") el.textContent = tx("saving");
+    else if (kind === "saved") el.textContent = tx("stateSaved") + (ST.saved && ST.saved.updatedAt ? " · " + fmtTime(ST.saved.updatedAt) : "");
+    else if (kind === "dirty") el.textContent = tx("stateDirty");
+    else if (kind === "err") el.textContent = msg || tx("stateIdle");
+    else if (kind === "new") el.textContent = tx("stateNew");
+    else el.textContent = msg || "";
+  }
+  function markDirty() { ST.dirty = true; setState("dirty"); }
+  function renderTotals() {
+    var box = $("drMpTotals"); if (!box) return;
+    var f = ST.form, tcnSub = f.tcnDay + f.tcnNight, localSub = f.localDay + f.localNight, day = f.tcnDay + f.localDay, night = f.tcnNight + f.localNight, grand = day + night;
+    function cell(k, label, val, cls) { return '<div class="dr-total' + (cls ? " " + cls : "") + '" data-total="' + k + '"><span>' + esc(label) + '</span><b>' + val + '</b></div>'; }
+    box.innerHTML = cell("tcn", tx("tcnSub"), tcnSub) + cell("local", tx("localSub"), localSub) + cell("day", tx("dayTotal"), day) + cell("night", tx("nightTotal"), night) + cell("grand", tx("grand"), grand, "grand");
+  }
+  function renderTcnBox() {
+    var box = $("drTcnBox"), sum = $("drTcnSum"), btn = $("drApplyTcn"); if (!box) return;
+    var logs = ST.logs || [], s = ST.tcnSummary || { logs: logs.length, tcnDay: 0, tcnNight: 0, localDay: 0, localNight: 0 };
+    if (sum) sum.textContent = logs.length ? tcnSumText(logs.length, s.tcnDay, s.tcnNight, s.localDay, s.localNight) : tx("tcnNone");
+    if (btn) btn.disabled = !logs.length;
+    if (!logs.length) { box.innerHTML = ""; return; }
+    box.innerHTML = logs.map(function (o) {
+      var sh = o.shift === "night";
+      var td = (+o.tcnDay || 0), tn = (+o.tcnNight || 0), ld = (+o.localDay || 0), ln = (+o.localNight || 0);
+      var lines = "";
+      if (o.pmManual) lines += '<p><b>PM:</b> ' + esc(o.pmManual) + '</p>';
+      if (o.specialIssue) lines += '<p><b>Special:</b> ' + esc(o.specialIssue) + '</p>';
+      if (o.nightWork) lines += '<p><b>Night:</b> ' + esc(o.nightWork) + '</p>';
+      if (o.note) lines += '<p><b>' + esc(tx("logNote")) + ':</b> ' + esc(o.note) + '</p>';
+      var bn = o.translated ? '<span class="dr-bnbadge">' + esc(tx("bnBadge")) + '</span>' : "";
+      var origs = "";
+      if (o.translated) {
+        var oo = [];
+        if (o.pmManualOrig && o.pmManualOrig !== o.pmManualEn) oo.push('PM: ' + o.pmManualOrig);
+        if (o.specialIssueOrig && o.specialIssueOrig !== o.specialIssueEn) oo.push('Special: ' + o.specialIssueOrig);
+        if (o.nightWorkOrig && o.nightWorkOrig !== o.nightWorkEn) oo.push('Night: ' + o.nightWorkOrig);
+        if (o.noteOrig && o.noteOrig !== o.noteEn) oo.push('Note: ' + o.noteOrig);
+        if (oo.length) origs = '<details><summary>' + esc(tx("bnOrig")) + '</summary><span class="dr-bnorig">' + esc(oo.join("\n")) + '</span></details>';
+      }
+      return '<div class="dr-log" data-log-id="' + esc(o.id) + '"><div class="dr-log-h"><span class="dr-log-shift' + (sh ? " night" : "") + '">' + esc(sh ? tx("night") : tx("day")) + '</span><b>' + esc(o.workerName) + '</b><span class="hint">' + esc(fmtTime(o.submittedAt)) + '</span><span class="dr-chip">TCN ' + td + 'D/' + tn + 'N · ' + esc(tx("iraqi")) + ' ' + ld + 'D/' + ln + 'N</span>' + bn + '</div>' + lines + origs + '</div>';
+    }).join("");
+  }
+  function renderRepairBox() {
+    var box = $("drRepairBox"), chips = $("drRepairCounts"); if (!box) return;
+    var rep = ST.repair || { items: [], counts: {} }, c = rep.counts || {}, items = rep.items || [], bs = c.byStatus || {};
+    if (chips) chips.innerHTML =
+      '<span class="dr-chip">' + esc(tx("countsTotal")) + ' ' + (c.total || 0) + '</span>' +
+      '<span class="dr-chip">' + esc(dispStatus("접수")) + ' ' + (bs["접수"] || 0) + '</span>' +
+      '<span class="dr-chip">' + esc(dispStatus("접수완료")) + ' ' + (bs["접수완료"] || 0) + '</span>' +
+      '<span class="dr-chip">' + esc(dispStatus("진행 중")) + ' ' + (bs["진행 중"] || 0) + '</span>' +
+      '<span class="dr-chip done">' + esc(dispStatus("완료")) + ' ' + (bs["완료"] || 0) + '</span>' +
+      '<span class="dr-chip done">' + esc(tx("completedToday")) + ' ' + (c.completedToday || 0) + '</span>' +
+      (c.urgent ? '<span class="dr-chip warn">' + esc(tx("urgent")) + ' ' + c.urgent + '</span>' : "");
+    if (!items.length) { box.innerHTML = '<div class="dr-hint">' + esc(tx("repairNone")) + '</div>'; return; }
+    box.innerHTML = items.map(function (r) {
+      var where = [dispZone(r.zone, r.zone), dispBld(r.building), r.location].filter(Boolean).join(" · ");
+      var ev = (r.events || []).map(function (e) {
+        var label = e === "created" ? tx("evCreated") : (e === "completed" ? tx("evCompleted") : tx("evUpdated"));
+        return '<span class="dr-chip' + (e === "completed" ? " done" : "") + '">' + esc(label) + '</span>';
+      }).join("");
+      return '<div class="dr-r" data-req-id="' + esc(r.id) + '"><div class="dr-r-main"><div class="dr-r-loc">' + esc(where) + ' <span class="dr-chip">' + esc(dispCat(r.category)) + '</span>' + (r.urgency === "긴급" ? ' <span class="dr-chip warn">' + esc(tx("urgent")) + '</span>' : "") + '</div><div class="dr-r-detail">' + esc(r.detail) + '</div><div class="dr-r-events">' + ev + '<span class="hint">' + esc(r.id) + ' · ' + esc(fmtTime(r.updatedAt || r.createdAt)) + '</span></div></div><div class="dr-r-side"><span class="badge b-' + slug(r.status) + '">' + esc(dispStatus(r.status)) + '</span></div></div>';
+    }).join("");
+  }
+
+  /* ---------- TCN 로그 자동 병합 ---------- */
+  function appendUnique(cur, add) {
+    cur = String(cur || "").trim(); add = String(add || "").trim();
+    if (!add) return cur;
+    if (!cur) return add;
+    if (cur.indexOf(add) >= 0) return cur;
+    return cur + "\n" + add;
+  }
+  function mergeTcnIntoForm() {
+    var s = ST.tcnSummary; if (!s || !(ST.logs || []).length) return false;
+    ST.form.tcnDay = numClamp(s.tcnDay); ST.form.tcnNight = numClamp(s.tcnNight);
+    ST.form.localDay = numClamp(s.localDay); ST.form.localNight = numClamp(s.localNight);
+    var pm = ST.form.pmNotes, sp = ST.form.specialIssue, nt = ST.form.nightWork;
+    ST.logs.forEach(function (o) {
+      if (o.pmManual) pm = appendUnique(pm, o.pmManual);
+      if (o.specialIssue) sp = appendUnique(sp, o.specialIssue);
+      if (o.nightWork) nt = appendUnique(nt, o.nightWork);
+      if (o.translated) {
+        if (o.pmManualOrig && o.pmManualOrig !== o.pmManualEn) ST.orig.pmNotes = appendUnique(ST.orig.pmNotes, o.pmManualOrig);
+        if (o.specialIssueOrig && o.specialIssueOrig !== o.specialIssueEn) ST.orig.specialIssue = appendUnique(ST.orig.specialIssue, o.specialIssueOrig);
+        if (o.nightWorkOrig && o.nightWorkOrig !== o.nightWorkEn) ST.orig.nightWork = appendUnique(ST.orig.nightWork, o.nightWorkOrig);
+      }
+    });
+    ST.form.pmNotes = pm; ST.form.specialIssue = sp; ST.form.nightWork = nt;
+    return true;
+  }
+
+  /* ---------- 방글라어 → 영문 변환 (POST action=translateBn) ---------- */
+  var BN_RE = /[\u0980-\u09FF]/;
+  function hasBn(s) { return BN_RE.test(String(s == null ? "" : s)); }
+  function bnFields() { return ["weather", "pmNotes", "specialIssue", "nightWork", "dailyActionNote"]; }
+  function translateBnFields() {
+    if (ST.trBusy) return Promise.resolve(false);
+    collectForm();
+    var todo = bnFields().filter(function (k) { return hasBn(ST.form[k]); });
+    if (!todo.length) return Promise.resolve(false);
+    ST.trBusy = true;
+    var changed = false;
+    return Promise.all(todo.map(function (k) {
+      var src = String(ST.form[k] || "");
+      return Backend.translateBn(src).then(function (j) {
+        if (j && j.translated && j.text) {
+          ST.form[k] = String(j.text);
+          ST.orig[k] = appendUnique(ST.orig[k], src);
+          var el = document.querySelector('#dailyReportCard [data-drf="' + k + '"]'); if (el) el.value = ST.form[k];
+          changed = true;
+        }
+      }).catch(function () { /* 실패 시 원문 유지 */ });
+    })).then(function () {
+      ST.trBusy = false;
+      renderBnNotes();
+      if (changed) markDirty();
+      return changed;
+    });
+  }
+
+  /* ---------- 날씨 자동 입력 (Open-Meteo · 비스마야 좌표) ---------- */
+  function weatherKindInfo(code) {
+    code = Number(code);
+    if (code >= 51 && code <= 57) return "Drizzling";
+    if (code === 61 || code === 80) return "Drizzling";
+    if ([63, 65, 66, 67, 81, 82, 71, 73, 75, 77, 85, 86, 95, 96, 99].indexOf(code) >= 0) return "Heavy Rain";
+    if (code === 45 || code === 48) return "Sunny (fog)";
+    if (code === 2) return "Sunny (partly cloudy)";
+    if (code === 3) return "Sunny (overcast)";
+    return "Sunny";
+  }
+  function setWeatherStat(msg, ok) {
+    var el = $("drWeatherStat"); if (!el) return;
+    el.textContent = msg || "";
+    el.style.color = ok ? "#11704a" : "";
+  }
+  function fetchWeather(force) {
+    if (ST.weatherBusy) return;
+    if (ST.form.weather && !force) return;
+    var w = CFG.weatherApi || { lat: 33.193, lon: 44.618 }, today = todayStr();
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(w.lat) + "&longitude=" + encodeURIComponent(w.lon) + "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia/Baghdad";
+    if (ST.date === today) url += "&forecast_days=1";
+    else url += "&start_date=" + encodeURIComponent(ST.date) + "&end_date=" + encodeURIComponent(ST.date);
+    ST.weatherBusy = true;
+    setWeatherStat(tx("weatherBusy"), false);
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) {
+      clearTimeout(timer); ST.weatherBusy = false;
+      var dly = j && j.daily;
+      if (!dly || !dly.weather_code || dly.weather_code[0] === undefined || dly.weather_code[0] === null) throw new Error("no weather");
+      var label = weatherKindInfo(dly.weather_code[0]);
+      var mx = Number(dly.temperature_2m_max && dly.temperature_2m_max[0]), mn = Number(dly.temperature_2m_min && dly.temperature_2m_min[0]);
+      var temp = "";
+      if (!isNaN(mx) && !isNaN(mn)) temp = " · " + (Math.round(mx * 10) / 10) + "°C / " + (Math.round(mn * 10) / 10) + "°C";
+      var text = label + temp;
+      ST.form.weather = text;
+      var inp = $("drWeather"); if (inp) inp.value = text;
+      setWeatherStat(tx("weatherAuto"), true);
+      markDirty();
+    }).catch(function () {
+      clearTimeout(timer); ST.weatherBusy = false;
+      setWeatherStat(tx("weatherFail"), false);
+    });
+  }
+
+  /* ---------- 불러오기 / 저장 ---------- */
+  function load(keepForm) {
+    var date = ST.date || todayStr(); if (!date) return;
+    ST.loading = true; ST.lastError = "";
+    var seq = ++ST.seq;
+    setState("loading");
+    Backend.dailyReport(Auth.token(), date).then(function (j) {
+      if (seq !== ST.seq) return;
+      ST.loading = false; ST.data = j; ST.repair = j.repair || { items: [], counts: {} };
+      ST.logs = j.tcnLogs || []; ST.tcnSummary = j.tcnSummary || null; ST.saved = j.saved || null; ST.loadedFor = date;
+      if (!keepForm) {
+        ST.orig = {};
+        if (j.saved) {
+          var s = j.saved;
+          ST.form = { weather: s.weather || "", tcnDay: numClamp(s.tcnDay), tcnNight: numClamp(s.tcnNight), localDay: numClamp(s.localDay), localNight: numClamp(s.localNight), pmNotes: s.pmNotes || "", specialIssue: s.specialIssue || "", nightWork: s.nightWork || "", dailyActionNote: s.dailyActionNote || "", signDraft: s.signDraft || "", signApprove: s.signApprove || "" };
+          ST.dirty = false;
+        } else {
+          ST.form = blankForm();
+          mergeTcnIntoForm(); // 저장본이 없으면 TCN 제출 내역을 자동 취합
+          ST.dirty = true;
+        }
+      }
+      applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox();
+      setState(ST.dirty ? "dirty" : "saved");
+      if (!ST.form.weather) fetchWeather(false);
+      else setWeatherStat(ST.saved ? tx("weatherSaved") : "", !!ST.saved);
+    }).catch(function (e) {
+      if (seq !== ST.seq) return;
+      ST.loading = false;
+      if (e && e.message === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
+      ST.lastError = e && e.message ? e.message : String(e);
+      setState("err", tx("loadFail") + (ST.lastError === "unknown action" ? tx("deployOld") : ST.lastError));
+    });
+  }
+
+  function save() {
+    if (ST.saving || ST.loading) return;
+    collectForm();
+    if (!ST.date) { toast(tx("dateReq")); return; }
+    ST.saving = true; var btn = $("drSaveBtn"); if (btn) btn.disabled = true;
+    setState("saving");
+    var go = function () {
+      collectForm();
+      var payload = Object.assign({ date: ST.date }, ST.form);
+      delete payload.signReview;
+      Backend.saveDailyReport(Auth.token(), payload).then(function (j) {
+        ST.saving = false; if (btn) btn.disabled = false;
+        ST.saved = j.saved || Object.assign({}, payload, { updatedAt: j.updatedAt || new Date().toISOString() });
+        ST.dirty = false; ST.loadedFor = ST.date;
+        setState("saved"); toast(tx("savedToast"));
+      }).catch(function (e) {
+        ST.saving = false; if (btn) btn.disabled = false;
+        if (e && e.message === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
+        var msg = e && e.message ? e.message : ""; if (msg === "unknown action") msg = tx("deployOld");
+        setState("err", tx("saveFail") + msg); toast(tx("saveFail") + msg);
+      });
+    };
+    // 방글라어가 남아 있으면 저장 전에 영문으로 변환
+    translateBnFields().then(go, go);
+  }
+
+  /* ---------- A4 인쇄 (Sample-1.xlsx 양식 · 담당/승인 2칸 결재란 · 2열 가로 배치) ---------- */
+  function buildPrintSheet() {
+    var host = $("drPrintArea"); if (!host) return null;
+    var f = collectForm();
+    var date = ST.date || todayStr();
+    var ps = date.split("-");
+    var MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    var dateText = ps[2] + " . " + (MON[parseInt(ps[1], 10) - 1] || "") + " . " + ps[0];
+    var rep = ST.repair || { items: [], counts: {} };
+    var items = rep.items || [], counts = rep.counts || {}, bs = counts.byStatus || {};
+    var weather = String(f.weather || "").trim();
+    function textOrEmpty(t, cls) { t = String(t == null ? "" : t).trim(); return t ? '<div class="' + (cls || "drp-text") + '">' + esc(t) + '</div>' : '<div class="drp-text"><span class="drp-empty">—</span></div>'; }
+    var tcnSub = f.tcnDay + f.tcnNight, localSub = f.localDay + f.localNight, dayT = f.tcnDay + f.localDay, nightT = f.tcnNight + f.localNight, grand = dayT + nightT;
+    var MAXP = 10;
+    var rowsHtml = "";
+    items.slice(0, MAXP).forEach(function (r, i) {
+      var where = [dispZone(r.zone, r.zone), dispBld(r.building), r.location].filter(Boolean).join(" · ");
+      var ev = (r.events || []).map(function (e) { return e === "completed" ? "✓" : (e === "created" ? "＋" : "↻"); }).join("");
+      rowsHtml += '<tr><td>' + (i + 1) + '</td><td><span class="drp-st">' + esc(dispStatus(r.status)) + '</span>' + (ev ? ' <span style="font-size:.85em">' + ev + '</span>' : "") + (r.urgency === "긴급" ? ' <span class="drp-urg">!</span>' : "") + '</td><td>' + esc(dispCat(r.category)) + '</td><td>' + esc(where) + '</td><td>' + esc(r.detail) + '</td></tr>';
+    });
+    var moreHtml = items.length > MAXP ? '<div class="drp-rep-more">… ' + (LANG === "en" ? ((items.length - MAXP) + " more — see portal") : ("외 " + (items.length - MAXP) + "건 — 포털에서 확인")) + '</div>' : "";
+    var repMeta = '<span>' + esc(tx("countsTotal")) + ' ' + (counts.total || 0) + '</span><span>' + esc(dispStatus("접수")) + ' ' + (bs["접수"] || 0) + '</span><span>' + esc(dispStatus("접수완료")) + ' ' + (bs["접수완료"] || 0) + '</span><span>' + esc(dispStatus("진행 중")) + ' ' + (bs["진행 중"] || 0) + '</span><span>' + esc(dispStatus("완료")) + ' ' + (bs["완료"] || 0) + '</span>' + ((counts.urgent || 0) ? '<span class="drp-urg">' + esc(tx("urgent")) + ' ' + counts.urgent + '</span>' : "") + '<span>' + esc(tx("completedToday")) + ' ' + (counts.completedToday || 0) + '</span>';
+    var repTable = items.length
+      ? '<table class="drp-tbl drp-rep-tbl"><thead><tr><th>No</th><th>Status</th><th>Cat.</th><th>Location</th><th>Daily Action / Description</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' + moreHtml
+      : '<div class="drp-text"><span class="drp-empty">' + esc(tx("repairNone")) + '</span></div>';
+    var noteLine = String(f.dailyActionNote || "").trim() ? '<div class="drp-note-line"><b>' + esc(tx("printNote")) + ':</b> ' + esc(String(f.dailyActionNote).trim()) + '</div>' : "";
+    var widthNote = '<div class="drp-mp-inner"><table class="drp-tbl drp-mp-tbl"><thead><tr><th></th><th>' + esc(tx("printDay")) + '</th><th>' + esc(tx("printNight")) + '</th><th>' + esc(tx("printSub")) + '</th></tr></thead><tbody>' +
+      '<tr><th>TCN</th><td>' + f.tcnDay + '</td><td>' + f.tcnNight + '</td><td>' + tcnSub + '</td></tr>' +
+      '<tr><th>' + esc(tx("printIraqi")) + '</th><td>' + f.localDay + '</td><td>' + f.localNight + '</td><td>' + localSub + '</td></tr>' +
+      '<tr><th>' + esc(tx("printTotal")) + '</th><td>' + dayT + '</td><td>' + nightT + '</td><td>' + grand + '</td></tr>' +
+      '</tbody></table></div>';
+    var appr = '<table class="drp-appr" id="drpApproval"><tbody><tr><th rowspan="3" class="drp-appr-t">결재</th><th>담당</th><th>승인</th></tr>' +
+      '<tr><td class="drp-sign-name">' + esc(f.signDraft || " ") + '</td><td class="drp-sign-name">' + esc(f.signApprove || " ") + '</td></tr>' +
+      '<tr><td class="drp-sign-space">(서명)</td><td class="drp-sign-space">(서명)</td></tr></tbody></table>';
+    var htmlOut = '<div class="drp-sheet" id="drpSheet">' +
+      '<div class="drp-title">Maintenance Daily Report</div>' +
+      '<div class="drp-meta"><div class="drp-meta-l"><div class="drp-proj">Bismayah New City project</div><div class="drp-meta-row"><span>From : Air Cond\' EQUIPMENT</span><span>Date of Report : ' + esc(dateText) + '</span></div></div>' + appr + '</div>' +
+      '<div class="drp-sec drp-sec-weather"><div class="drp-sec-title">1. Weather</div><div class="drp-sec-body">' +
+        (weather ? '<span class="drp-weather-text">' + esc(weather) + '</span>' : '<span class="drp-weather-empty">—</span>') + '</div></div>' +
+      '<div class="drp-sec drp-sec-mp"><div class="drp-sec-title">2. Manpower</div>' + widthNote + '</div>' +
+      '<div class="drp-sec-acttitle">3. Daily Activities</div>' +
+      '<div class="drp-sec-head"><div>Plans</div><div>Daily Activities</div></div>' +
+      '<div class="drp-act drp-act-req"><div class="drp-side">Maintenance request<span class="drp-side-sub">' + esc(tx("printReqSub")) + '</span></div>' +
+        '<div class="drp-wide"><div class="drp-rep-meta">' + repMeta + '</div>' + repTable + noteLine + '</div></div>' +
+      '<div class="drp-act drp-act-pm"><div class="drp-side">Preservation work<span class="drp-side-sub">예방 점검 (PM)</span></div>' +
+        '<div class="drp-wide">' + textOrEmpty(f.pmNotes) + '</div></div>' +
+      '<div class="drp-act drp-act-sp"><div class="drp-side">Special issue<span class="drp-side-sub">공용부 / 긴급</span></div>' +
+        '<div class="drp-wide">' + textOrEmpty(f.specialIssue) + '</div></div>' +
+      '<div class="drp-act drp-act-night"><div class="drp-side">Night time<span class="drp-side-sub">야간 작업</span></div>' +
+        '<div class="drp-wide">' + textOrEmpty(f.nightWork) + '</div></div>' +
+      '<div class="drp-foot">Hanwha Engineering &amp; Construction Co . Ltd</div>' +
+    '</div>';
+    host.classList.add("measuring");
+    host.innerHTML = htmlOut;
+    fitDailyPrint();
+    host.classList.remove("measuring");
+    var sheet = $("drpSheet");
+    return sheet;
+  }
+  function fitDailyPrint() {
+    var sheet = $("drpSheet"); if (!sheet) return 1;
+    function over() {
+      var boxes = sheet.querySelectorAll(".drp-act > div, .drp-sec-body, .drp-mp-inner");
+      for (var i = 0; i < boxes.length; i++) { var b = boxes[i]; if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) return true; }
+      return sheet.scrollHeight > sheet.clientHeight + 1 || sheet.scrollWidth > sheet.clientWidth + 1;
+    }
+    var scale = 1; sheet.style.setProperty("--drf", "1");
+    for (var k = 0; k < 14 && over(); k++) {
+      scale -= 0.04;
+      if (scale < 0.58) { scale = 0.58; sheet.style.setProperty("--drf", scale.toFixed(3)); break; }
+      sheet.style.setProperty("--drf", scale.toFixed(3));
+    }
+    sheet.setAttribute("data-fit", String(scale));
+    return scale;
+  }
+  function openPrint() {
+    collectForm();
+    translateBnFields().then(function () {
+      collectForm();
+      buildPrintSheet();
+      document.documentElement.classList.add("dr-printing");
+      document.body.classList.add("dr-printing");
+      try { window.print(); } catch (e) {}
+    });
+  }
+  if (window.addEventListener) {
+    window.addEventListener("afterprint", function () {
+      document.documentElement.classList.remove("dr-printing");
+      document.body.classList.remove("dr-printing");
+    });
+  }
+
+  /* ---------- 이벤트 바인딩 ---------- */
+  function bind() {
+    var d = $("drDate");
+    if (d) d.onchange = function () { var v = this.value; if (!v) { this.value = ST.date; return; } ST.date = v; ST.dirty = false; ST.loadedFor = ""; load(false); };
+    var rb = $("drReloadBtn"); if (rb) rb.onclick = function () { ST.loadedFor = ""; load(false); };
+    var wb = $("drWeatherBtn"); if (wb) wb.onclick = function () { fetchWeather(true); };
+    var sb = $("drSaveBtn"); if (sb) sb.onclick = save;
+    var pb = $("drPrintBtn"); if (pb) pb.onclick = openPrint;
+    var tb = $("drTranslateBtn"); if (tb) tb.onclick = function () {
+      translateBnFields().then(function (any) { toast(any ? tx("translatedToast") : tx("translatedNone")); });
+    };
+    var ab = $("drApplyTcn"); if (ab) ab.onclick = function () { if (mergeTcnIntoForm()) { applyFormToInputs(); renderTotals(); markDirty(); toast(tx("applied")); } };
+    var cb = $("drCopyUrl"); if (cb) cb.onclick = function () {
+      var u = tcnUrl();
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(tx("copied")); }, function () { toast(u); }); else toast(u); } catch (e) { toast(u); }
+    };
+    [].forEach.call(document.querySelectorAll("#dailyReportCard [data-drf]"), function (el) {
+      var evName = (el.tagName === "TEXTAREA" || el.type === "text") ? "input" : "input";
+      el.addEventListener(evName, function () {
+        var k = el.getAttribute("data-drf");
+        if (el.type === "number") { ST.form[k] = numClamp(el.value); renderTotals(); } else { ST.form[k] = el.value; }
+        if (k === "weather") setWeatherStat("", false);
+        markDirty();
+      });
+    });
+  }
+
+  function sync() {
+    var slot = $("dailyReportSlot"); if (!slot) return;
+    if (!Auth.isAdmin()) {
+      slot.innerHTML = "";
+      var pa = $("drPrintArea"); if (pa) pa.innerHTML = "";
+      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.form = blankForm();
+      document.documentElement.classList.remove("dr-printing"); document.body.classList.remove("dr-printing");
+      return;
+    }
+    if (!ST.date) ST.date = todayStr();
+    var keepForm = ST.dirty && ST.loadedFor === ST.date && !!ST.data;
+    slot.innerHTML = html();
+    bind();
+    applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox();
+    setState(keepForm ? "dirty" : "loading");
+    load(keepForm);
+  }
+
+  return { sync: sync, refresh: function () { if (Auth.isAdmin()) load(false); }, save: save, openPrint: openPrint, buildPrintSheet: buildPrintSheet, translateBn: translateBnFields, _state: ST, _today: todayStr };
 })();
 
 /* =====================================================================
