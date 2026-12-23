@@ -995,6 +995,7 @@ function closeLogin() { $("loginModal").classList.remove("open"); }
 var Data = {
   state: { requests: [], counts: { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 }, urgentOpen: 0, loaded: false, error: "", at: null },
   busy: null,
+  authRecheck: false, // 서버가 UNAUTHORIZED 를 돌려줬을 때 한 번 더 확인하기 위한 플래그
   refresh: function (force) {
     var self = this;
     // force 조회는 기존 조회가 끝난 뒤 새 서버 조회를 반드시 한 번 더 수행한다.
@@ -1002,10 +1003,18 @@ var Data = {
       if (!force) return this.busy;
       return this.busy.catch(function () {}).then(function () { return self.refresh(false); });
     }
-    var request = Backend.list(Auth.token()).then(function (j) {
+    var token = Auth.token(); // 로그인 토큰(sessionStorage)은 새로고침·메뉴 이동·탭 전환에도 그대로 유지된다
+    var request = Backend.list(token).then(function (j) {
+      self.authRecheck = false;
       self.state = { requests: j.requests || [], counts: j.counts || {}, urgentOpen: j.urgentOpen || 0, loaded: true, error: "", at: new Date() };
     }).catch(function (e) {
-      if (e.message === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); }
+      // 네트워크 오류·응답 시간 초과 같은 일시적 오류로는 절대 로그아웃하지 않는다.
+      if (e.message === "UNAUTHORIZED" && token) {
+        // 서버가 토큰을 거부한 경우: 일시적 거부일 수 있으니 한 번 더 확인하고, 그래도 거부일 때만 만료 안내
+        if (!self.authRecheck) { self.authRecheck = true; self.state.error = e.message; setTimeout(function () { self.refresh(true); }, 1500); return; }
+        self.authRecheck = false;
+        if (Auth.isAdmin()) Auth.logout(T().sessionExpired);
+      } else if (e.message !== "UNAUTHORIZED") { self.authRecheck = false; }
       self.state.error = e.message; self.state.loaded = self.state.loaded || false;
     }).then(function () {
       if (self.busy === request) self.busy = null;
@@ -1657,6 +1666,12 @@ var Router = {
     Promo.on();
     window.scrollTo(0, 0);
   },
+  clearHash: function () { // 메인(홈)에서는 주소 해시를 비워 뒤로가기 기록이 꼬이지 않게 한다
+    if (!location.hash) return;
+    try { history.replaceState(null, "", location.pathname + location.search); }
+    catch (e) { location.hash = ""; }
+  },
+  goHome: function () { this.fromHome = false; this.home(); this.clearHash(); }, // ← 버튼: 어느 메뉴에서든 1클릭으로 바로 메인
   go: function (id) {
     var m = MODULES.filter(function (x) { return x.id === id; })[0];
     if (!m) return this.home();
@@ -1668,7 +1683,11 @@ var Router = {
     renderTopbar();
     if (m.locked && !Auth.isAdmin()) openLogin(); // '일일 업무 현황'은 로그인 창이 바로 뜹니다
   },
-  fromHash: function () { this.go((location.hash || "").replace("#", "")); }
+  fromHash: function () {
+    var id = (location.hash || "").replace("#", "");
+    if (id && MODULES.some(function (x) { return x.id === id; })) return this.go(id);
+    this.home(); this.clearHash(); // 빈 해시·#home·없는 메뉴 → 메인
+  }
 };
 function renderTopbar() {
   var m = Router.cur; if (!m) return;
@@ -1692,9 +1711,11 @@ function renderNav() {
  *  8. 초기화
  * ===================================================================== */
 $("nav").onclick = function (e) { var b = e.target.closest("[data-id]"); if (!b) return; Router.fromHome = true; if (location.hash === "#" + b.dataset.id) Router.go(b.dataset.id); else location.hash = b.dataset.id; };
-$("backBtn").onclick = function () { if (Router.fromHome && history.length > 1) history.back(); else location.hash = "home"; };
+$("backBtn").onclick = function () { Router.goHome(); }; // 브라우저 뒤로가기 이력 대신 바로 메인으로 이동
 $("adminBtn").onclick = function () { if (Auth.isAdmin()) Auth.logout(T().loggedOut); else openLogin(); };
 window.addEventListener("hashchange", function () { Router.fromHash(); });
+window.addEventListener("pageshow", function (e) { if (e.persisted) { renderNav(); renderTopbar(); } }); // 뒤로가기 캐시(bfcache) 복원 시에도 로그인 표시 유지
+$("tbTitle").onclick = function () { Router.goHome(); }; // 상단바 제목을 눌러도 메인으로
 $("loginCancel").onclick = closeLogin;
 $("loginModal").addEventListener("click", function (e) { if (e.target === this) closeLogin(); });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLogin(); var dm = $("doneModal"); if (dm) dm.classList.remove("open"); } });
