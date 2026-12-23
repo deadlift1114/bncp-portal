@@ -89,7 +89,7 @@ h2{font-size:18px;margin:0 0 4px;color:var(--navy)}h3{font-size:15px;margin:0 0 
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent-d)}
 .btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
-.btn.danger{color:var(--red)}
+.btn.danger{color:var(--red);border-color:#e3b4ad;background:#fff6f5;font-weight:800}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.big{width:100%;padding:14px;font-size:15px;border-radius:12px}
 label.f{display:block;font-size:12px;font-weight:800;color:#3b4d66;margin:12px 0 5px}
@@ -468,16 +468,15 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 .drp-sheet{display:flex;flex-direction:column;width:194mm;height:281mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:calc(8.4pt * var(--drf,1));line-height:1.25;border:0.8pt solid #1F497D;overflow:hidden}
 .drp-sheet *{box-sizing:border-box}
 .drp-title{flex:none;height:8.5mm;display:flex;align-items:center;justify-content:center;font-size:2.15em;font-weight:800;letter-spacing:.4px;border-bottom:0.6pt solid #1F497D;color:#1F497D}
-.drp-meta{flex:none;height:14.5mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
+.drp-meta{flex:none;height:26mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
 .drp-meta-l{padding:1.1mm 1.6mm;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .drp-proj{font-weight:800;font-size:1.08em}
 .drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:0.98em;flex-wrap:wrap}
-.drp-appr{width:100%;border-collapse:collapse;table-layout:fixed;font-size:0.86em;color:#1F497D}
-.drp-appr th,.drp-appr td{border:0.6pt solid #1F497D;text-align:center;padding:0.3mm 0.4mm;height:4.4mm;vertical-align:middle}
-.drp-appr th{background:#D9E2F3;font-weight:800}
-.drp-appr .drp-appr-t{width:16%;background:#1F497D;color:#fff;font-weight:800;letter-spacing:1px}
-.drp-appr td.drp-sign-name{font-weight:800;font-size:0.98em;color:#17233a}
-.drp-appr td.drp-sign-space{color:#6b7c96;font-size:0.8em}
+.drp-appr{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:0.86em;color:#1F497D;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.drp-appr th,.drp-appr td{border:0.6pt solid #1F497D;text-align:center;padding:0.3mm 0.4mm;vertical-align:middle;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.drp-appr th{background:#E8EEF5;color:#1F497D;font-weight:800;font-size:0.98em;height:4.6mm}
+.drp-appr .drp-appr-t{width:16%;background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.14em;letter-spacing:1.2px}
+.drp-appr td.drp-sign-box{height:20mm;vertical-align:bottom;text-align:center;padding:0 0.4mm 0.8mm;font-weight:800;font-size:0.84em;color:#4a6285;white-space:pre-wrap;overflow-wrap:anywhere}
 .drp-sec{flex:none;display:grid;border-bottom:0.6pt solid #1F497D}
 .drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);height:7.6mm}
 .drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);height:18.5mm}
@@ -817,7 +816,7 @@ var I18N = {
     createdAt: "신청일시: ", completedAt: " · 완료일시: ", updatedAt: " · 처리 갱신: ",
     adminNoteLbl: "처리 메모", phAdminNote: "처리 메모 (예: 자재 입고 후 12/20 방문 예정)",
     waFwd: "📲 WhatsApp 전달", smsDone: "📩 완료 문자(SMS)", waDone: "💬 완료 WhatsApp",
-    del: "삭제", save: "저장",
+    del: "🗑 삭제", save: "저장", delAria: "이 하자보수 건 삭제", deleting: "삭제 중…", deleteFail: "삭제하지 못했습니다: ",
     photoCopy: "🖼️ 사진 복사", photoSave: "⬇️ 사진 저장",
     tipBadge: "생활 안전·예방 안내",
     tipDefaultTitle: "공종을 선택해 주세요",
@@ -852,7 +851,7 @@ var I18N = {
     subOk: "✅ 수리요청이 접수되었습니다.", ticketPre: " (접수번호 ", ticketPost: ")",
     subFailPre: "제출하지 못했습니다: ", subFailPost: " (입력 내용은 그대로 두었습니다. 다시 시도해 주세요.)",
     loggedIn: "관리자로 로그인했습니다.", loggedOut: "로그아웃했습니다.", sessionExpired: "관리자 로그인이 만료되었습니다. 다시 로그인해 주세요.",
-    delConfirm: "이 신청 건을 삭제할까요? (복구할 수 없습니다)", deleted: "삭제했습니다.",
+    delConfirm: "정말 이 하자보수 건을 삭제할까요? 삭제하면 복구할 수 없습니다.", delConfirmId: "접수번호: ", delConfirmLoc: "위치: ", delConfirmCat: "공종: ", deleted: "하자보수 건을 삭제했습니다.",
     savedPrefix: "저장했습니다. (", savedPost: ")", failAdminPrefix: "처리하지 못했습니다: ",
     teamUnset: "팀 미기재", phoneUnset: "연락처 없음"
   },
@@ -912,7 +911,7 @@ var I18N = {
     createdAt: "Submitted: ", completedAt: " · Completed: ", updatedAt: " · Updated: ",
     adminNoteLbl: "Admin Note", phAdminNote: "Admin note (e.g. Visit scheduled after parts arrive)",
     waFwd: "📲 Send WhatsApp", smsDone: "📩 Done SMS", waDone: "💬 Done WhatsApp",
-    del: "Delete", save: "Save",
+    del: "🗑 Delete", save: "Save", delAria: "Delete this repair request", deleting: "Deleting…", deleteFail: "Could not delete: ",
     photoCopy: "🖼️ Copy Photo", photoSave: "⬇️ Save Photo",
     tipBadge: "Safety & Care Tip",
     tipDefaultTitle: "Select a trade",
@@ -947,7 +946,7 @@ var I18N = {
     subOk: "✅ Your repair request has been submitted.", ticketPre: " (Ticket ", ticketPost: ")",
     subFailPre: "Could not submit: ", subFailPost: " (Your input has been kept. Please try again.)",
     loggedIn: "Signed in as admin.", loggedOut: "Signed out.", sessionExpired: "Your admin session has expired. Please sign in again.",
-    delConfirm: "Delete this request? (This cannot be undone)", deleted: "Deleted.",
+    delConfirm: "Delete this repair request? This cannot be undone.", delConfirmId: "Ticket: ", delConfirmLoc: "Location: ", delConfirmCat: "Trade: ", deleted: "Repair request deleted.",
     savedPrefix: "Saved. (", savedPost: ")", failAdminPrefix: "Could not process: ",
     teamUnset: "No team", phoneUnset: "No phone"
   }
@@ -1420,7 +1419,7 @@ var Notify = (function () {
  * ===================================================================== */
 var RepairModule = (function () {
   var root, shown = 30, pendingRender = false, filter = { q: "", zone: "" }, busy = false, currentPhoto = "";
-  var draftNotes = Object.create(null), savingMap = Object.create(null), queuedSave = Object.create(null);
+  var draftNotes = Object.create(null), savingMap = Object.create(null), queuedSave = Object.create(null), deletingMap = Object.create(null);
   var TIP_KEY = "bncp.repairTips", tipOverrides = lsGet(TIP_KEY, {});
   if (!tipOverrides || typeof tipOverrides !== "object" || Object.prototype.toString.call(tipOverrides) === "[object Array]") tipOverrides = {};
   function normalizeTips(src) { // 서버·로컬 저장값 검증: 기본("")+7개 공종, 한/영 제목·본문 문자열만 허용
@@ -1500,7 +1499,7 @@ var RepairModule = (function () {
           : '<div class="ntf"><button class="btn wa" type="button" data-act="wa">' + esc(t.waFwd) + "</button></div>") +
         '<textarea data-note placeholder="' + esc(t.phAdminNote) + '" maxlength="1000" aria-label="' + esc(t.adminNoteLbl) + '">' + esc(Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? draftNotes[r.id] : (r.adminNote || "")) + "</textarea>" +
         '<div class="hint" data-save-state aria-live="polite" style="grid-column:1/-1;color:' + (savingMap[r.id] ? '#1f6fb8' : (Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? '#c98a00' : '#188a5c')) + '">' + (savingMap[r.id] ? (LANG === "en" ? "Saving…" : "저장 중…") : (Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? (LANG === "en" ? "Unsaved changes" : "미저장 변경 있음") : (LANG === "en" ? "Saved" : "저장됨"))) + '</div>' +
-        '<div class="acts"><button class="btn danger" type="button" data-act="del">' + esc(t.del) + '</button><button class="btn navy" type="button" data-act="save">' + esc(t.save) + "</button></div></div>";
+        '<div class="acts"><button class="btn danger" type="button" data-act="del" aria-label="' + esc(t.delAria || t.del) + '">' + esc(t.del) + '</button><button class="btn navy" type="button" data-act="save">' + esc(t.save) + "</button></div></div>";
     }
     return h + "</article>";
   }
@@ -1711,7 +1710,13 @@ var RepairModule = (function () {
       if (act === "wa") Notify.forwardWork(rec); else if (act === "sms") Notify.sendSms(rec); else Notify.sendWa(rec);
       return;
     }
-    if (act === "del") { if (!confirm(T().delConfirm)) return; Backend.remove(Auth.token(), id).then(function () { toast(T().deleted); return Data.refresh(); }).catch(failAdmin); return; }
+    if (act === "del") {
+      var recDel = Data.state.requests.filter(function (x) { return x.id === id; })[0];
+      if (!recDel || deletingMap[id]) return;
+      if (!confirm(delConfirmText(recDel))) return;
+      deleteRequest(recDel, b);
+      return;
+    }
     if (act === "save") { queueCardSave(card, id); }
   }
   function setCardSaveState(card, message) {
@@ -1770,6 +1775,48 @@ var RepairModule = (function () {
   }
   function closeDone() { $("doneModal").classList.remove("open"); doneRec = null; }
   function failAdmin(e) { if (e.message === "UNAUTHORIZED") Auth.logout(T().sessionExpired); else toast(T().failAdminPrefix + e.message); }
+  function delConfirmText(r) { // 삭제 확인 대화상자 — 접수번호·위치·공종 포함
+    var t = T();
+    var where = [dispZone(r.zone, r.zone), dispBld(r.building), r.location].filter(Boolean).join(" · ");
+    return t.delConfirm + "\n\n" + t.delConfirmId + (r.id || "") + "\n" + t.delConfirmLoc + (where || "-") + (r.category ? "\n" + t.delConfirmCat + dispCat(r.category) : "");
+  }
+  function recountRequests(list) {
+    var c = { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 }, urgent = 0;
+    list.forEach(function (r) { var st = STATUSES.indexOf(r.status) >= 0 ? r.status : "접수"; c[st]++; if (st !== "완료" && r.urgency === "긴급") urgent++; });
+    return { counts: c, urgentOpen: urgent };
+  }
+  function deleteRequest(rec, btn) { // 관리자 전용 삭제 — 낙관적 UI 갱신 + 실패 시 롤백
+    if (!rec || deletingMap[rec.id]) return;
+    var t = T();
+    deletingMap[rec.id] = true;
+    var prevRequests = Data.state.requests.slice();
+    var prevCounts = Object.assign({}, Data.state.counts || {});
+    var prevUrgent = Data.state.urgentOpen || 0;
+    var prevRepair = (typeof DailyReport !== "undefined" && DailyReport.snapshotRepair) ? DailyReport.snapshotRepair() : null;
+    var next = prevRequests.filter(function (x) { return x.id !== rec.id; });
+    var rc = recountRequests(next);
+    Data.state.requests = next; Data.state.counts = rc.counts; Data.state.urgentOpen = rc.urgentOpen;
+    delete draftNotes[rec.id]; delete queuedSave[rec.id];
+    if (typeof DailyReport !== "undefined" && DailyReport.removeRepairLocal) DailyReport.removeRepairLocal(rec.id);
+    Bus.emit("data");
+    if (btn) { btn.disabled = true; btn.textContent = t.deleting; }
+    Backend.remove(Auth.token(), rec.id).then(function () {
+      delete deletingMap[rec.id];
+      toast(t.deleted);
+      Data.refresh(true);
+      if (typeof DailyReport !== "undefined" && Auth.isAdmin() && DailyReport.refreshRepairs) DailyReport.refreshRepairs();
+    }).catch(function (e) {
+      delete deletingMap[rec.id];
+      Data.state.requests = prevRequests; Data.state.counts = prevCounts; Data.state.urgentOpen = prevUrgent;
+      if (typeof DailyReport !== "undefined" && DailyReport.restoreRepair) DailyReport.restoreRepair(prevRepair);
+      Bus.emit("data");
+      var msg = e && e.message ? e.message : "";
+      if (msg === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
+      toast(T().deleteFail + msg);
+      var cur = $("rlists") && $("rlists").querySelector('.rc[data-id="' + CSS.escape(String(rec.id)) + '"]');
+      var b2 = cur && cur.querySelector('[data-act="del"]'); if (b2) { b2.disabled = false; b2.textContent = T().del; }
+    });
+  }
   function mountHtml() {
     var t = T();
     root.innerHTML = '<div class="rbar"><b>' + esc(t.statusBar) + '</b></div>' +
@@ -2094,6 +2141,29 @@ var DailyReport = (function () {
       return '<div class="dr-log" data-log-id="' + esc(o.id) + '"><div class="dr-log-h"><span class="dr-log-shift' + (sh ? " night" : "") + '">' + esc(sh ? tx("night") : tx("day")) + '</span><b>' + esc(o.workerName) + '</b><span class="hint">' + esc(fmtTime(o.submittedAt)) + '</span><span class="dr-chip">TCN ' + td + 'D/' + tn + 'N · ' + esc(tx("iraqi")) + ' ' + ld + 'D/' + ln + 'N</span>' + bn + '</div>' + lines + origs + '</div>';
     }).join("");
   }
+  function recalcRepairCounts(items) {
+    var c = { total: items.length, createdToday: items.length, updatedToday: 0, completedToday: 0, urgent: 0, byStatus: { "접수": 0, "접수완료": 0, "진행 중": 0, "완료": 0 } };
+    items.forEach(function (r) {
+      var st = STATUSES.indexOf(r.status) >= 0 ? r.status : "접수";
+      c.byStatus[st]++;
+      var ev = r.events || [];
+      if (ev.indexOf("updated") >= 0) c.updatedToday++;
+      if (ev.indexOf("completed") >= 0) c.completedToday++;
+      if (r.urgency === "긴급" && st !== "완료") c.urgent++;
+    });
+    c.done = c.byStatus["완료"]; c.inProgress = c.byStatus["진행 중"]; c.open = c.total - c.done;
+    return c;
+  }
+  function removeRepairLocal(id) {
+    if (!ST.repair || !ST.repair.items) return;
+    var before = ST.repair.items, items = before.filter(function (r) { return r.id !== id; });
+    if (items.length === before.length) return;
+    ST.repair = Object.assign({}, ST.repair, { items: items, counts: recalcRepairCounts(items) });
+    renderRepairBox(); renderSummary();
+  }
+  function snapshotRepair() { return ST.repair ? JSON.parse(JSON.stringify(ST.repair)) : null; }
+  function restoreRepair(snap) { if (!snap) return; ST.repair = snap; renderRepairBox(); renderSummary(); }
+  function refreshRepairs() { if (!Auth.isAdmin() || !ST.date) return; load(true); }
   function renderRepairBox() {
     var box = $("drRepairBox"), chips = $("drRepairCounts"); if (!box) return;
     var rep = ST.repair || { items: [], counts: {} }, c = rep.counts || {}, items = rep.items || [], bs = c.byStatus || {};
@@ -2311,9 +2381,8 @@ var DailyReport = (function () {
       '<tr><th>' + esc(tx("printIraqi")) + '</th><td>' + f.localDay + '</td><td>' + f.localNight + '</td><td>' + localSub + '</td></tr>' +
       '<tr><th>' + esc(tx("printTotal")) + '</th><td>' + dayT + '</td><td>' + nightT + '</td><td>' + grand + '</td></tr>' +
       '</tbody></table></div>';
-    var appr = '<table class="drp-appr" id="drpApproval"><tbody><tr><th rowspan="3" class="drp-appr-t">결재</th><th>담당</th><th>승인</th></tr>' +
-      '<tr><td class="drp-sign-name">' + esc(f.signDraft || " ") + '</td><td class="drp-sign-name">' + esc(f.signApprove || " ") + '</td></tr>' +
-      '<tr><td class="drp-sign-space">(서명)</td><td class="drp-sign-space">(서명)</td></tr></tbody></table>';
+    var appr = '<table class="drp-appr" id="drpApproval"><tbody><tr><th rowspan="2" class="drp-appr-t">결재</th><th>담당</th><th>승인</th></tr>' +
+      '<tr><td class="drp-sign-box">' + esc(String(f.signDraft || "").trim()) + '</td><td class="drp-sign-box">' + esc(String(f.signApprove || "").trim()) + '</td></tr></tbody></table>';
     var htmlOut = '<div class="drp-sheet" id="drpSheet">' +
       '<div class="drp-title">Maintenance Daily Report</div>' +
       '<div class="drp-meta"><div class="drp-meta-l"><div class="drp-proj">Bismayah New City project</div><div class="drp-meta-row"><span>From : Air Cond\' EQUIPMENT</span><span>Date of Report : ' + esc(dateText) + '</span></div></div>' + appr + '</div>' +
@@ -2419,7 +2488,7 @@ var DailyReport = (function () {
     load(keepForm);
   }
 
-  return { sync: sync, close: function () { ST.open = false; writeOpen(false); }, refresh: function () { if (Auth.isAdmin()) load(false); }, save: save, openPrint: openPrint, buildPrintSheet: buildPrintSheet, translateBn: translateBnFields, _state: ST, _today: todayStr };
+  return { sync: sync, close: function () { ST.open = false; writeOpen(false); }, refresh: function () { if (Auth.isAdmin()) load(false); }, save: save, openPrint: openPrint, buildPrintSheet: buildPrintSheet, translateBn: translateBnFields, removeRepairLocal: removeRepairLocal, restoreRepair: restoreRepair, snapshotRepair: snapshotRepair, refreshRepairs: refreshRepairs, _state: ST, _today: todayStr };
 })();
 
 /* =====================================================================
