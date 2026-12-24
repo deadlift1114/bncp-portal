@@ -159,6 +159,17 @@ details.done>summary .cnt{flex:none}
 .df-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .df-chip[aria-pressed="true"] .df-n{opacity:.9}
 @media(max-width:640px){.df-tabs{display:flex;width:100%}.df-tab{flex:1 1 auto;padding:8px 8px;font-size:12.5px}.df-chip{padding:6px 10px;font-size:12px}}
+/* 수리 완료 현황 페이지네이션(한 페이지 2건) */
+.dp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 2px;min-width:0}
+.dp-info{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.dp-nav{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;max-width:100%}
+.dp-btn{min-width:34px;height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #d3dce8;background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;line-height:1;color:#33445c;cursor:pointer}
+.dp-btn:hover:not(:disabled):not([aria-current="page"]){border-color:#9fb3cc;background:#f6f9fd}
+.dp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dp-btn[aria-current="page"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(18,49,90,.2);cursor:default}
+.dp-btn:disabled{opacity:.38;cursor:default}
+.dp-dots{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:34px;font-size:13px;font-weight:800;color:#7d8da3;user-select:none}
+@media(max-width:640px){.dp-bar{gap:6px}.dp-info{font-size:11.5px}.dp-btn{min-width:32px;height:32px;padding:0 8px;font-size:12.5px;border-radius:9px}.dp-dots{height:32px}}
 .empty{padding:26px 10px;text-align:center;color:#8896a8;font-size:13px;border:1px dashed #d5deea;border-radius:12px}
 /* ===== link / lock modules ===== */
 .linkcard{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -222,6 +233,11 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 #detail.repair-theme .df-chip{color:#493923;background:#fffaf0;border-color:#aa9674}
 #detail.repair-theme .df-chip:hover{border-color:#72502c}
 #detail.repair-theme .df-chip[aria-pressed="true"]{color:#fff;background:#72502c;border-color:#72502c}
+#detail.repair-theme .dp-info{color:#62513c}
+#detail.repair-theme .dp-btn{color:#493923;background:#fffaf0;border-color:#aa9674}
+#detail.repair-theme .dp-btn:hover:not(:disabled):not([aria-current="page"]){border-color:#72502c;background:#fff}
+#detail.repair-theme .dp-btn[aria-current="page"]{color:#fff;background:#51412d;border-color:#51412d;box-shadow:0 2px 6px rgba(60,40,15,.25)}
+#detail.repair-theme .dp-dots{color:#7a684e}
 #detail.repair-theme .btn:not(.primary):not(.wa):not(.sms){color:#493923;background:#fffaf0;border-color:#a99574}
 #detail.repair-theme .btn.primary{color:#fff;background:#72502c;border-color:#72502c}
 #detail.repair-theme .btn.primary:hover{background:#5e4023}
@@ -831,6 +847,9 @@ var I18N = {
     openTitle: "📋 수리 접수 현황", doneTitle: "✅ 수리 완료 현황",
     countUnit: "건",
     doneTabAll: "전체", doneTabTeam: "팀명", doneTabTrade: "공종", doneAllChip: "전체", doneFilterAria: "수리 완료 현황 보기 기준", tradeUnset: "공종 미기재",
+    donePageInfo: function (n, p, tp) { return "총 " + n + "건 · " + p + "/" + tp + " 페이지"; },
+    donePagerAria: "수리 완료 현황 페이지", donePagePrev: "이전 페이지", donePageNext: "다음 페이지",
+    donePageGoto: function (p) { return p + " 페이지"; },
     emptyNoMatch: "조건에 맞는 접수 건이 없습니다.",
     emptyOpen: "접수 중인 수리요청이 없습니다.",
     emptyDone: "완료된 건이 없습니다.",
@@ -927,6 +946,9 @@ var I18N = {
     openTitle: "📋 Active Requests", doneTitle: "✅ Completed Requests",
     countUnit: "",
     doneTabAll: "All", doneTabTeam: "Team", doneTabTrade: "Trade", doneAllChip: "All", doneFilterAria: "Completed requests view", tradeUnset: "No trade",
+    donePageInfo: function (n, p, tp) { return n + (n === 1 ? " item" : " items") + " · Page " + p + "/" + tp; },
+    donePagerAria: "Completed requests pages", donePagePrev: "Previous page", donePageNext: "Next page",
+    donePageGoto: function (p) { return "Page " + p; },
     emptyNoMatch: "No requests match your filter.",
     emptyOpen: "No active repair requests.",
     emptyDone: "No completed requests.",
@@ -1457,6 +1479,7 @@ var Notify = (function () {
  * ===================================================================== */
 var RepairModule = (function () {
   var root, shown = 30, pendingRender = false, filter = { q: "", zone: "" }, busy = false, currentPhoto = "";
+  var DONE_PAGE_SIZE = 2, donePage = 1; // 완료 현황 페이지네이션(한 페이지 2건, 페이지 번호는 세션 메모리)
   var DONE_UI_KEY = "bncp.repairDoneUi"; // 완료 현황: 열림 상태(openDone)·선택 탭·하위 필터 유지
   var doneUi = lsGet(DONE_UI_KEY, null);
   if (!doneUi || typeof doneUi !== "object" || Object.prototype.toString.call(doneUi) === "[object Array]") doneUi = {};
@@ -1605,6 +1628,34 @@ var RepairModule = (function () {
     var list = rl.querySelectorAll('[data-done-chip][data-done-kind="' + kind + '"]');
     for (var i = 0; i < list.length; i++) { if (list[i].getAttribute("data-done-val") === val) { try { list[i].focus(); } catch (x) {} return; } }
   }
+  function donePagerPages(cur, total) { // 페이지가 많아지면 1 … cur-1 cur cur+1 … last 로 압축
+    var out = [], i;
+    if (total <= 7) { for (i = 1; i <= total; i++) out.push(i); return out; }
+    var lo = Math.max(2, cur - 1), hi = Math.min(total - 1, cur + 1);
+    out.push(1);
+    if (lo > 2) out.push("…");
+    for (i = lo; i <= hi; i++) out.push(i);
+    if (hi < total - 1) out.push("…");
+    out.push(total);
+    return out;
+  }
+  function donePagerHtml(total, page, pages, t) { // 하단 페이지 바: ‹ 1 2 3 4 › + "총 7건 · 1/4 페이지"
+    if (pages <= 1) return "";
+    var h = '<div class="dp-bar" role="navigation" aria-label="' + esc(t.donePagerAria) + '">' +
+      '<span class="dp-info">' + esc(t.donePageInfo(total, page, pages)) + '</span><div class="dp-nav">' +
+      '<button type="button" class="dp-btn dp-arrow" data-done-page="' + (page - 1) + '" aria-label="' + esc(t.donePagePrev) + '"' + (page <= 1 ? " disabled" : "") + '>‹</button>';
+    donePagerPages(page, pages).forEach(function (x) {
+      if (x === "…") h += '<span class="dp-dots" aria-hidden="true">…</span>';
+      else h += '<button type="button" class="dp-btn" data-done-page="' + x + '" aria-label="' + esc(t.donePageGoto(x)) + '"' + (x === page ? ' aria-current="page"' : "") + ">" + x + "</button>";
+    });
+    h += '<button type="button" class="dp-btn dp-arrow" data-done-page="' + (page + 1) + '" aria-label="' + esc(t.donePageNext) + '"' + (page >= pages ? " disabled" : "") + '>›</button></div></div>';
+    return h;
+  }
+  function focusDonePage(p) {
+    var rl = $("rlists"); if (!rl) return;
+    var el = rl.querySelector('.dp-btn[data-done-page="' + p + '"][aria-current="page"]') || rl.querySelector('.dp-btn[data-done-page="' + p + '"]') || rl.querySelector(".dp-bar");
+    if (el) { try { el.focus(); } catch (x) {} }
+  }
   function drawLists() {
     var t = T();
     var box = $("rlists"); if (!box) return;
@@ -1622,11 +1673,17 @@ var RepairModule = (function () {
       h += open.length ? open.map(cardHtml).join("") : '<div class="empty">' + esc(S.requests.length ? t.emptyNoMatch : t.emptyOpen) + "</div>";
       h += "</details>";
       var doneGroups0 = doneGroups(done), doneList = doneFiltered(done, doneGroups0);
+      var donePages = Math.max(1, Math.ceil(doneList.length / DONE_PAGE_SIZE));
+      if (donePage > donePages) donePage = donePages; // 삭제·변경으로 건수가 줄면 마지막 유효 페이지로 보정
+      if (donePage < 1) donePage = 1;
       h += '<details class="done" id="doneBox"' + (doneOpen ? " open" : "") + "><summary>" + esc(t.doneTitle) + ' <span class="cnt">' + doneTotal + esc(t.countUnit) + "</span></summary>";
       if (done.length) {
         h += doneFilterBar(done, doneGroups0, t);
-        h += doneList.length ? doneList.slice(0, shown).map(cardHtml).join("") : '<div class="empty">' + esc(t.emptyNoMatch) + "</div>";
-        if (doneList.length > shown) h += '<button class="btn" id="moreDone" type="button" style="width:100%">' + esc(t.moreDone(doneList.length - shown)) + "</button>";
+        if (doneList.length) {
+          var doneStart = (donePage - 1) * DONE_PAGE_SIZE;
+          h += doneList.slice(doneStart, doneStart + DONE_PAGE_SIZE).map(cardHtml).join("");
+          h += donePagerHtml(doneList.length, donePage, donePages, t);
+        } else h += '<div class="empty">' + esc(t.emptyNoMatch) + "</div>";
       } else {
         h += '<div class="empty">' + esc(t.emptyDone) + "</div>";
       }
@@ -1950,8 +2007,8 @@ var RepairModule = (function () {
     $("doneWa").onclick = function () { if (doneRec) Notify.sendWa(doneRec); };
     $("doneClose").onclick = closeDone;
     $("doneModal").onclick = function (e) { if (e.target === this) closeDone(); };
-    $("rq").oninput = function () { filter.q = this.value.trim(); shown = 30; drawLists(); };
-    $("rz").onchange = function () { filter.zone = this.value; shown = 30; drawLists(); };
+    $("rq").oninput = function () { filter.q = this.value.trim(); shown = 30; donePage = 1; drawLists(); };
+    $("rz").onchange = function () { filter.zone = this.value; shown = 30; donePage = 1; drawLists(); };
     $("rrefresh").onclick = function () { Promise.all([Data.refresh(), syncTips()]).then(function () { toast(T().refreshed); }); };
     $("rlists").addEventListener("input", function (e) {
       if (e.target && e.target.matches("textarea[data-note]")) {
@@ -1963,10 +2020,22 @@ var RepairModule = (function () {
     });
     $("rlists").onclick = function (e) {
       var el = e.target;
+      var pageBtn = el && el.closest ? el.closest("[data-done-page]") : null;
+      if (pageBtn) {
+        if (pageBtn.disabled) return;
+        var pg = parseInt(pageBtn.getAttribute("data-done-page"), 10);
+        if (pg && pg !== donePage) {
+          var sy = window.scrollY;
+          donePage = pg; drawLists();
+          try { var de = document.documentElement, sb = de.style.scrollBehavior; de.style.scrollBehavior = "auto"; window.scrollTo(window.scrollX, sy); de.style.scrollBehavior = sb; } catch (x) {}
+          focusDonePage(pg);
+        }
+        return;
+      }
       var tabBtn = el && el.closest ? el.closest("[data-done-tab]") : null;
       if (tabBtn) {
         var tb = tabBtn.getAttribute("data-done-tab");
-        if (tb && tb !== doneUi.tab) { doneUi.tab = tb; saveDoneUi(); shown = 30; drawLists(); focusDoneCtl('[data-done-tab="' + tb + '"]'); }
+        if (tb && (tb !== doneUi.tab || donePage !== 1)) { doneUi.tab = tb; donePage = 1; saveDoneUi(); shown = 30; drawLists(); focusDoneCtl('[data-done-tab="' + tb + '"]'); }
         return;
       }
       var chip = el && el.closest ? el.closest("[data-done-chip]") : null;
@@ -1977,11 +2046,11 @@ var RepairModule = (function () {
         var next = val === "__all__" ? null : (val === "__unset__" ? "" : val);
         if (next !== null && cur === next) next = null; // 선택된 칩을 다시 누르면 전체로
         if (kind === "team") doneUi.team = next; else doneUi.trade = next;
-        saveDoneUi(); shown = 30; drawLists();
+        donePage = 1; saveDoneUi(); shown = 30; drawLists();
         focusDoneChip(kind, next === null ? "__all__" : (next === "" ? "__unset__" : next));
         return;
       }
-      if (el.id === "moreDone") { shown += 30; drawLists(); $("doneBox").open = true; } else adminAct(e);
+      if (el.id === "moreDone") { donePage += 1; drawLists(); $("doneBox").open = true; } else adminAct(e);
     };
     $("rlists").addEventListener("focusout", function () { setTimeout(function () { if (pendingRender) safeDraw(); }, 150); });
     if (typeof DailyReport !== "undefined") DailyReport.sync(); // 관리자만 일일 작업일보 취합창을 그림 (비로그인은 DOM 없음)
@@ -2021,7 +2090,7 @@ var RepairModule = (function () {
     Data.refresh();
   }
   return { id: "repair", icon: "🔧", label: "하자보수 신청란", desc: "수리 접수 · 진행/완료 현황", locked: false,
-    mount: function (el) { root = el; shown = 30; mountHtml(); drawLists(); Data.refresh(); syncTips(); },
+    mount: function (el) { root = el; shown = 30; donePage = 1; mountHtml(); drawLists(); Data.refresh(); syncTips(); },
     syncTips: syncTips,
     relang: relang,
     onData: function () { if (root && $("rlists")) { renderKpi(); safeDraw(); } },
