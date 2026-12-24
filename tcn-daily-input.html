@@ -152,64 +152,64 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
 #tcnPrintArea:empty{display:none}
 
 /* ---------- A4 시트 (Sample-1 양식 · 결재란 담당/승인 2칸 · Plans+Daily Activities 2열) ---------- */
-.drp-sheet{display:flex;flex-direction:column;width:194mm;height:281mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:calc(8.4pt * var(--drf,1));line-height:1.25;border:0.8pt solid #1F497D;overflow:hidden;margin:0 auto}
+.drp-sheet{display:flex;flex-direction:column;width:194mm;height:281mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:calc(8.4pt * var(--drf,1));line-height:1.3;border:0.8pt solid #1F497D;overflow:hidden;margin:0 auto}
 .drp-sheet *{box-sizing:border-box}
-.drp-title{flex:none;height:8.5mm;display:flex;align-items:center;justify-content:center;font-size:2.15em;font-weight:800;letter-spacing:.4px;border-bottom:0.6pt solid #1F497D;color:#1F497D}
-.drp-meta{flex:none;height:26mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
-.drp-meta-l{padding:1.1mm 1.6mm;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-.drp-proj{font-weight:800;font-size:1.08em}
-.drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:0.98em;flex-wrap:wrap}
-.drp-appr{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:0.86em;color:#1F497D;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.drp-title{flex:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:0.5mm 0;font-size:2.1em;font-weight:800;letter-spacing:.4px;line-height:1.12;color:#1F497D}
+.drp-meta{flex:none;min-height:26mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
+.drp-meta-l{padding:1.2mm 1.8mm;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-width:0}
+.drp-proj{font-weight:800;font-size:1.12em}
+.drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:1.0em;flex-wrap:wrap}
+.drp-appr{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:0.92em;color:#1F497D;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .drp-appr th,.drp-appr td{border:0.6pt solid #1F497D;text-align:center;padding:0.3mm 0.4mm;vertical-align:middle;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.drp-appr th{background:#E8EEF5;color:#1F497D;font-weight:800;font-size:0.98em;height:4.6mm}
-.drp-appr .drp-appr-t{width:16%;background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.14em;letter-spacing:1.2px}
-.drp-appr td.drp-sign-box{height:20mm;vertical-align:bottom;text-align:center;padding:0 0.4mm 0.8mm;font-weight:800;font-size:0.84em;color:#4a6285;white-space:pre-wrap;overflow-wrap:anywhere}
+.drp-appr th{background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.0em;height:5mm}
+.drp-appr .drp-appr-t{width:22%;background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.15em;letter-spacing:.6px}
+.drp-appr td.drp-sign-box{height:20mm;vertical-align:bottom;text-align:center;padding:0 0.6mm 1mm;font-weight:800;font-size:0.92em;color:#4a6285;white-space:pre-wrap;overflow-wrap:anywhere}
 .drp-sec{flex:none;display:grid;border-bottom:0.6pt solid #1F497D}
-.drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);height:7.6mm}
-.drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);height:18.5mm}
-.drp-sec-title{display:flex;align-items:center;padding:0.6mm 1.6mm;font-weight:800;font-size:1.02em}
-.drp-sec-body{display:flex;align-items:center;gap:0.8mm 2.4mm;padding:0.6mm 1.6mm;flex-wrap:wrap;min-width:0;overflow:hidden}
-.drp-sec-body .drp-weather-text{color:#1b2a3d;font-size:1.14em;font-weight:800;letter-spacing:.2px}
-.drp-sec-body .drp-weather-empty{color:#8a97a8;font-size:1.02em}
-.drp-mp-inner{padding:0.7mm 1.2mm;min-width:0;overflow:hidden}
+.drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);min-height:7.6mm}
+.drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);min-height:18.5mm}
+.drp-sec-title{display:flex;align-items:center;padding:0.7mm 1.6mm;font-weight:800;font-size:1.08em}
+.drp-sec-body{display:flex;align-items:center;gap:0.8mm 2.4mm;padding:0.7mm 1.6mm;flex-wrap:wrap;min-width:0;overflow:hidden}
+.drp-sec-body .drp-weather-text{color:#1b2a3d;font-size:1.2em;font-weight:800;letter-spacing:.2px}
+.drp-sec-body .drp-weather-empty{color:#8a97a8;font-size:1.06em}
+.drp-mp-inner{padding:0.6mm 1.2mm;min-width:0;overflow:hidden}
 .drp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
-.drp-tbl th,.drp-tbl td{border:0.5pt solid #1F497D;padding:0.35mm 0.9mm;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word}
+.drp-tbl th,.drp-tbl td{border:0.5pt solid #1F497D;padding:0.4mm 0.9mm;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word}
 .drp-tbl th{background:#D9E2F3;font-weight:800}
 .drp-mp-tbl th:first-child{width:24%}
-.drp-mp-tbl td{font-weight:800;font-size:1.04em}
-.drp-mp-tbl thead th{font-size:0.9em}
-.drp-rep-meta{font-size:0.82em;font-weight:800;color:#333;margin-bottom:0.6mm;display:flex;gap:1.5mm;flex-wrap:wrap}
-.drp-rep-tbl{font-size:0.88em}
-.drp-rep-tbl th{font-size:0.9em;padding:0.25mm 0.7mm}
-.drp-rep-tbl td{padding:0.28mm 0.7mm;text-align:left;vertical-align:top;line-height:1.22}
-.drp-rep-tbl th:nth-child(1),.drp-rep-tbl td:nth-child(1){width:5%;text-align:center}
-.drp-rep-tbl th:nth-child(2),.drp-rep-tbl td:nth-child(2){width:13%;text-align:center}
-.drp-rep-tbl th:nth-child(3),.drp-rep-tbl td:nth-child(3){width:10%;text-align:center}
-.drp-rep-tbl th:nth-child(4),.drp-rep-tbl td:nth-child(4){width:26%}
+.drp-mp-tbl td,.drp-mp-tbl tbody th{font-weight:800;font-size:1.08em}
+.drp-mp-tbl thead th{font-size:0.95em}
+.drp-rep-meta{font-size:0.9em;font-weight:800;color:#333;margin-bottom:0.7mm;display:flex;gap:1.2mm 1.8mm;flex-wrap:wrap}
+.drp-rep-tbl{font-size:0.95em}
+.drp-rep-tbl th{font-size:0.95em;padding:0.35mm 0.7mm}
+.drp-rep-tbl td{padding:0.4mm 0.7mm;text-align:left;vertical-align:top;line-height:1.28}
+.drp-rep-tbl th:nth-child(1),.drp-rep-tbl td:nth-child(1){width:4.5%;text-align:center}
+.drp-rep-tbl th:nth-child(2),.drp-rep-tbl td:nth-child(2){width:15%;text-align:center}
+.drp-rep-tbl th:nth-child(3),.drp-rep-tbl td:nth-child(3){width:12.5%;text-align:center}
+.drp-rep-tbl th:nth-child(4),.drp-rep-tbl td:nth-child(4){width:25%}
 .drp-st{font-weight:800}
 .drp-urg{color:#b02a1c;font-weight:900}
-.drp-rep-more{font-size:0.8em;color:#5b6d86;margin-top:0.4mm;font-weight:700}
-.drp-rep-state{font-size:0.94em;color:#5b6d86;font-weight:700;padding:0.6mm 0}
-.drp-rep-error{font-size:0.9em;color:#8f2020;font-weight:800;padding:0.6mm 0}
+.drp-rep-more{font-size:0.86em;color:#5b6d86;margin-top:0.5mm;font-weight:700}
+.drp-rep-state{font-size:1.0em;color:#5b6d86;font-weight:700;padding:0.6mm 0}
+.drp-rep-error{font-size:0.95em;color:#8f2020;font-weight:800;padding:0.6mm 0}
 .pv-retry{display:inline-block;margin-left:1.2mm;border:0.6pt solid #1F497D;background:#fff;color:#1F497D;border-radius:0.8mm;padding:0.15mm 1.4mm;font-size:0.92em;font-weight:800;cursor:pointer}
 @media print{.pv-retry{display:none!important}}
-.drp-sec-acttitle{flex:none;height:5.6mm;display:flex;align-items:center;padding:0.4mm 1.6mm;font-weight:800;font-size:1.02em;border-bottom:0.6pt solid #1F497D}
-.drp-sec-head{flex:none;height:6mm;display:grid;grid-template-columns:19% minmax(0,1fr);border-bottom:0.6pt solid #1F497D;font-weight:800}
-.drp-sec-head>div{display:flex;align-items:center;padding:0.4mm 1.6mm;border-right:0.6pt solid #1F497D;background:#D9E2F3;font-size:0.95em}
+.drp-sec-acttitle{flex:none;min-height:5.6mm;display:flex;align-items:center;padding:0.5mm 1.6mm;font-weight:800;font-size:1.08em;border-bottom:0.6pt solid #1F497D}
+.drp-sec-head{flex:none;min-height:6mm;display:grid;grid-template-columns:19% minmax(0,1fr);border-bottom:0.6pt solid #1F497D;font-weight:800}
+.drp-sec-head>div{display:flex;align-items:center;padding:0.4mm 1.6mm;border-right:0.6pt solid #1F497D;background:#D9E2F3;font-size:1.0em}
 .drp-sec-head>div:last-child{border-right:0}
 .drp-act{display:grid;grid-template-columns:19% minmax(0,1fr);min-height:0;border-bottom:0.6pt solid #1F497D}
 .drp-act-req{flex:1.28}
 .drp-act-pm{flex:1.02}
 .drp-act-sp{flex:.86}
 .drp-act-night{flex:.86}
-.drp-act>div{padding:1mm 1.4mm;min-width:0;min-height:0;overflow:hidden;border-right:0.6pt solid #1F497D}
+.drp-act>div{padding:1.1mm 1.5mm;min-width:0;min-height:0;overflow:hidden;border-right:0.6pt solid #1F497D}
 .drp-act>div:last-child{border-right:0}
-.drp-side{font-weight:800;font-size:1.02em;display:flex;flex-direction:column;gap:0.5mm;align-items:flex-start;word-break:keep-all;overflow-wrap:break-word}
-.drp-side-sub{font-size:0.82em;font-weight:700;color:#5b6d86}
+.drp-side{font-weight:800;font-size:1.08em;display:flex;flex-direction:column;gap:0.5mm;align-items:flex-start;word-break:keep-all;overflow-wrap:break-word}
+.drp-side-sub{font-size:0.9em;font-weight:700;color:#5b6d86}
 .drp-act .drp-wide{min-width:0}
-.drp-text{font-size:0.94em;line-height:1.34;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:#1b2a3d}
+.drp-text{font-size:1.0em;line-height:1.4;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:#1b2a3d}
 .drp-text .drp-empty{color:#8a97a8}
-.drp-foot{flex:none;height:6.6mm;display:flex;align-items:center;justify-content:center;font-size:0.98em;font-weight:800;letter-spacing:.2px;color:#1F497D}
+.drp-foot{flex:none;min-height:6.6mm;display:flex;align-items:center;justify-content:center;font-size:1.0em;font-weight:800;letter-spacing:.2px;color:#1F497D}
 
 /* ---------- A4 print ---------- */
 @page{size:A4 portrait;margin:8mm}
@@ -830,8 +830,9 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     var appr = '<table class="drp-appr" id="drpApproval"><tbody><tr><th rowspan="2" class="drp-appr-t">결재</th><th>담당</th><th>승인</th></tr>'
       + '<tr><td class="drp-sign-box"></td><td class="drp-sign-box"></td></tr></tbody></table>';
     var htmlOut = '<div class="drp-sheet" id="drpSheet">'
+      + '<div class="drp-meta"><div class="drp-meta-l"><div class="drp-proj">Bismayah New City project</div>'
       + '<div class="drp-title">Maintenance Daily Report</div>'
-      + '<div class="drp-meta"><div class="drp-meta-l"><div class="drp-proj">Bismayah New City project</div><div class="drp-meta-row"><span>From : Camp Maintenance Team</span><span>Date of Report : ' + esc(dateText) + '</span></div></div>' + appr + '</div>'
+      + '<div class="drp-meta-row"><span>From : Camp Maintenance Team</span><span>Date of Report : ' + esc(dateText) + '</span></div></div>' + appr + '</div>'
       + '<div class="drp-sec drp-sec-weather"><div class="drp-sec-title">1. Weather</div><div class="drp-sec-body">'
       + (weather ? '<span class="drp-weather-text">' + esc(weather) + '</span>' : '<span class="drp-weather-empty">—</span>') + '</div></div>'
       + '<div class="drp-sec drp-sec-mp"><div class="drp-sec-title">2. Manpower</div>' + widthNote + '</div>'
@@ -855,17 +856,22 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
   function fitTcnPrint(){
     var sheet = $('#drpSheet'); if(!sheet) return 1;
     function over(){
-      var boxes = sheet.querySelectorAll('.drp-act > div, .drp-sec-body, .drp-mp-inner');
+      var boxes = sheet.querySelectorAll('.drp-act > div, .drp-sec-body, .drp-mp-inner, .drp-meta-l, .drp-appr');
       for(var i = 0; i < boxes.length; i++){ var b = boxes[i]; if(b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) return true; }
       return sheet.scrollHeight > sheet.clientHeight + 1 || sheet.scrollWidth > sheet.clientWidth + 1;
     }
-    var scale = 1; sheet.style.setProperty('--drf', '1');
-    for(var k = 0; k < 14 && over(); k++){
-      scale -= 0.04;
-      if(scale < 0.58){ scale = 0.58; sheet.style.setProperty('--drf', scale.toFixed(3)); break; }
+    // 내용 양(하자보수 건수·TCN/PM/Special/Night 문장)에 따라 본문 글씨 자동 조절:
+    // 적으면 최대 1.45배(12.2pt)까지 크게 → 넘치면 0.025씩 줄여 A4 1페이지에 맞춤
+    // (보통 내용은 0.86배=7.2pt 이상에서 맞춰지고, 하한 0.70배=5.9pt는 극단적으로 긴 문장용 최후 안전선)
+    var maxF = 1.45, minF = 0.70, stepF = 0.025, scale = maxF;
+    sheet.style.setProperty('--drf', scale.toFixed(3));
+    for(var k = 0; k < 60 && over(); k++){
+      scale -= stepF;
+      if(scale < minF) scale = minF;
       sheet.style.setProperty('--drf', scale.toFixed(3));
+      if(scale <= minF) break;
     }
-    sheet.setAttribute('data-fit', String(scale));
+    sheet.setAttribute('data-fit', scale.toFixed(3));
     return scale;
   }
   function fitPvZoom(){
@@ -917,6 +923,9 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     $('#tcnPrintArea').innerHTML = '';
   }
   if (window.addEventListener) {
+    window.addEventListener('beforeprint', function(){
+      try { if(st.last) buildTcnPrintSheet(); } catch(e){}
+    });
     window.addEventListener('afterprint', function(){
       document.documentElement.classList.remove('tcn-printing');
       document.body.classList.remove('tcn-printing');
