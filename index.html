@@ -145,6 +145,20 @@ details.done>summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:
 details.done>summary::-webkit-details-marker{display:none}
 details.done>summary:before{content:"▸";transition:transform .15s;display:inline-block}
 details.done[open]>summary:before{transform:rotate(90deg)}
+details.done>summary .cnt{flex:none}
+.df-wrap{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;min-width:0}
+.df-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:#eef2f7;border-radius:12px;padding:4px;max-width:100%;box-sizing:border-box}
+.df-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:9px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:800;line-height:1.2;color:#4a5b73;cursor:pointer;white-space:nowrap;max-width:100%}
+.df-tab:hover{background:rgba(255,255,255,.72)}
+.df-tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(18,49,90,.18)}
+.df-tab:focus-visible,.df-chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.df-n{font-size:11.5px;font-weight:700;opacity:.78;white-space:nowrap}
+.df-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.df-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;border:1.5px solid #d3dce8;background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.25;color:#33445c;cursor:pointer;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.df-chip:hover{border-color:#9fb3cc}
+.df-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.df-chip[aria-pressed="true"] .df-n{opacity:.9}
+@media(max-width:640px){.df-tabs{display:flex;width:100%}.df-tab{flex:1 1 auto;padding:8px 8px;font-size:12.5px}.df-chip{padding:6px 10px;font-size:12px}}
 .empty{padding:26px 10px;text-align:center;color:#8896a8;font-size:13px;border:1px dashed #d5deea;border-radius:12px}
 /* ===== link / lock modules ===== */
 .linkcard{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -201,6 +215,13 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 #detail.repair-theme .adm .seg button{color:#493923;background:#fffaf0;border-color:#aa9674}
 #detail.repair-theme .adm .seg button[aria-pressed=true]{color:#fff;background:#51412d;border-color:#51412d}
 #detail.repair-theme .empty{color:#6d5d46;border-color:#aa9674}
+#detail.repair-theme .df-tabs{background:#d9c9aa}
+#detail.repair-theme .df-tab{color:#493923}
+#detail.repair-theme .df-tab:hover{background:rgba(255,250,240,.65)}
+#detail.repair-theme .df-tab[aria-selected="true"]{color:#fff;background:#51412d;border-color:#51412d;box-shadow:0 2px 6px rgba(60,40,15,.25)}
+#detail.repair-theme .df-chip{color:#493923;background:#fffaf0;border-color:#aa9674}
+#detail.repair-theme .df-chip:hover{border-color:#72502c}
+#detail.repair-theme .df-chip[aria-pressed="true"]{color:#fff;background:#72502c;border-color:#72502c}
 #detail.repair-theme .btn:not(.primary):not(.wa):not(.sms){color:#493923;background:#fffaf0;border-color:#a99574}
 #detail.repair-theme .btn.primary{color:#fff;background:#72502c;border-color:#72502c}
 #detail.repair-theme .btn.primary:hover{background:#5e4023}
@@ -809,6 +830,7 @@ var I18N = {
     lblSearch: "검색", lblZoneFilter: "구역 필터", lblStatus: "상태",
     openTitle: "📋 수리 접수 현황", doneTitle: "✅ 수리 완료 현황",
     countUnit: "건",
+    doneTabAll: "전체", doneTabTeam: "팀명", doneTabTrade: "공종", doneAllChip: "전체", doneFilterAria: "수리 완료 현황 보기 기준", tradeUnset: "공종 미기재",
     emptyNoMatch: "조건에 맞는 접수 건이 없습니다.",
     emptyOpen: "접수 중인 수리요청이 없습니다.",
     emptyDone: "완료된 건이 없습니다.",
@@ -904,6 +926,7 @@ var I18N = {
     lblSearch: "Search", lblZoneFilter: "Zone filter", lblStatus: "Status",
     openTitle: "📋 Active Requests", doneTitle: "✅ Completed Requests",
     countUnit: "",
+    doneTabAll: "All", doneTabTeam: "Team", doneTabTrade: "Trade", doneAllChip: "All", doneFilterAria: "Completed requests view", tradeUnset: "No trade",
     emptyNoMatch: "No requests match your filter.",
     emptyOpen: "No active repair requests.",
     emptyDone: "No completed requests.",
@@ -1434,6 +1457,14 @@ var Notify = (function () {
  * ===================================================================== */
 var RepairModule = (function () {
   var root, shown = 30, pendingRender = false, filter = { q: "", zone: "" }, busy = false, currentPhoto = "";
+  var DONE_UI_KEY = "bncp.repairDoneUi"; // 완료 현황: 열림 상태(openDone)·선택 탭·하위 필터 유지
+  var doneUi = lsGet(DONE_UI_KEY, null);
+  if (!doneUi || typeof doneUi !== "object" || Object.prototype.toString.call(doneUi) === "[object Array]") doneUi = {};
+  if (["all", "team", "trade"].indexOf(doneUi.tab) < 0) doneUi.tab = "all";
+  if (typeof doneUi.team !== "string") doneUi.team = null;
+  if (typeof doneUi.trade !== "string") doneUi.trade = null;
+  doneUi.open = !!doneUi.open;
+  function saveDoneUi() { lsSet(DONE_UI_KEY, { open: !!doneUi.open, tab: doneUi.tab, team: doneUi.team, trade: doneUi.trade }); }
   var draftNotes = Object.create(null), savingMap = Object.create(null), queuedSave = Object.create(null), deletingMap = Object.create(null);
   var TIP_KEY = "bncp.repairTips", tipOverrides = lsGet(TIP_KEY, {});
   if (!tipOverrides || typeof tipOverrides !== "object" || Object.prototype.toString.call(tipOverrides) === "[object Array]") tipOverrides = {};
@@ -1524,6 +1555,56 @@ var RepairModule = (function () {
     var s = [r.id, r.name, r.team, r.zone, r.building, r.location, r.category, r.detail, r.adminNote].join(" ").toLowerCase();
     return s.indexOf(filter.q.toLowerCase()) >= 0;
   }
+  function doneGroups(done) { // 완료 건에 실제로 존재하는 팀명·공종별 건수
+    var tm = {}, tr = {};
+    done.forEach(function (r) {
+      var tk = r.team || "", ck = r.category || "";
+      tm[tk] = (tm[tk] || 0) + 1; tr[ck] = (tr[ck] || 0) + 1;
+    });
+    var teams = Object.keys(tm).map(function (k) { return { v: k, n: tm[k] }; });
+    teams.sort(function (a, b) { return b.n - a.n || (a.v < b.v ? -1 : a.v > b.v ? 1 : 0); });
+    var trades = Object.keys(tr).map(function (k) { return { v: k, n: tr[k] }; });
+    trades.sort(function (a, b) {
+      var ia = CATS.indexOf(a.v), ib = CATS.indexOf(b.v); if (ia < 0) ia = 999; if (ib < 0) ib = 999;
+      return ia - ib || (a.v < b.v ? -1 : a.v > b.v ? 1 : 0);
+    });
+    return { teams: teams, trades: trades };
+  }
+  function doneSel(tab, groups) { // 현재 탭에서 목록에 실제로 있는 선택값(없으면 null=전체)
+    var sel = tab === "team" ? doneUi.team : (tab === "trade" ? doneUi.trade : null);
+    if (sel === null) return null;
+    var arr = tab === "team" ? groups.teams : groups.trades;
+    return arr.some(function (g) { return g.v === sel; }) ? sel : null;
+  }
+  function doneFiltered(done, groups) {
+    var tab = doneUi.tab, sel = doneSel(tab, groups);
+    if (sel === null) return done;
+    if (tab === "team") return done.filter(function (r) { return (r.team || "") === sel; });
+    return done.filter(function (r) { return (r.category || "") === sel; });
+  }
+  function doneFilterBar(done, groups, t) { // 전체·팀명·공종 탭 + 선택 모드의 하위 칩(건수 표시)
+    var tab = doneUi.tab, h = '<div class="df-wrap">';
+    h += '<div class="df-tabs" role="tablist" aria-label="' + esc(t.doneFilterAria) + '">' +
+      [["all", t.doneTabAll, done.length], ["team", t.doneTabTeam, groups.teams.length], ["trade", t.doneTabTrade, groups.trades.length]].map(function (x) {
+        return '<button type="button" class="df-tab" role="tab" data-done-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + esc(x[1]) + ' <span class="df-n">(' + x[2] + ')</span></button>';
+      }).join("") + '</div>';
+    if (tab === "team" || tab === "trade") {
+      var arr = tab === "team" ? groups.teams : groups.trades, sel = doneSel(tab, groups);
+      h += '<div class="df-chips" role="group" aria-label="' + esc(tab === "team" ? t.doneTabTeam : t.doneTabTrade) + '">' +
+        '<button type="button" class="df-chip" data-done-chip="1" data-done-kind="' + tab + '" data-done-val="__all__" aria-pressed="' + (sel === null) + '">' + esc(t.doneAllChip) + ' <span class="df-n">(' + done.length + ')</span></button>' +
+        arr.map(function (g) {
+          var lb = g.v === "" ? (tab === "team" ? t.teamUnset : t.tradeUnset) : (tab === "team" ? dispTeam(g.v) : dispCat(g.v));
+          return '<button type="button" class="df-chip" data-done-chip="1" data-done-kind="' + tab + '" data-done-val="' + esc(g.v === "" ? "__unset__" : g.v) + '" aria-pressed="' + (sel === g.v) + '">' + esc(lb) + ' <span class="df-n">(' + g.n + ')</span></button>';
+        }).join("") + '</div>';
+    }
+    return h + '</div>';
+  }
+  function focusDoneCtl(sel) { var rl = $("rlists"); if (!rl) return; var el = rl.querySelector(sel); if (el) { try { el.focus(); } catch (x) {} } }
+  function focusDoneChip(kind, val) {
+    var rl = $("rlists"); if (!rl) return;
+    var list = rl.querySelectorAll('[data-done-chip][data-done-kind="' + kind + '"]');
+    for (var i = 0; i < list.length; i++) { if (list[i].getAttribute("data-done-val") === val) { try { list[i].focus(); } catch (x) {} return; } }
+  }
   function drawLists() {
     var t = T();
     var box = $("rlists"); if (!box) return;
@@ -1534,17 +1615,27 @@ var RepairModule = (function () {
     if (S.error && !S.loaded) h += '<div class="empty">' + esc(t.loadFail) + " " + esc(S.error) + "</div>";
     else {
       var openOpen = $("openBox") ? $("openBox").open : false;
-      var doneOpen = $("doneBox") ? $("doneBox").open : false;
+      var doneEl0 = $("doneBox");
+      var doneOpen = doneEl0 ? doneEl0.open : !!doneUi.open;
+      if (doneEl0) doneUi.open = doneEl0.open;
       h += '<details class="done" id="openBox"' + (openOpen ? " open" : "") + "><summary>" + esc(t.openTitle) + ' <span class="cnt">' + open.length + esc(t.countUnit) + "</span></summary>";
       h += open.length ? open.map(cardHtml).join("") : '<div class="empty">' + esc(S.requests.length ? t.emptyNoMatch : t.emptyOpen) + "</div>";
       h += "</details>";
+      var doneGroups0 = doneGroups(done), doneList = doneFiltered(done, doneGroups0);
       h += '<details class="done" id="doneBox"' + (doneOpen ? " open" : "") + "><summary>" + esc(t.doneTitle) + ' <span class="cnt">' + doneTotal + esc(t.countUnit) + "</span></summary>";
-      h += done.length ? done.slice(0, shown).map(cardHtml).join("") : '<div class="empty">' + esc(t.emptyDone) + "</div>";
-      if (done.length > shown) h += '<button class="btn" id="moreDone" type="button" style="width:100%">' + esc(t.moreDone(done.length - shown)) + "</button>";
+      if (done.length) {
+        h += doneFilterBar(done, doneGroups0, t);
+        h += doneList.length ? doneList.slice(0, shown).map(cardHtml).join("") : '<div class="empty">' + esc(t.emptyNoMatch) + "</div>";
+        if (doneList.length > shown) h += '<button class="btn" id="moreDone" type="button" style="width:100%">' + esc(t.moreDone(doneList.length - shown)) + "</button>";
+      } else {
+        h += '<div class="empty">' + esc(t.emptyDone) + "</div>";
+      }
       if (!filter.q && !filter.zone && doneTotal > done.length) h += '<div class="hint" style="text-align:center;margin-top:6px">' + esc(t.recentNote(done.length)) + "</div>";
       h += "</details>";
     }
     box.innerHTML = h;
+    var db = $("doneBox");
+    if (db) db.addEventListener("toggle", function () { doneUi.open = db.open; saveDoneUi(); });
     var stamp = $("rstamp"); if (stamp) stamp.textContent = S.at ? t.lastSync + String(S.at.getHours()).padStart(2, "0") + ":" + String(S.at.getMinutes()).padStart(2, "0") : "";
   }
   function safeDraw() { /* 관리자가 메모를 입력 중이면 자동 갱신으로 입력이 날아가지 않게 보류 */
@@ -1870,7 +1961,28 @@ var RepairModule = (function () {
         setCardSaveState(c, LANG === "en" ? "Unsaved changes" : "미저장 변경 있음");
       }
     });
-    $("rlists").onclick = function (e) { if (e.target.id === "moreDone") { shown += 30; drawLists(); $("doneBox").open = true; } else adminAct(e); };
+    $("rlists").onclick = function (e) {
+      var el = e.target;
+      var tabBtn = el && el.closest ? el.closest("[data-done-tab]") : null;
+      if (tabBtn) {
+        var tb = tabBtn.getAttribute("data-done-tab");
+        if (tb && tb !== doneUi.tab) { doneUi.tab = tb; saveDoneUi(); shown = 30; drawLists(); focusDoneCtl('[data-done-tab="' + tb + '"]'); }
+        return;
+      }
+      var chip = el && el.closest ? el.closest("[data-done-chip]") : null;
+      if (chip) {
+        var kind = chip.getAttribute("data-done-kind"), val = chip.getAttribute("data-done-val");
+        if (kind !== "team" && kind !== "trade") return;
+        var cur = kind === "team" ? doneUi.team : doneUi.trade;
+        var next = val === "__all__" ? null : (val === "__unset__" ? "" : val);
+        if (next !== null && cur === next) next = null; // 선택된 칩을 다시 누르면 전체로
+        if (kind === "team") doneUi.team = next; else doneUi.trade = next;
+        saveDoneUi(); shown = 30; drawLists();
+        focusDoneChip(kind, next === null ? "__all__" : (next === "" ? "__unset__" : next));
+        return;
+      }
+      if (el.id === "moreDone") { shown += 30; drawLists(); $("doneBox").open = true; } else adminAct(e);
+    };
     $("rlists").addEventListener("focusout", function () { setTimeout(function () { if (pendingRender) safeDraw(); }, 150); });
     if (typeof DailyReport !== "undefined") DailyReport.sync(); // 관리자만 일일 작업일보 취합창을 그림 (비로그인은 DOM 없음)
   }
