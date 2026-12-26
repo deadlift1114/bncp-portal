@@ -489,7 +489,7 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
   .dr-weather-row{grid-template-columns:1fr}
 }
 
-/* ===== A4 일일 작업일보 인쇄 (Sample-1.xlsx 양식 · 결재란 포함) ===== */
+/* ===== A4 일일 작업일보 인쇄 (고정 상단 · 3번 항목만 가독 범위 가변 스케일 · 다중 페이지) ===== */
 #drPrintArea{display:none}
 #drPrintArea.measuring{display:block;position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;z-index:-1}
 @page{size:A4 portrait;margin:8mm}
@@ -503,24 +503,28 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
   body:has(#drPrintArea:not(:empty)){background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
   body:has(#drPrintArea:not(:empty)) > *:not(#drPrintArea){display:none!important}
   body:has(#drPrintArea:not(:empty)) #drPrintArea{display:block!important;position:static!important;visibility:visible!important}
-  #drPrintArea .drp-sheet{page:dailyreport;break-inside:avoid;page-break-after:avoid}
+  #drPrintArea .drp-sheet{page:dailyreport}
 }
-.drp-sheet{display:flex;flex-direction:column;width:194mm;height:281mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:calc(8.4pt * var(--drf,1));line-height:1.3;border:0.8pt solid #1F497D;overflow:hidden}
+/* 시트는 더 이상 281mm 고정 상자(overflow:hidden)가 아니다 — 3번 항목이 길면 A4 페이지 경계에서 다음 장으로 자연스럽게 이어진다.
+   · 상단(타이틀·결재란·1.Weather·2.Manpower)은 pt·mm·패딩·행 높이 모두 고정 (내용 양과 무관)
+   · 3번 항목 데이터(.drp-wide 이하)만 --drs 배율(표준 1.000=10.3pt → 최소 0.816=8.4pt) */
+.drp-sheet{display:block;width:194mm;box-sizing:border-box;background:#fff;color:#1F497D;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans Bengali',sans-serif;font-size:10.3pt;line-height:1.3;border:0.8pt solid #1F497D}
 .drp-sheet *{box-sizing:border-box}
-.drp-title{flex:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:0.5mm 0;font-size:2.1em;font-weight:800;letter-spacing:.4px;line-height:1.12;color:#1F497D}
-.drp-meta{flex:none;min-height:26mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D}
+/* ---------- 고정 상단: 폰트·패딩·행 높이 고정 ---------- */
+.drp-meta{height:26mm;display:grid;grid-template-columns:minmax(0,1fr) 48mm;border-bottom:0.6pt solid #1F497D;break-inside:avoid;page-break-inside:avoid}
 .drp-meta-l{padding:1.2mm 1.8mm;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-width:0}
-.drp-proj{font-weight:800;font-size:1.12em}
-.drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:1.0em;flex-wrap:wrap}
+.drp-proj{font-weight:800;font-size:1.12em;line-height:1.3}
+.drp-title{display:flex;align-items:center;justify-content:center;text-align:center;padding:0.5mm 0;font-size:2.1em;font-weight:800;letter-spacing:.4px;line-height:1.12;color:#1F497D}
+.drp-meta-row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:1.0em;line-height:1.3;flex-wrap:wrap}
 .drp-appr{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:0.92em;color:#1F497D;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .drp-appr th,.drp-appr td{border:0.6pt solid #1F497D;text-align:center;padding:0.3mm 0.4mm;vertical-align:middle;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.drp-appr th{background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.0em;height:5mm}
+.drp-appr th{background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.0em;height:5mm;line-height:1.2}
 .drp-appr .drp-appr-t{width:22%;background:#E8EEF5;color:#1F497D;font-weight:800;font-size:1.15em;letter-spacing:.6px}
 .drp-appr td.drp-sign-box{height:20mm;vertical-align:bottom;text-align:center;padding:0 0.6mm 1mm;font-weight:800;font-size:0.92em;color:#4a6285;white-space:pre-wrap;overflow-wrap:anywhere}
-.drp-sec{flex:none;display:grid;border-bottom:0.6pt solid #1F497D}
-.drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);min-height:7.6mm}
-.drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);min-height:18.5mm}
-.drp-sec-title{display:flex;align-items:center;padding:0.7mm 1.6mm;font-weight:800;font-size:1.08em}
+.drp-sec{display:grid;border-bottom:0.6pt solid #1F497D;break-inside:avoid;page-break-inside:avoid}
+.drp-sec-weather{grid-template-columns:18.9% minmax(0,1fr);height:7.6mm;overflow:hidden}
+.drp-sec-mp{grid-template-columns:18.9% minmax(0,1fr);height:26mm;overflow:hidden}
+.drp-sec-title{display:flex;align-items:center;padding:0.7mm 1.6mm;font-weight:800;font-size:1.08em;line-height:1.3}
 .drp-sec-body{display:flex;align-items:center;gap:0.8mm 2.4mm;padding:0.7mm 1.6mm;flex-wrap:wrap;min-width:0;overflow:hidden}
 .drp-mp-inner{padding:0.6mm 1.2mm;min-width:0;overflow:hidden}
 .drp-sec-body .drp-weather-text{color:#1b2a3d;font-size:1.2em;font-weight:800;letter-spacing:.2px}
@@ -528,24 +532,24 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 .drp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
 .drp-tbl th,.drp-tbl td{border:0.5pt solid #1F497D;padding:0.4mm 0.9mm;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word}
 .drp-tbl th{background:#D9E2F3;font-weight:800}
+.drp-tbl thead{display:table-header-group}
+.drp-tbl tr{break-inside:avoid;page-break-inside:avoid}
 .drp-mp-tbl th:first-child{width:24%}
 .drp-mp-tbl td,.drp-mp-tbl tbody th{font-weight:800;font-size:1.08em}
 .drp-mp-tbl thead th{font-size:0.95em}
-.drp-sec-acttitle{flex:none;min-height:5.6mm;display:flex;align-items:center;padding:0.5mm 1.6mm;font-weight:800;font-size:1.08em;border-bottom:0.6pt solid #1F497D}
-.drp-sec-head{flex:none;min-height:6mm;display:grid;grid-template-columns:19% minmax(0,1fr);border-bottom:0.6pt solid #1F497D;font-weight:800}
+.drp-sec-acttitle{height:6.4mm;display:flex;align-items:center;padding:0.5mm 1.6mm;font-weight:800;font-size:1.08em;border-bottom:0.6pt solid #1F497D}
+.drp-sec-head{height:6mm;display:grid;grid-template-columns:19% minmax(0,1fr);border-bottom:0.6pt solid #1F497D;font-weight:800;break-inside:avoid;page-break-inside:avoid}
 .drp-sec-head>div{display:flex;align-items:center;padding:0.4mm 1.6mm;border-right:0.6pt solid #1F497D;background:#D9E2F3;font-size:1.0em}
 .drp-sec-head>div:last-child{border-right:0}
-.drp-act{display:grid;grid-template-columns:19% minmax(0,1fr);min-height:0;border-bottom:0.6pt solid #1F497D}
-.drp-act-req{flex:1.28}
-.drp-act-pm{flex:1.02}
-.drp-act-sp{flex:.86}
-.drp-act-night{flex:.86}
-.drp-act>div{padding:1.1mm 1.5mm;min-width:0;min-height:0;overflow:hidden;border-right:0.6pt solid #1F497D}
-.drp-act>div:last-child{border-right:0}
-.drp-side{font-weight:800;font-size:1.08em;display:flex;flex-direction:column;gap:0.5mm;align-items:flex-start;word-break:keep-all;overflow-wrap:break-word}
+/* ---------- 3번 항목부터: 페이지 경계에서 자연 분할 / 행·블록 단위로만 넘김 ----------
+   .drp-act 는 큰 한 행(grid/table-row)이 아니라 일반 블록 + 왼쪽 라벨 float 구조다.
+   (한 행이 페이지보다 길어지면 브라우저가 행 전체를 다음 장으로 밀어 1장을 비우기 때문에 블록 흐름을 쓴다) */
+.drp-act{display:block;border-bottom:0.6pt solid #1F497D}
+.drp-act::after{content:"";display:block;clear:both}
+.drp-side{float:left;width:19%;padding:1.1mm 1.5mm;min-width:0;border-right:0.6pt solid #1F497D;font-weight:800;font-size:1.08em;display:flex;flex-direction:column;gap:0.5mm;align-items:flex-start;word-break:keep-all;overflow-wrap:break-word}
 .drp-side-sub{font-size:0.9em;font-weight:700;color:#5b6d86}
-.drp-act .drp-wide{min-width:0}
-.drp-rep-meta{font-size:0.9em;font-weight:800;color:#333;margin-bottom:0.7mm;display:flex;gap:1.2mm 1.8mm;flex-wrap:wrap}
+.drp-act .drp-wide{margin-left:19%;padding:1.1mm 1.5mm;min-width:0;border-left:0.6pt solid #1F497D;font-size:calc(1em * var(--drs,1))}
+.drp-rep-meta{font-size:0.9em;font-weight:800;color:#333;margin-bottom:0.7mm;display:flex;gap:1.2mm 1.8mm;flex-wrap:wrap;break-inside:avoid;page-break-inside:avoid}
 .drp-rep-tbl{font-size:0.95em}
 .drp-rep-tbl th{font-size:0.95em;padding:0.35mm 0.7mm}
 .drp-rep-tbl td{padding:0.4mm 0.7mm;text-align:left;vertical-align:top;line-height:1.28}
@@ -555,12 +559,24 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 .drp-rep-tbl th:nth-child(4),.drp-rep-tbl td:nth-child(4){width:25%}
 .drp-st{font-weight:800}
 .drp-urg{color:#b02a1c;font-weight:900}
-.drp-rep-more{font-size:0.86em;color:#5b6d86;margin-top:0.5mm;font-weight:700}
-.drp-note-line{margin-top:0.8mm;font-size:0.92em;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.drp-note-line{margin-top:0.8mm;font-size:0.92em;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;break-inside:avoid;page-break-inside:avoid}
 .drp-note-line b{color:#1F497D}
-.drp-text{font-size:1.0em;line-height:1.4;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;color:#1b2a3d}
+.drp-text{font-size:1.0em;line-height:1.4;color:#1b2a3d}
+.drp-tline{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;min-height:1.4em;break-inside:avoid;page-break-inside:avoid}
 .drp-text .drp-empty{color:#8a97a8}
-.drp-foot{flex:none;min-height:6.6mm;display:flex;align-items:center;justify-content:center;font-size:1.0em;font-weight:800;letter-spacing:.2px;color:#1F497D}
+.drp-foot{min-height:6.6mm;display:flex;align-items:center;justify-content:center;font-size:1.0em;font-weight:800;letter-spacing:.2px;color:#1F497D;break-inside:avoid;page-break-inside:avoid}
+/* ---------- 1페이지에 들어가는 날(자연 높이 ≤ 281mm): A4 1장 틀(281mm)을 끝까지 채운다 ----------
+   · .drp-sheet.drp-fill = flex column + min-height 281mm → 시트 테두리가 A4 1장 세로 전체를 채운다
+   · PM / Special / Night 3칸은 fitDailyPrint()가 남은 공간을 물 채우기 방식으로 균등 배분한 min-height 를 받는다
+   · 푸터는 margin-top:auto 로 1페이지 맨 아래 고정
+   · 2·3페이지로 넘어가는 날은 drp-fill 이 붙지 않아 기존 블록 흐름 그대로(페이지 경계 자연 분할·표 머리글 반복) ---------- */
+.drp-sheet.drp-fill{min-height:281mm;display:flex;flex-direction:column}
+.drp-sheet.drp-fill > *{flex:0 0 auto}
+.drp-sheet.drp-fill .drp-foot{margin-top:auto}
+.drp-sheet.drp-fill .drp-act-pm,.drp-sheet.drp-fill .drp-act-sp,.drp-sheet.drp-fill .drp-act-night{display:grid;grid-template-columns:19% minmax(0,1fr);align-items:stretch;break-inside:avoid;page-break-inside:avoid}
+.drp-sheet.drp-fill .drp-act-pm::after,.drp-sheet.drp-fill .drp-act-sp::after,.drp-sheet.drp-fill .drp-act-night::after{display:none}
+.drp-sheet.drp-fill .drp-act-pm>.drp-side,.drp-sheet.drp-fill .drp-act-sp>.drp-side,.drp-sheet.drp-fill .drp-act-night>.drp-side{float:none;width:auto;height:auto;border-right:0.6pt solid #1F497D}
+.drp-sheet.drp-fill .drp-act-pm>.drp-wide,.drp-sheet.drp-fill .drp-act-sp>.drp-wide,.drp-sheet.drp-fill .drp-act-night>.drp-wide{margin-left:0;border-left:0}
 /* ===== 4계절 인트로 영상 오버레이 (BNCP MAINTENANCE · THE LAST LINE) ===== */
 #bncpIntro{position:fixed;inset:0;z-index:9999;background:#08090c;overflow:hidden;opacity:1;transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 #bncpIntro:focus{outline:none}
@@ -2677,7 +2693,11 @@ var DailyReport = (function () {
     translateBnFields().then(go, go);
   }
 
-  /* ---------- A4 인쇄 (Sample-1.xlsx 양식 · 담당/승인 2칸 결재란 · 2열 가로 배치) ---------- */
+  /* ---------- A4 인쇄 (Sample-1.xlsx 양식 · 담당/승인 2칸 결재란 · 2열 가로 배치)
+     · 상단(타이틀·결재란·1.Weather·2.Manpower)은 내용 양과 무관하게 폰트·패딩·행 높이 고정
+     · 3. Daily Activities 데이터만 가독 범위(표준 10.3pt → 최소 8.4pt) 안에서 --drs 배율로 살짝 조절
+     · 최소 크기에서도 1장을 넘으면 억지로 줄이지 않고 A4 페이지 경계에서 다음 장으로 자연 분할
+       (표 행 tr·글줄 블록은 break-inside:avoid, 표 thead 는 display:table-header-group 으로 다음 장 반복) ---------- */
   function buildPrintSheet() {
     var host = $("drPrintArea"); if (!host) return null;
     var f = collectForm();
@@ -2688,21 +2708,29 @@ var DailyReport = (function () {
     var rep = ST.repair || { items: [], counts: {} };
     var items = rep.items || [], counts = rep.counts || {}, bs = counts.byStatus || {};
     var weather = String(f.weather || "").trim();
-    function textOrEmpty(t, cls) { t = String(t == null ? "" : t).trim(); return t ? '<div class="' + (cls || "drp-text") + '">' + esc(t) + '</div>' : '<div class="drp-text"><span class="drp-empty">—</span></div>'; }
+    // 글줄 하나 = 블록(.drp-tline) 하나 → 페이지 경계에서 줄 중간이 잘리지 않는다
+    function lineBlocks(t, cls) {
+      var s = String(t == null ? "" : t).replace(/\r\n?/g, "\n").replace(/^\s+|\s+$/g, "");
+      if (!s) return '<div class="' + (cls || "drp-text") + '"><span class="drp-empty">—</span></div>';
+      return '<div class="' + (cls || "drp-text") + '">' + s.split("\n").map(function (ln) {
+        return '<div class="drp-tline">' + (ln ? esc(ln) : "&#8203;") + '</div>';
+      }).join("") + '</div>';
+    }
     var tcnSub = f.tcnDay + f.tcnNight, localSub = f.localDay + f.localNight, dayT = f.tcnDay + f.localDay, nightT = f.tcnNight + f.localNight, grand = dayT + nightT;
-    var MAXP = 10;
     var rowsHtml = "";
-    items.slice(0, MAXP).forEach(function (r, i) {
+    items.forEach(function (r, i) {
       var where = [dispZone(r.zone, r.zone), dispBld(r.building), r.location].filter(Boolean).join(" · ");
       var ev = (r.events || []).map(function (e) { return e === "completed" ? "✓" : (e === "created" ? "＋" : "↻"); }).join("");
       rowsHtml += '<tr><td>' + (i + 1) + '</td><td><span class="drp-st">' + esc(dispStatus(r.status)) + '</span>' + (ev ? ' <span style="font-size:.85em">' + ev + '</span>' : "") + (r.urgency === "긴급" ? ' <span class="drp-urg">!</span>' : "") + '</td><td>' + esc(dispCat(r.category)) + '</td><td>' + esc(where) + '</td><td>' + esc(r.detail) + '</td></tr>';
     });
-    var moreHtml = items.length > MAXP ? '<div class="drp-rep-more">… ' + (LANG === "en" ? ((items.length - MAXP) + " more — see portal") : ("외 " + (items.length - MAXP) + "건 — 포털에서 확인")) + '</div>' : "";
     var repMeta = '<span>' + esc(tx("countsTotal")) + ' ' + (counts.total || 0) + '</span><span>' + esc(dispStatus("접수")) + ' ' + (bs["접수"] || 0) + '</span><span>' + esc(dispStatus("접수완료")) + ' ' + (bs["접수완료"] || 0) + '</span><span>' + esc(dispStatus("진행 중")) + ' ' + (bs["진행 중"] || 0) + '</span><span>' + esc(dispStatus("완료")) + ' ' + (bs["완료"] || 0) + '</span>' + ((counts.urgent || 0) ? '<span class="drp-urg">' + esc(tx("urgent")) + ' ' + counts.urgent + '</span>' : "") + '<span>' + esc(tx("completedToday")) + ' ' + (counts.completedToday || 0) + '</span>';
     var repTable = items.length
-      ? '<table class="drp-tbl drp-rep-tbl"><thead><tr><th>No</th><th>Status</th><th>Cat.</th><th>Location</th><th>Daily Action / Description</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' + moreHtml
+      ? '<table class="drp-tbl drp-rep-tbl"><thead><tr><th>No</th><th>Status</th><th>Cat.</th><th>Location</th><th>Daily Action / Description</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
       : '<div class="drp-text"><span class="drp-empty">' + esc(tx("repairNone")) + '</span></div>';
-    var noteLine = String(f.dailyActionNote || "").trim() ? '<div class="drp-note-line"><b>' + esc(tx("printNote")) + ':</b> ' + esc(String(f.dailyActionNote).trim()) + '</div>' : "";
+    var noteTxt = String(f.dailyActionNote || "").replace(/\r\n?/g, "\n").replace(/^\s+|\s+$/g, "");
+    var noteLine = noteTxt ? noteTxt.split("\n").map(function (ln, i) {
+      return '<div class="drp-note-line">' + (i === 0 ? '<b>' + esc(tx("printNote")) + ':</b> ' : '') + (ln ? esc(ln) : "&#8203;") + '</div>';
+    }).join("") : "";
     var widthNote = '<div class="drp-mp-inner"><table class="drp-tbl drp-mp-tbl"><thead><tr><th></th><th>' + esc(tx("printDay")) + '</th><th>' + esc(tx("printNight")) + '</th><th>' + esc(tx("printSub")) + '</th></tr></thead><tbody>' +
       '<tr><th>TCN</th><td>' + f.tcnDay + '</td><td>' + f.tcnNight + '</td><td>' + tcnSub + '</td></tr>' +
       '<tr><th>' + esc(tx("printIraqi")) + '</th><td>' + f.localDay + '</td><td>' + f.localNight + '</td><td>' + localSub + '</td></tr>' +
@@ -2722,11 +2750,11 @@ var DailyReport = (function () {
       '<div class="drp-act drp-act-req"><div class="drp-side">Maintenance request<span class="drp-side-sub">' + esc(tx("printReqSub")) + '</span></div>' +
         '<div class="drp-wide"><div class="drp-rep-meta">' + repMeta + '</div>' + repTable + noteLine + '</div></div>' +
       '<div class="drp-act drp-act-pm"><div class="drp-side">Preservation work<span class="drp-side-sub">예방 점검 (PM)</span></div>' +
-        '<div class="drp-wide">' + textOrEmpty(f.pmNotes) + '</div></div>' +
+        '<div class="drp-wide">' + lineBlocks(f.pmNotes) + '</div></div>' +
       '<div class="drp-act drp-act-sp"><div class="drp-side">Special issue<span class="drp-side-sub">공용부 / 긴급</span></div>' +
-        '<div class="drp-wide">' + textOrEmpty(f.specialIssue) + '</div></div>' +
+        '<div class="drp-wide">' + lineBlocks(f.specialIssue) + '</div></div>' +
       '<div class="drp-act drp-act-night"><div class="drp-side">Night time<span class="drp-side-sub">야간 작업</span></div>' +
-        '<div class="drp-wide">' + textOrEmpty(f.nightWork) + '</div></div>' +
+        '<div class="drp-wide">' + lineBlocks(f.nightWork) + '</div></div>' +
       '<div class="drp-foot">Hanwha Engineering &amp; Construction Co . Ltd</div>' +
     '</div>';
     host.classList.add("measuring");
@@ -2736,25 +2764,75 @@ var DailyReport = (function () {
     var sheet = $("drpSheet");
     return sheet;
   }
+  var DRP_FILL_SEL = [".drp-act-pm", ".drp-act-sp", ".drp-act-night"];
+  function drpFillCells(sheet) {
+    return DRP_FILL_SEL.map(function (s) { return sheet.querySelector(s); }).filter(Boolean);
+  }
+  /* 1페이지에 들어가는 날: 시트를 A4 1장(281mm)까지 늘리고, 남은 세로 공간을 하단 3칸(PM/Special/Night)이
+     물 채우기 방식으로 균형 있게 나눠 가진다(내용이 많은 칸은 자연 높이 유지, 나머지는 같은 높이로). */
+  function fillDailyPrintPage(sheet, pageMm, pxMm) {
+    var cells = drpFillCells(sheet); if (!cells.length) return;
+    var targetPx = pageMm * pxMm;
+    var borderPx = 2 * (0.8 * 96 / 72); // .drp-sheet 테두리 0.8pt × 위/아래
+    function kidsH() { var t = 0; Array.prototype.forEach.call(sheet.children, function (el) { t += el.getBoundingClientRect().height; }); return t; }
+    cells.forEach(function (el) { el.style.minHeight = ""; });
+    var nat = cells.map(function (el) { return el.getBoundingClientRect().height; });
+    var total = kidsH();
+    var avail = targetPx - borderPx;
+    var extra = avail - total;
+    if (!(extra > 0.01)) { sheet.setAttribute("data-fill-extra", "0"); return; }
+    var active = cells.map(function (_, i) { return i; });
+    var T = 0;
+    for (var k = 0; k < cells.length; k++) {
+      var activeSum = active.reduce(function (a, i) { return a + nat[i]; }, 0);
+      T = (activeSum + extra) / active.length;
+      var over = active.filter(function (i) { return nat[i] > T + 0.5; });
+      if (!over.length) break;
+      active = active.filter(function (i) { return nat[i] <= T + 0.5; });
+      if (!active.length) { active = cells.map(function (_, i) { return i; }); T = (nat.reduce(function (a, b) { return a + b; }, 0) + extra) / cells.length; break; }
+    }
+    active.forEach(function (i) { cells[i].style.minHeight = (T / pxMm).toFixed(2) + "mm"; });
+    // mm 2자리 반올림 보정 — 실제 시트 높이를 281mm 에 맞춘다
+    for (var r = 0; r < 5; r++) {
+      var diff = targetPx - sheet.getBoundingClientRect().height;
+      if (Math.abs(diff) < 0.35) break;
+      var add = diff / active.length / pxMm;
+      active.forEach(function (i) {
+        var cur = parseFloat(cells[i].style.minHeight) || (nat[i] / pxMm);
+        cells[i].style.minHeight = (cur + add).toFixed(2) + "mm";
+      });
+    }
+    sheet.setAttribute("data-fill-extra", (extra / pxMm).toFixed(2));
+    sheet.setAttribute("data-fill-cells", active.length + "/" + cells.length);
+  }
   function fitDailyPrint() {
     var sheet = $("drpSheet"); if (!sheet) return 1;
-    function over() {
-      var boxes = sheet.querySelectorAll(".drp-act > div, .drp-sec-body, .drp-mp-inner, .drp-meta-l, .drp-appr");
-      for (var i = 0; i < boxes.length; i++) { var b = boxes[i]; if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) return true; }
-      return sheet.scrollHeight > sheet.clientHeight + 1 || sheet.scrollWidth > sheet.clientWidth + 1;
+    // 3번 항목 데이터(--drs)만 조절: 표준 10.3pt(1.000) → 최소 가독 8.4pt(0.816), 0.02씩
+    // 상단(타이틀·결재란·1.Weather·2.Manpower)은 --drs 를 쓰지 않는 고정 크기라 이 루프의 영향을 받지 않는다.
+    // 1장에 들어가는지: 시트 자연 높이(mm) <= A4 세로 297mm - 위/아래 여백 8mm×2 = 281mm
+    var MAXS = 1, MINS = 8.4 / 10.3, STEP = 0.02, pageMm = 281, pxMm = 96 / 25.4;
+    // 채움 상태를 먼저 지우고 '자연 높이'로 잰다
+    sheet.classList.remove("drp-fill");
+    drpFillCells(sheet).forEach(function (el) { el.style.minHeight = ""; });
+    function naturalMm() { return sheet.getBoundingClientRect().height / pxMm; }
+    function fitsOnePage() { return naturalMm() <= pageMm - 0.5; }
+    var scale = MAXS;
+    sheet.style.setProperty("--drs", scale.toFixed(3));
+    for (var k = 0; k < 40; k++) {
+      if (fitsOnePage()) break;
+      if (scale - STEP <= MINS + 1e-9) { scale = MINS; sheet.style.setProperty("--drs", scale.toFixed(3)); break; }
+      scale -= STEP;
+      sheet.style.setProperty("--drs", scale.toFixed(3));
     }
-    // 내용 양(하자보수 건수·TCN/PM/Special/Night 문장·메모)에 따라 본문 글씨 자동 조절:
-    // 적으면 최대 1.45배(12.2pt)까지 크게 → 넘치면 0.025씩 줄여 A4 1페이지에 맞춤
-    // (보통 내용은 0.86배=7.2pt 이상에서 맞춰지고, 하한 0.70배=5.9pt는 극단적으로 긴 문장용 최후 안전선)
-    var maxF = 1.45, minF = 0.70, stepF = 0.025, scale = maxF;
-    sheet.style.setProperty("--drf", scale.toFixed(3));
-    for (var k = 0; k < 60 && over(); k++) {
-      scale -= stepF;
-      if (scale < minF) scale = minF;
-      sheet.style.setProperty("--drf", scale.toFixed(3));
-      if (scale <= minF) break;
-    }
+    var onePage = fitsOnePage();
     sheet.setAttribute("data-fit", scale.toFixed(3));
+    sheet.setAttribute("data-fit-pt", (10.3 * scale).toFixed(2));
+    sheet.setAttribute("data-pages", onePage ? "1" : "multi");
+    if (onePage) {
+      sheet.classList.add("drp-fill");
+      fillDailyPrintPage(sheet, pageMm, pxMm);
+    }
+    sheet.setAttribute("data-sheet-mm", (sheet.getBoundingClientRect().height / pxMm).toFixed(2));
     return scale;
   }
   function openPrint() {
