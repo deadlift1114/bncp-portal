@@ -214,6 +214,18 @@ table.rt td.loc{min-width:150px}
 table.rt td.loc b{color:var(--navy)}
 table.rt .tid{border:0;background:transparent;padding:0;color:var(--blue);font-weight:800;font-size:11.5px;text-decoration:underline;white-space:nowrap}
 table.rt tr:hover td{background:#fafcff}
+/* ===== 2026-12-26: 숫자 페이지네이션 (‹ 1 2 3 … ›) ===== */
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;min-width:0}
+.pg-info{font-size:12px;font-weight:800;color:var(--muted);line-height:1.35}
+.pg-nav{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;max-width:100%}
+.pg-btn{min-width:34px;height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #f3c9a2;background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:900;line-height:1;color:#8f4210;cursor:pointer;transition:background .12s,border-color .12s}
+.pg-btn:hover:not(:disabled):not([aria-current="page"]){border-color:var(--accent);background:#fff7ef}
+.pg-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pg-btn[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(242,106,27,.28);cursor:default}
+.pg-btn:disabled{opacity:.4;cursor:default}
+.pg-dots{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:34px;font-size:13px;font-weight:900;color:#b45711;user-select:none}
+@media(max-width:640px){.pg-bar{justify-content:center;text-align:center;gap:6px}.pg-info{flex-basis:100%;text-align:center;font-size:11.5px}.pg-nav{justify-content:center}.pg-btn{min-width:32px;height:32px;padding:0 8px;font-size:12.5px;border-radius:9px}.pg-dots{height:32px}}
+.dl-list.paged{max-height:none;overflow:visible}
 /* ===== toast ===== */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#17233a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;max-width:calc(100% - 24px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -222,7 +234,7 @@ table.rt tr:hover td{background:#fafcff}
 @media print{
   @page{size:A4;margin:11mm 10mm}
   html,body{background:#fff!important}
-  .topbar,#gate,#loading,#app,.toast{display:none!important}
+  .topbar,#gate,#loading,#app,.toast,.pg-bar{display:none!important}
   #printReport{display:block!important;color:#111;font-size:10px;line-height:1.4}
   #printReport *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printReport h1{font-size:18px;margin:0 0 2px;color:#12315a}
@@ -360,6 +372,7 @@ table.rt tr:hover td{background:#fafcff}
   </div>
   <div class="hint" id="tblHint"></div>
   <div class="tbl-wrap" id="tblWrap"></div>
+  <div id="tblPager" hidden></div>
  </section>
 </main>
 
@@ -523,7 +536,13 @@ var I18N = {
   prTrend: "월별 신청·완료 추이", prCat: "공종별", prTeam: "팀별", prKw: "최다 문제 유형 TOP 12",
   prReq: "신청자 TOP 15", prBld: "반복 건물/구역 TOP 15", prDur: "처리 시간 분포", prDelay: "장기 미처리 워치리스트 (3일 초과)",
   prDetail: "상세 내역", prDelayNone: "없음", prFoot: "BNCP Camp Maintenance Portal · repair-analytics.html",
-  prThItem: "항목", prThCount: "건수", prThShare: "비중", prThMonth: "월", prThReq: "신청", prThDone: "완료", prThZone: "구역 · 건물", prThCat: "공종", prThSpan: "기간(간격)", prThDays: "경과", prThTicket: "접수번호", prThStatus: "상태", prThDetail: "내용"
+  prThItem: "항목", prThCount: "건수", prThShare: "비중", prThMonth: "월", prThReq: "신청", prThDone: "완료", prThZone: "구역 · 건물", prThCat: "공종", prThSpan: "기간(간격)", prThDays: "경과", prThTicket: "접수번호", prThStatus: "상태", prThDetail: "내용",
+
+  /* 2026-12-26: 숫자 페이지네이션 */
+  pgAria: "페이지 이동",
+  pgPrev: "이전 페이지", pgNext: "다음 페이지",
+  pgGoto: function (p) { return p + "페이지"; },
+  pgInfo: function (from, to, total, page, pages) { return "총 " + total + "건 중 " + from + "–" + to + " 표시 · " + page + "/" + pages + " 페이지"; }
  }
 };
 
@@ -646,7 +665,13 @@ I18N.en = {
  prTrend: "Monthly requests · completions", prCat: "By trade", prTeam: "By team", prKw: "Top issue types TOP 12",
  prReq: "Top requesters TOP 15", prBld: "Recurring buildings/zones TOP 15", prDur: "Handling time distribution", prDelay: "Long-pending watchlist (over 3 days)",
  prDetail: "Detail", prDelayNone: "None", prFoot: "BNCP Camp Maintenance Portal · repair-analytics.html",
- prThItem: "Item", prThCount: "Count", prThShare: "Share", prThMonth: "Month", prThReq: "Req.", prThDone: "Done", prThZone: "Zone · Building", prThCat: "Trade", prThSpan: "Period (span)", prThDays: "Days", prThTicket: "Ticket", prThStatus: "Status", prThDetail: "Detail"
+ prThItem: "Item", prThCount: "Count", prThShare: "Share", prThMonth: "Month", prThReq: "Req.", prThDone: "Done", prThZone: "Zone · Building", prThCat: "Trade", prThSpan: "Period (span)", prThDays: "Days", prThTicket: "Ticket", prThStatus: "Status", prThDetail: "Detail",
+
+ /* 2026-12-26: numeric pagination */
+ pgAria: "Pagination",
+ pgPrev: "Previous page", pgNext: "Next page",
+ pgGoto: function (p) { return "Page " + p; },
+ pgInfo: function (from, to, total, page, pages) { return "Showing " + from + "–" + to + " of " + total + " · Page " + page + "/" + pages; }
 };
 
 function t(k) {
@@ -776,6 +801,42 @@ var STATE = { token: "", rows: [], byId: {}, counts: {}, urgentOpen: 0, loadedAt
 
 function defaultFilter() { return { month: "", cat: "", team: "", zone: "", building: "", status: "", urg: "", q: "", requester: "", keyword: null, recurrence: null, duration: "", focusId: "" }; }
 var F = defaultFilter();
+
+/* ---------- 2026-12-26: 숫자 페이지네이션 (상세 내역 10건 · 재발 주의 6건 · 장기 미처리 10건) ---------- */
+var PAGE_SIZE = { table: 10, recur: 6, delay: 10 };
+var PG = { table: 1, recur: 1, delay: 1 };
+function resetPages() { PG.table = 1; PG.recur = 1; PG.delay = 1; }
+function pagerPages(cur, total) {
+  var out = [], i;
+  if (total <= 9) { for (i = 1; i <= total; i++) out.push(i); return out; }
+  var lo = Math.max(2, cur - 1), hi = Math.min(total - 1, cur + 1);
+  if (cur <= 2) { lo = 2; hi = 3; }
+  if (cur >= total - 1) { lo = total - 2; hi = total - 1; }
+  out.push(1);
+  if (lo > 2) out.push("…");
+  for (i = lo; i <= hi; i++) out.push(i);
+  if (hi < total - 1) out.push("…");
+  out.push(total);
+  return out;
+}
+function pgClamp(kind, total) {
+  var size = PAGE_SIZE[kind], pages = Math.max(1, Math.ceil((total || 0) / size));
+  var p = parseInt(PG[kind], 10); if (!(p >= 1)) p = 1; if (p > pages) p = pages;
+  PG[kind] = p;
+  return { page: p, pages: pages, size: size, start: (p - 1) * size, end: Math.min(total, p * size) };
+}
+function pagerHtml(kind, total) {
+  var c = pgClamp(kind, total);
+  if (c.pages <= 1) return "";
+  var h = '<div class="pg-bar" role="navigation" aria-label="' + esc(t("pgAria")) + '"><span class="pg-info" aria-live="polite">' + esc(t("pgInfo", c.start + 1, c.end, total, c.page, c.pages)) + '</span><div class="pg-nav">';
+  h += '<button type="button" class="pg-btn" data-act="pg" data-pg="' + kind + '" data-v="' + (c.page - 1) + '" aria-label="' + esc(t("pgPrev")) + '"' + (c.page <= 1 ? " disabled" : "") + '>‹</button>';
+  pagerPages(c.page, c.pages).forEach(function (x) {
+    if (x === "…") h += '<span class="pg-dots" aria-hidden="true">…</span>';
+    else h += '<button type="button" class="pg-btn" data-act="pg" data-pg="' + kind + '" data-v="' + x + '" aria-label="' + esc(t("pgGoto", x)) + '"' + (x === c.page ? ' aria-current="page"' : "") + '>' + x + '</button>';
+  });
+  h += '<button type="button" class="pg-btn" data-act="pg" data-pg="' + kind + '" data-v="' + (c.page + 1) + '" aria-label="' + esc(t("pgNext")) + '"' + (c.page >= c.pages ? " disabled" : "") + '>›</button></div></div>';
+  return h;
+}
 
 function apiPost(action, data, token) {
   var ctl = ("AbortController" in window) ? new AbortController() : null;
@@ -1015,7 +1076,7 @@ function buildFilterBar() {
   $("fStatus").onchange = function () { F.status = this.value || ""; afterChange(); };
   $("fUrg").onchange = function () { F.urg = this.value || ""; afterChange(); };
   var qTimer;
-  $("fQ").oninput = function () { var v = this.value; clearTimeout(qTimer); qTimer = setTimeout(function () { F.q = v.trim(); F.focusId = ""; F.recurrence = null; renderDashboard(); }, 120); };
+  $("fQ").oninput = function () { var v = this.value; clearTimeout(qTimer); qTimer = setTimeout(function () { F.q = v.trim(); F.focusId = ""; F.recurrence = null; resetPages(); renderDashboard(); }, 120); };
   syncFilterInputs();
   renderChips();
 }
@@ -1184,7 +1245,9 @@ function renderRecurrences(recs) {
     return;
   }
   var h = '<div class="card alert-card"><div class="ac-head"><h2>🔁 ' + esc(t("recTitle")) + ' <span class="cnt">' + recs.length + '</span></h2><span class="hint">' + esc(t("recHint")) + '</span></div><div class="rec-grid">';
-  recs.forEach(function (x, i) {
+  var rc = pgClamp("recur", recs.length);
+  for (var ci = rc.start; ci < rc.end; ci++) {
+    var x = recs[ci], i = ci;
     var on = !!(F.recurrence && F.recurrence.key === x.key);
     var span = Math.max(0, Math.round((x.toMs - x.fromMs) / DAY));
     var meta = span === 0 ? t("recSameDay", x.count) : t("recCount", x.count, span);
@@ -1193,8 +1256,8 @@ function renderRecurrences(recs) {
       '<span class="rec-meta">🔁 ' + esc(meta) + ' · ' + esc(t("recTotal", x.total)) + '</span>' +
       '<span class="rec-dates">' + esc(fmtDate(x.fromMs)) + (x.count > 2 ? " ~ " : " / ") + esc(fmtDate(x.toMs)) + '</span>' +
     '</button>';
-  });
-  h += '</div></div>';
+  }
+  h += '</div>' + pagerHtml("recur", recs.length) + '</div>';
   box.innerHTML = h;
 }
 
@@ -1360,8 +1423,9 @@ function renderDelay(v) {
   if (!list.length) { box.innerHTML = '<div class="empty">' + esc(t("delayNone")) + '</div>'; return; }
   var n7 = 0; list.forEach(function (x) { if (x.age >= 7) n7++; });
   var n3 = list.length - n7;
-  var h = '<div class="dl-chips"><span class="dl-chip crit">' + esc(t("delayCrit")) + " " + n7 + esc(t("unitItems")) + '</span><span class="dl-chip warn">' + esc(t("delayWarn")) + " " + n3 + esc(t("unitItems")) + '</span></div><div class="dl-list">';
-  list.slice(0, 25).forEach(function (x) {
+  var dc = pgClamp("delay", list.length);
+  var h = '<div class="dl-chips"><span class="dl-chip crit">' + esc(t("delayCrit")) + " " + n7 + esc(t("unitItems")) + '</span><span class="dl-chip warn">' + esc(t("delayWarn")) + " " + n3 + esc(t("unitItems")) + '</span></div><div class="dl-list' + (dc.pages > 1 ? ' paged' : '') + '">';
+  list.slice(dc.start, dc.end).forEach(function (x) {
     var r = x.r, days = Math.floor(x.age), crit = x.age >= 7, on = F.focusId === r.id;
     h += '<button type="button" class="drow' + (on ? " on" : "") + '" data-act="focus" data-v="' + esc(r.id) + '" title="' + esc(t("delayHint")) + '">' +
       '<span class="dday ' + (crit ? "crit" : "warn") + '">D+' + days + '<small>' + esc(t("delayDaysUnit")) + '</small></span>' +
@@ -1375,7 +1439,7 @@ function renderDelay(v) {
       '</span></button>';
   });
   h += '</div>';
-  if (list.length > 25) h += '<div class="hint" style="margin-top:6px">' + esc(t("delayMore", list.length - 25)) + '</div>';
+  h += pagerHtml("delay", list.length);
   box.innerHTML = h;
 }
 
@@ -1388,15 +1452,17 @@ function durCell(r, now) {
 }
 
 function renderTable(v) {
-  var title = $("tblTitle"), hint = $("tblHint"), wrap = $("tblWrap"); if (!wrap) return;
+  var title = $("tblTitle"), hint = $("tblHint"), wrap = $("tblWrap"), pagerBox = $("tblPager"); if (!wrap) return;
   if (title) title.textContent = t("tblTitle", v.filtered.length);
   if (hint) hint.textContent = t("tblHint");
   var rows = v.filtered.slice().sort(function (a, b) { return (b.createdMs || 0) - (a.createdMs || 1); });
-  if (!rows.length) { wrap.innerHTML = '<div class="empty" style="border:0">' + esc(t("tblEmpty")) + '</div>'; return; }
+  if (!rows.length) { wrap.innerHTML = '<div class="empty" style="border:0">' + esc(t("tblEmpty")) + '</div>'; if (pagerBox) { pagerBox.innerHTML = ""; pagerBox.hidden = true; } return; }
+  var tc = pgClamp("table", rows.length);
+  var pageRows = rows.slice(tc.start, tc.end);
   var h = '<table class="rt"><thead><tr>' +
     '<th>' + esc(t("thDate")) + '</th><th>' + esc(t("thId")) + '</th><th>' + esc(t("thStatus")) + '</th><th>' + esc(t("thUrg")) + '</th><th>' + esc(t("thCat")) + '</th><th>' + esc(t("thTeam")) + '</th><th>' + esc(t("thName")) + '</th><th>' + esc(t("thLoc")) + '</th><th>' + esc(t("thDetail")) + '</th><th>' + esc(t("thNote")) + '</th><th>' + esc(t("thDur")) + '</th>' +
   '</tr></thead><tbody>';
-  rows.forEach(function (r) {
+  pageRows.forEach(function (r) {
     h += '<tr>' +
       '<td class="nw">' + esc(fmtDateTime(r.createdMs)) + '</td>' +
       '<td class="nw"><button type="button" class="tid" data-act="focus" data-v="' + esc(r.id) + '" title="' + esc(t("tblHint")) + '">' + esc(r.id) + '</button></td>' +
@@ -1413,10 +1479,12 @@ function renderTable(v) {
   });
   h += '</tbody></table>';
   wrap.innerHTML = h;
+  if (pagerBox) { var ph = pagerHtml("table", rows.length); pagerBox.innerHTML = ph; pagerBox.hidden = !ph; }
 }
 
 /* ---------- 18. 메인 렌더 ---------- */
 function afterChange() {
+  resetPages();
   syncFilterInputs();
   renderDashboard();
 }
@@ -1469,6 +1537,17 @@ function onAction(el) {
     afterChange(); return true;
   }
   if (act === "focus") { var fid = el.getAttribute("data-v"); F.focusId = F.focusId === fid ? "" : fid; F.recurrence = null; afterChange(); return true; }
+  if (act === "pg") {
+    if (el.disabled) return true;
+    var pk = el.getAttribute("data-pg"), pv = parseInt(el.getAttribute("data-v"), 10);
+    if (!(pv >= 1) || !PAGE_SIZE[pk]) return true;
+    PG[pk] = pv;
+    var vpg = STATE.view || buildView();
+    if (pk === "recur") renderRecurrences(vpg.recs);
+    else if (pk === "delay") renderDelay(vpg);
+    else if (pk === "table") renderTable(vpg);
+    return true;
+  }
   return false;
 }
 
