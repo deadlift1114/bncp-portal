@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="BNCP Camp Maintenance – Repair Request Monthly Analytics (admin only)">
+<title>📊 하자보수 월별 통계 · BNCP Camp Maintenance Portal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f26a1b'/%3E%3Cpath d='M20 44l16-16m-4-8a10 10 0 0 0 12 12l-4 4 6 6-6 6-6-6-4 4a10 10 0 0 1-12-12' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#17233a;--muted:#6a7a90;--line:#e3e9f1;--navy:#12315a;--accent:#f26a1b;--accent-d:#d4560f;--blue:#1f6fb8;--green:#188a5c;--amber:#c98a00;--red:#d6402f;--purple:#6a3d9e;--shadow:0 8px 26px rgba(18,49,90,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR","Malgun Gothic",system-ui,-apple-system,Arial,sans-serif;line-height:1.45;font-size:14px}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+h2{font-size:16px;margin:0;color:var(--navy);letter-spacing:-.2px}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.45}
+.cnt{background:#eef2f7;border-radius:999px;font-size:11.5px;padding:0 8px;color:#4a5b73;font-weight:800;vertical-align:middle}
+/* ===== topbar (한화 오렌지 배너, 포털과 동일 톤) ===== */
+.topbar{position:sticky;top:8px;z-index:60;max-width:1280px;width:calc(100% - 24px);margin:10px auto 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;min-height:54px;background:linear-gradient(120deg,#f37321 0%,#e06116 58%,#bd470b 100%);color:#fff;border-radius:14px;box-shadow:0 10px 28px rgba(190,72,10,.20)}
+.tb-btn{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.tb-btn:hover{background:rgba(255,255,255,.26)}
+.tb-btn:disabled{opacity:.6;cursor:default}
+.tb-btn:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.tb-title{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.tb-brand{font-size:9.5px;font-weight:800;letter-spacing:.08em;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-title b{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.tb-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;min-width:0}
+.lang-sw{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12)}
+.lang-sw button{border:0;background:transparent;color:#fff;font-size:11.5px;font-weight:800;padding:5px 9px;line-height:1.2}
+.lang-sw button[aria-pressed="true"]{background:#fff;color:#bd470b}
+.lang-sw button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media(max-width:760px){
+  .topbar{top:4px;width:calc(100% - 16px);padding:7px 8px;gap:6px}
+  .tb-brand{display:none}
+  .tb-title b{font-size:14.5px}
+  .tb-btn{padding:0 9px;font-size:12px;height:30px}
+  .tb-btn .tx{display:none}
+  .tb-admin{padding:0 9px;min-width:34px;justify-content:center}
+}
+/* ===== common ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+main{max-width:1280px;margin:0 auto;width:calc(100% - 24px);padding:14px 0 44px}
+.btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:700}
+.btn:hover{border-color:#b9c7d8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.rrow:focus-visible,.kpi:focus-visible,.tcol:focus-visible,.rec-item:focus-visible,.drow:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:12.5px;background:#f8fafc;border:1px dashed var(--line);border-radius:10px}
+.ch-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch-head .hint{max-width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.grid2>.card,#recurBox,#tableCard,#kwCard{margin-top:0}
+#recurBox,#kwCard,#tableCard{margin-top:12px}
+@media(max-width:940px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* ===== gate (admin login) ===== */
+.gate{display:flex;justify-content:center;padding:30px 12px 50px}
+.gate-card{width:min(430px,100%);padding:26px 24px;text-align:center}
+.gate-ic{font-size:38px;line-height:1.1}
+.gate-brand{font-size:10px;font-weight:800;letter-spacing:.1em;color:#bd470b;margin:6px 0 4px}
+.gate-card h1{font-size:19px;margin:0 0 8px;color:var(--navy)}
+.gate-card .hint{text-align:left;margin:0 0 6px}
+.gate-card label.f{display:block;text-align:left;font-size:12px;font-weight:800;color:#3b4d66;margin:14px 0 5px}
+input[type=password],input[type=search],input[type=month],input[type=text],select{width:100%;border:1px solid #d3dce8;background:#fff;border-radius:10px;padding:9px 11px;font-size:13.5px;min-height:40px;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #f26a1b55;border-color:var(--accent)}
+.err{color:var(--red);font-size:12.5px;font-weight:700;margin-top:8px;min-height:18px;text-align:left}
+.btn.big{width:100%;justify-content:center;padding:12px;font-size:14.5px;border-radius:12px;margin-top:6px}
+.gate-back{display:inline-block;margin-top:14px;font-size:12.5px;font-weight:700;text-decoration:none}
+.gate-foot{font-size:11px;color:var(--muted);margin:12px 0 0}
+/* ===== loading / state ===== */
+.state-box{padding:44px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+.spinner{width:30px;height:30px;border:3px solid #e3e9f1;border-top-color:var(--accent);border-radius:50%;margin:0 auto 10px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ===== filter bar ===== */
+.fbar{padding:14px 16px}
+.frow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span:first-child{font-size:10.5px;font-weight:800;color:#4a5b73;letter-spacing:.02em;padding-left:2px}
+.fld-m{grid-column:span 3}
+.fld-q{grid-column:span 2}
+.mwrap{display:grid;grid-template-columns:minmax(0,1fr) 142px;gap:6px}
+.fld-m .mwrap{grid-template-columns:minmax(0,1fr) 142px}
+@media(max-width:1240px){
+  .frow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fld-m{grid-column:span 2}
+  .fld-q{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .frow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fld-m,.fld-q{grid-column:1/-1}
+  .mwrap,.fld-m .mwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fbar{padding:12px}
+}
+.fmeta{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #f4c9a4;background:#fff7f0;color:#8a4a0a;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.chip:hover{background:#ffeedd}
+.chip .x{font-weight:900;opacity:.7}
+.chip.clr{border-color:#cfd8e4;background:#f4f7fb;color:#3b4d66}
+.chips-lbl{font-size:11px;font-weight:800;color:var(--muted)}
+.fcount{font-size:11.5px;font-weight:800;color:#3b4d66;white-space:nowrap}
+.fcount b{color:var(--accent-d)}
+/* ===== KPI ===== */
+.kpi-sec{margin-top:12px}
+.kpi-sec .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.mom-cap-t{font-size:11px;font-weight:800;color:#4a5b73;background:#eef2f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+@media(max-width:1080px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;box-shadow:0 3px 10px rgba(18,49,90,.05);min-width:0;transition:border-color .12s,box-shadow .12s}
+.kpi:hover{border-color:#f6b98f}
+.kpi.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(242,106,27,.25)}
+.kpi .kl{font-size:11px;font-weight:800;color:var(--muted);line-height:1.3;word-break:keep-all}
+.kpi .kv{font-size:25px;line-height:1.15;letter-spacing:-.8px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.kpi .kv.sm{font-size:16px;letter-spacing:-.3px;line-height:1.35;padding-top:5px}
+.kpi.k1 .kv{color:#8a5f00}.kpi.k2 .kv{color:#6a3d9e}.kpi.k3 .kv{color:var(--blue)}.kpi.k4 .kv{color:var(--red)}.kpi.k5 .kv{color:var(--green)}.kpi.k6 .kv{color:var(--accent-d)}
+.kpi .ksub{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3}
+.mom{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;line-height:1.6;white-space:nowrap}
+.mom.good{background:#d9f3e6;color:#11704a}
+.mom.bad{background:#fde1dd;color:#b02a1c}
+.mom.neutral{background:#e7f0fa;color:#15578f}
+.mom.flat{background:#eef2f7;color:#4a5b73}
+.mom.new{background:#e9ddfa;color:#5a2a88}
+.mom.none{background:transparent;color:#b8c4d4;padding-left:0}
+/* ===== 재발 주의 (30일 내 동일 건물·공종 2건+) ===== */
+.alert-card{border:1.5px solid #f1b5ab;background:linear-gradient(120deg,#fff6f4 0%,#fff 62%);}
+.alert-card.zero{border:1px solid var(--line);background:#fff}
+.alert-card.zero p{margin:4px 0 0}
+.ac-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.ac-head h2{color:#b02a1c}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:8px}
+.rec-item{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #f1c1b8;background:#fff;border-radius:12px;padding:9px 11px;min-width:0;box-shadow:0 2px 8px rgba(176,42,28,.06)}
+.rec-item:hover{border-color:#e08e7f;background:#fffaf9}
+.rec-item.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(214,64,47,.22);background:#fff3f1}
+.rec-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.rec-top b{font-size:13px;color:#7f2318;overflow-wrap:anywhere}
+.rec-cat{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:#fde1dd;color:#b02a1c;white-space:nowrap}
+.rec-meta{font-size:12px;font-weight:800;color:#b02a1c}
+.rec-dates{font-size:11px;color:#7a6a66}
+/* ===== ranking rows ===== */
+.rank{display:flex;flex-direction:column;gap:3px}
+.rrow{display:grid;grid-template-columns:minmax(78px,138px) minmax(0,1fr) auto;gap:8px;align-items:center;border:0;background:transparent;padding:4px 5px;border-radius:8px;text-align:left;width:100%;min-width:0}
+.rrow:hover{background:#f4f8fd}
+.rrow.on{background:#fff3e8;box-shadow:inset 0 0 0 1.5px #f6b98f}
+.rrow .rl{font-size:12.5px;font-weight:800;color:#22344f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtrack{height:11px;border-radius:999px;background:#eef2f7;overflow:hidden;min-width:30px}
+.rfill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f37321,#e06116)}
+.rfill.blue{background:linear-gradient(90deg,#3a86c8,#1f6fb8)}
+.rfill.green{background:linear-gradient(90deg,#33a877,#188a5c)}
+.rfill.purple{background:linear-gradient(90deg,#8a5fc4,#6a3d9e)}
+.rfill.amber{background:linear-gradient(90deg,#e0aa2a,#c98a00)}
+.rfill.red{background:linear-gradient(90deg,#e46455,#d6402f)}
+.rv{font-size:11.5px;font-weight:800;color:#4a5b73;white-space:nowrap;text-align:right}
+@media(max-width:520px){.rrow{grid-template-columns:minmax(68px,104px) minmax(0,1fr) auto;gap:6px}.rv{font-size:10.5px}.rl{font-size:11.5px}}
+/* ===== trend chart ===== */
+.trend{display:flex;gap:5px;align-items:stretch;overflow-x:auto;padding:2px 1px 4px}
+.tcol{flex:1 0 54px;min-width:50px;max-width:90px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;padding:4px 2px 3px;border-radius:9px}
+.tcol:hover{background:#f5f9ff}
+.tcol.on{background:#fff3e8;box-shadow:inset 0 0 0 1.5px #f6b98f}
+.tvals{display:flex;gap:5px;font-size:10.5px;font-weight:800;line-height:1.2}
+.tvals i{font-style:normal;color:var(--accent-d)}
+.tvals em{font-style:normal;color:var(--green)}
+.tbars{display:flex;align-items:flex-end;gap:3px;height:134px}
+.tbar{display:block;width:15px;border-radius:4px 4px 0 0}
+.tbar.cre{background:linear-gradient(180deg,#f79757,#e06116)}
+.tbar.don{background:linear-gradient(180deg,#52bf90,#188a5c)}
+.tmon{font-size:10.5px;font-weight:800;color:#4a5b73;white-space:nowrap}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;font-weight:700;color:#4a5b73;margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.legend .lg-cre{background:var(--accent)}.legend .lg-don{background:var(--green)}
+/* ===== insights ===== */
+.ins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.ins li{display:flex;gap:8px;align-items:flex-start;background:#f7fafd;border:1px solid #e3ecf6;border-radius:10px;padding:8px 10px;font-size:12.8px;line-height:1.5;overflow-wrap:anywhere}
+.ins li .ii{flex:none;font-size:15px;line-height:1.3}
+.ins li b{color:var(--navy)}
+.ins li .mom{vertical-align:1px}
+/* ===== duration ===== */
+.dur-stat{font-size:11.5px;font-weight:800;color:#3b4d66;margin:8px 2px 0}
+/* ===== long-pending watchlist ===== */
+.dl-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.dl-chip{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.dl-chip.crit{background:#fde1dd;color:#b02a1c}
+.dl-chip.warn{background:#fff0cf;color:#8a5f00}
+.dl-list{display:flex;flex-direction:column;gap:6px;max-height:390px;overflow:auto;padding-right:2px}
+.drow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 10px;width:100%;min-width:0}
+.drow:hover{border-color:#f6b98f;background:#fffaf6}
+.drow.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(242,106,27,.2)}
+.dday{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:4px 6px;border-radius:9px;font-weight:900;line-height:1.15;font-size:15px;letter-spacing:-.3px}
+.dday small{font-size:9px;font-weight:800;letter-spacing:0}
+.dday.crit{background:#fde1dd;color:#b02a1c}
+.dday.warn{background:#fff0cf;color:#8a5f00}
+.dmain{min-width:0}
+.dmain .dt{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#22344f}
+.dmain .dt .loc{overflow-wrap:anywhere}
+.dmain .dm{font-size:11.5px;color:#4a5b73;margin-top:2px;overflow-wrap:anywhere}
+.dmain .dd{font-size:12px;color:#2b3a50;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.b-접수{background:#fff3d6;color:#8a5f00}.b-접수완료{background:#e9ddfa;color:#5a2a88}.b-진행-중{background:#dcebfa;color:#15578f}.b-완료{background:#d9f3e6;color:#11704a}
+.b-긴급{background:#fde1dd;color:#b02a1c}.b-일반{background:#eef2f7;color:#4a5b73}
+/* ===== table ===== */
+.tbl-act{display:flex;gap:6px;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;margin-top:9px}
+table.rt{width:100%;min-width:1150px;border-collapse:collapse;font-size:12px}
+table.rt th{position:sticky;top:0;background:#f1f5fa;color:#31455f;font-size:11px;font-weight:800;text-align:left;padding:8px 8px;border-bottom:1px solid #d8e1ec;white-space:nowrap;z-index:1}
+table.rt td{padding:7px 8px;border-bottom:1px solid #edf1f6;vertical-align:top;overflow-wrap:anywhere}
+table.rt tr:last-child td{border-bottom:0}
+table.rt td.nw{white-space:nowrap}
+table.rt td.det{min-width:210px;max-width:340px;white-space:pre-wrap}
+table.rt td.note{min-width:150px;max-width:260px;white-space:pre-wrap;color:#3d4f66}
+table.rt td.loc{min-width:150px}
+table.rt td.loc b{color:var(--navy)}
+table.rt .tid{border:0;background:transparent;padding:0;color:var(--blue);font-weight:800;font-size:11.5px;text-decoration:underline;white-space:nowrap}
+table.rt tr:hover td{background:#fafcff}
+/* ===== toast ===== */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#17233a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;max-width:calc(100% - 24px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== print report ===== */
+#printReport{display:none}
+@media print{
+  @page{size:A4;margin:11mm 10mm}
+  html,body{background:#fff!important}
+  .topbar,#gate,#loading,#app,.toast{display:none!important}
+  #printReport{display:block!important;color:#111;font-size:10px;line-height:1.4}
+  #printReport *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printReport h1{font-size:18px;margin:0 0 2px;color:#12315a}
+  #printReport .pr-sub{font-size:10px;color:#4a5b73;margin:0 0 8px}
+  #printReport h2{font-size:12.5px;margin:0 0 4px;color:#12315a;border-left:4px solid #f26a1b;padding-left:6px}
+  #printReport .pr-card{border:1px solid #c5cfdb;border-radius:6px;padding:6px 8px;margin-bottom:6px;break-inside:avoid}
+  #printReport .pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #printReport table{width:100%;border-collapse:collapse;font-size:9px}
+  #printReport th,#printReport td{border:1px solid #b9c3d0;padding:2px 4px;text-align:left;vertical-align:top}
+  #printReport th{background:#eef2f7;font-weight:800}
+  #printReport .num{text-align:right;white-space:nowrap}
+  #printReport .pr-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  #printReport .pr-kpi{border:1px solid #c5cfdb;border-radius:5px;padding:4px 5px;min-width:0}
+  #printReport .pr-kpi .l{font-size:8px;color:#4a5b73;font-weight:800;display:block}
+  #printReport .pr-kpi .v{font-size:14px;font-weight:900;color:#12315a;display:block;line-height:1.2}
+  #printReport .pr-kpi .m{font-size:8px;font-weight:800}
+  #printReport .m-good{color:#11704a}#printReport .m-bad{color:#b02a1c}#printReport .m-neutral{color:#15578f}#printReport .m-new{color:#5a2a88}#printReport .m-flat{color:#4a5b73}
+  #printReport ul.pr-ins{margin:0;padding-left:14px}
+  #printReport ul.pr-ins li{margin:1px 0}
+  #printReport .pr-bar{height:7px;background:#eef2f7;border-radius:99px;min-width:60px}
+  #printReport .pr-fill{height:7px;border-radius:99px;background:#e06116}
+  #printReport .pr-fill.g{background:#188a5c}#printReport .pr-fill.b{background:#1f6fb8}#printReport .pr-fill.p{background:#6a3d9e}#printReport .pr-fill.a{background:#c98a00}#printReport .pr-fill.r{background:#d6402f}
+  #printReport .pr-detail td{padding:2px 3px;font-size:8px}
+  #printReport .pr-detail td.d{white-space:pre-wrap;min-width:120px}
+  #printReport .pr-tr{break-inside:avoid}
+  #printReport .pr-foot{margin-top:8px;font-size:8px;color:#6a7a90;text-align:right}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+ <a class="tb-btn" id="backBtn" href="index.html#repair" data-i18n="back" data-i18n-title="backTitle"></a>
+ <div class="tb-title">
+  <span class="tb-brand" data-i18n="brand"></span>
+  <b data-i18n="title"></b>
+ </div>
+ <div class="tb-right">
+  <div class="lang-sw" role="group" aria-label="Language switch">
+   <button type="button" data-lang="ko">KR</button><button type="button" data-lang="en">EN</button>
+  </div>
+  <button type="button" class="tb-btn tb-admin" id="btnRefresh" data-i18n-title="refreshTitle" hidden><span aria-hidden="true">↻</span><span class="tx" data-i18n="refreshTx"></span></button>
+  <button type="button" class="tb-btn tb-admin" id="btnPrint" data-i18n-title="printTitle" hidden><span aria-hidden="true">🖨️</span><span class="tx" data-i18n="printTx"></span></button>
+  <button type="button" class="tb-btn tb-admin" id="btnCsv" data-i18n-title="csvTitle" hidden><span aria-hidden="true">⬇</span><span class="tx" data-i18n="csvTx"></span></button>
+  <button type="button" class="tb-btn tb-admin" id="btnLogout" data-i18n-title="logoutTitle" hidden><span aria-hidden="true">🔓</span><span class="tx" data-i18n="logoutTx"></span></button>
+ </div>
+</header>
+
+<section id="gate" class="gate" hidden>
+ <form class="gate-card card" id="gateForm" autocomplete="off">
+  <div class="gate-ic" aria-hidden="true">🔐</div>
+  <div class="gate-brand">HANWHA · BNCP CAMP MAINTENANCE</div>
+  <h1 data-i18n="gateTitle"></h1>
+  <p class="hint" data-i18n="gateDesc"></p>
+  <label class="f" for="gatePw" data-i18n="gatePw"></label>
+  <input type="password" id="gatePw" autocomplete="current-password" data-i18n-ph="gatePwPh">
+  <div class="err" id="gateErr" role="alert"></div>
+  <button class="btn primary big" type="submit" id="gateBtn" data-i18n="gateLogin"></button>
+  <a class="gate-back" href="index.html#repair" data-i18n="gateBack"></a>
+  <p class="gate-foot" data-i18n="gateFoot"></p>
+ </form>
+</section>
+
+<section id="loading" class="state-box" hidden></section>
+
+<main id="app" hidden>
+ <div id="filterSlot"></div>
+
+ <section class="kpi-sec" aria-label="KPI">
+  <div class="sec-head">
+   <div><h2 data-i18n="kpiTitle"></h2><div class="hint" data-i18n="kpiHint"></div></div>
+   <div class="mom-cap" id="momCap"></div>
+  </div>
+  <div class="kpis" id="kpiRow"></div>
+ </section>
+
+ <section id="recurBox" aria-live="polite"></section>
+
+ <div class="grid2">
+  <section class="card" id="trendCard">
+   <div class="ch-head"><h2 data-i18n="trendTitle"></h2><span class="hint" data-i18n="trendHint"></span></div>
+   <div id="trendBox"></div>
+  </section>
+  <section class="card" id="insightCard">
+   <div class="ch-head"><h2 data-i18n="insTitle"></h2><span class="hint" data-i18n="insHint"></span></div>
+   <div id="insightBox"></div>
+  </section>
+ </div>
+
+ <div class="grid2">
+  <section class="card" id="catCard">
+   <div class="ch-head"><h2 data-i18n="catTitle"></h2><span class="hint" data-i18n="catHint"></span></div>
+   <div id="catBox"></div>
+  </section>
+  <section class="card" id="teamCard">
+   <div class="ch-head"><h2 data-i18n="teamTitle"></h2><span class="hint" data-i18n="teamHint"></span></div>
+   <div id="teamBox"></div>
+  </section>
+ </div>
+
+ <section class="card" id="kwCard">
+  <div class="ch-head"><h2 data-i18n="kwTitle"></h2><span class="hint" data-i18n="kwHint"></span></div>
+  <div id="kwBox"></div>
+ </section>
+
+ <div class="grid2">
+  <section class="card" id="reqCard">
+   <div class="ch-head"><h2 data-i18n="reqTitle"></h2><span class="hint" data-i18n="reqHint"></span></div>
+   <div id="reqBox"></div>
+  </section>
+  <section class="card" id="bldCard">
+   <div class="ch-head"><h2 data-i18n="bldTitle"></h2><span class="hint" data-i18n="bldHint"></span></div>
+   <div id="bldBox"></div>
+  </section>
+ </div>
+
+ <div class="grid2">
+  <section class="card" id="delayCard">
+   <div class="ch-head"><h2 data-i18n="delayTitle"></h2><span class="hint" data-i18n="delayHint"></span></div>
+   <div id="delayBox"></div>
+  </section>
+  <section class="card" id="durCard">
+   <div class="ch-head"><h2 data-i18n="durTitle"></h2><span class="hint" data-i18n="durHint"></span></div>
+   <div id="durBox"></div>
+  </section>
+ </div>
+
+ <section class="card" id="tableCard">
+  <div class="ch-head">
+   <h2 id="tblTitle"></h2>
+   <div class="tbl-act">
+    <button type="button" class="btn" data-act="csv" data-i18n="csvBtn"></button>
+    <button type="button" class="btn primary" data-act="print" data-i18n="printBtn"></button>
+   </div>
+  </div>
+  <div class="hint" id="tblHint"></div>
+  <div class="tbl-wrap" id="tblWrap"></div>
+ </section>
+</main>
+
+<div id="printReport" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:20px">이 페이지는 JavaScript가 필요합니다.</p></noscript>
+
+<script>
+/* =====================================================================
+ * BNCP Camp Maintenance — 하자보수 월별 통계 · 분석 (repair-analytics.html)
+ *  - 관리자 전용: 포털(index.html)과 같은 Apps Script /exec, 같은 sessionStorage 토큰(bncp.adminToken)
+ *  - 데이터: POST action=list (관리자 토큰) → RepairRequests 전체(진행 + 최근 완료 100건)
+ *  - 외부 CDN 없음 — 모든 차트는 HTML/CSS/SVG 없이 가벼운 막대(div)로 그림
+ * ===================================================================== */
+(function () {
+"use strict";
+
+/* ---------- 0. 설정 ---------- */
+var CFG = {
+  // 포털 index.html 과 동일한 Apps Script 웹 앱 URL (…/exec). READ 전용(list/login)만 사용합니다.
+  sheetUrl: "https://script.google.com/macros/s/AKfycbzX23wKOSPIkLzyRO5YUOe6fszAvKwPNyQmDYKEIWnVyh_gnBK0A8LZfgXvQvj3tm7AiA/exec",
+  timezone: "Asia/Baghdad"
+};
+var TZ = CFG.timezone;
+var DAY = 86400000;
+var TOKEN_KEY = "bncp.adminToken";   // index.html Auth.tk 와 동일 키 (sessionStorage)
+var LANG_KEY = "bncp.lang";          // index.html 과 동일 키 (localStorage)
+var DUR_BUCKETS = ["b0", "b1", "b2", "b3"];
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function pad2(n) { return String(n).padStart(2, "0"); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function ssGet(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function ssSet(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
+function toast(m) { var el = $("toast"); if (!el) return; el.textContent = m; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("show"); }, 2600); }
+
+/* ---------- 1. 언어 (KR | EN) ---------- */
+var LANG = lsGet(LANG_KEY, "ko") === "en" ? "en" : "ko";
+
+var I18N = {
+ ko: {
+  docTitle: "📊 하자보수 월별 통계 · BNCP Camp Maintenance Portal",
+  brand: "HANWHA · BNCP CAMP MAINTENANCE",
+  title: "📊 하자보수 월별 통계",
+  back: "← 포털",
+  backTitle: "포털 하자보수 신청란으로 돌아가기 (index.html#repair)",
+  refresh: "↻ 새로고침", refreshTitle: "최신 하자보수 데이터를 다시 불러옵니다", refreshTx: "새로고침",
+  print: "🖨️ A4 인쇄", printTitle: "현재 필터 기준 A4 월간 통계 리포트 인쇄", printTx: "A4 인쇄",
+  csv: "⬇ CSV", csvTitle: "현재 필터 결과를 CSV(UTF-8 BOM)로 내려받기", csvTx: "CSV",
+  logout: "🔓 로그아웃", logoutTitle: "관리자 로그아웃 (포털 로그인도 함께 해제됩니다)", logoutTx: "로그아웃",
+
+  gateTitle: "🔐 관리자 전용 통계",
+  gateDesc: "신청자 이름·상세 내용 등 개인정보가 포함된 하자보수 통계입니다. 개인정보 보호를 위해 관리자 로그인 후 열람할 수 있습니다. 포털과 같은 관리자 비밀번호를 입력하세요.",
+  gatePw: "관리자 비밀번호", gatePwPh: "관리자 비밀번호 입력",
+  gateLogin: "로그인", gateLogging: "확인 중…",
+  gateBack: "← 포털로 돌아가기",
+  gateFoot: "로그인 토큰은 포털(index.html)과 같은 브라우저 탭 세션에 저장됩니다. 탭을 닫으면 자동 해제됩니다.",
+  gateErrEmpty: "비밀번호를 입력해 주세요.",
+  gateExpired: "관리자 세션이 만료되었습니다. 다시 로그인해 주세요.",
+  gateWrongPw: "비밀번호가 올바르지 않습니다.",
+  gateTooMany: "로그인 시도가 너무 많습니다. 10분 후 다시 시도해 주세요.",
+  gateFail: "로그인에 실패했습니다: ",
+  errTimeout: "응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+  errNetwork: "네트워크 연결을 확인해 주세요.",
+  errUnknown: "알 수 없는 오류",
+  errNotAdmin: "관리자 권한을 확인하지 못했습니다. 다시 로그인해 주세요.",
+
+  loading: "하자보수 데이터를 불러오는 중…",
+  loadFail: "데이터를 불러오지 못했습니다.",
+  retry: "다시 시도",
+  refreshed: "최신 데이터로 새로고침했습니다.",
+  refreshedAt: "마지막 갱신",
+
+  kpiTitle: "핵심 지표",
+  kpiHint: "카드를 누르면 해당 조건으로 바로 걸러 봅니다. (완료율·미처리·긴급 미처리·최다 공종)",
+  kpiTip: "클릭하면 이 지표에 해당하는 신청 건만 표시합니다",
+  kTotal: "총 신청 건수", kRate: "완료율", kPending: "미처리 (접수·진행)", kUrgent: "긴급 미처리", kAvg: "평균 처리 시간", kTopCat: "최다 공종",
+  unitItems: "건",
+  momCapNew: "전월 대비 배지 · 최신월 기준",
+  momCapLatest: function (prev, ref) { return "전월 대비 배지 · 최신월 기준 (" + prev + " → " + ref + ")"; },
+  momCapMonth: function (prev, ref) { return "전월 대비 배지 (" + prev + " → " + ref + ")"; },
+  momNew: "신규", momFlat: "동일",
+  momNewTitle: "전월 데이터가 없어 신규로 표시합니다.",
+  momTitle: function (prevKey, refKey, prevV, curV) { return refKey + " vs " + prevKey + " — 전월 " + prevV + " → 이번 " + curV; },
+  kpiDrillOpen: "미처리",
+
+  recTitle: "재발 주의 (30일 내 동일 건물·공종 2회 이상)",
+  recHint: "같은 구역·건물·공종 조합이 30일 이내 2건 이상 접수 — 클릭하면 해당 접수만 표시합니다.",
+  recNone: "최근 30일 내 동일 건물·공종 재발 조합은 없습니다. 👍",
+  recSameDay: function (n) { return "같은 날 " + n + "건"; },
+  recCount: function (n, days) { return "30일 내 " + n + "건 (" + days + "일 간격)"; },
+  recTotal: function (n) { return "전체 기간 " + n + "건"; },
+  recClickTip: "클릭하면 이 재발 조합의 접수 건만 필터링합니다",
+
+  trendTitle: "월별 신청·완료 추이",
+  trendHint: "막대를 클릭하면 해당 월로 필터 · 신청=접수일, 완료=완료일 기준",
+  trendReq: "신청", trendDone: "완료",
+  trendTip: function (m, r, d) { return m + " — 신청 " + r + "건 · 완료 " + d + "건 (클릭: 이 달만 보기)"; },
+  noData: "표시할 데이터가 없습니다.",
+
+  insTitle: "📌 사전 대처 · 개선 포인트",
+  insHint: "선택한 기간·필터 기준 자동 요약 — 회의·월말 보고용",
+  insCat: function (cat, n, pct) { return "가장 많이 발생한 공종은 <b>" + esc(cat) + "</b> — " + n + "건 (" + pct + "%)"; },
+  insCatNone: "발생한 공종 데이터가 없습니다.",
+  insRec: function (label, n) { return "반복 고장 건물: 30일 내 재발 <b>" + esc(label) + "</b> — " + n + "건"; },
+  insRecNone: function (label, n) { return "반복 고장 건물: 재발 경보는 없고, 최다 접수는 <b>" + esc(label) + "</b> — " + n + "건"; },
+  insKw: function (kw, n, pct) { return "최다 문제 유형은 <b>" + esc(kw) + "</b> — " + n + "건 (" + pct + "%)"; },
+  insKwNone: "내용에서 문제 유형(누수·전등·에어컨 등)을 찾지 못했습니다.",
+  insDelay: function (n3, n7) { return "3일 이상 미처리 <b>" + n3 + "건</b> (7일 초과 <b>" + n7 + "건</b>) — 우선 조치가 필요합니다."; },
+  insDelayNone: "3일 이상 장기 미처리는 없습니다. 👍",
+
+  catTitle: "공종별 발생 건수 · 비중", catHint: "클릭하면 해당 공종만 표시",
+  teamTitle: "팀별 발생 건수 · 비중", teamHint: "클릭하면 해당 팀만 표시",
+  kwTitle: "최다 발생 문제 유형 TOP 12", kwHint: "내용(detail)에서 실제 빈출 문제 유형 자동 집계 — 클릭하면 해당 내용만 표시",
+  kwEmpty: "내용에서 문제 유형 키워드를 찾지 못했습니다.",
+  reqTitle: "신청자별 신청 건수 TOP 15", reqHint: "자주 접수하는 인원 파악 — 클릭하면 그 신청자만 표시",
+  bldTitle: "반복 발생 건물/구역 TOP 15", bldHint: "만성 고장 구역 파악 (구역 · 건물) — 클릭하면 해당 건물만 표시",
+  requesterUnk: "(이름 없음)",
+  bldUnk: "(건물 미지정)",
+  rankClickTip: "클릭하면 이 항목만 필터링합니다 (다시 클릭하면 해제)",
+
+  delayTitle: "⏳ 장기 미처리 워치리스트",
+  delayHint: "접수·접수완료·진행 중 상태 중 3일 초과 경과 건 (현재 시각 기준) — 클릭하면 해당 접수만 표시",
+  delayNone: "3일 이상 미처리 건이 없습니다. 👍",
+  delayCrit: "7일 초과", delayWarn: "3일 초과", delayMore: function (n) { return "외 " + n + "건은 아래 상세 내역에서 확인하세요."; },
+  delayDaysUnit: "일 경과",
+  durTitle: "처리 시간 분포", durHint: "완료 건(접수→완료) 기준 — 막대를 클릭하면 해당 구간만 표시",
+  durB0: "당일 24h 이내", durB1: "1~2일", durB2: "3~7일", durB3: "7일 초과",
+  durStat: function (n, avg, med) { return "완료 " + n + "건 기준 · 평균 " + avg + " · 중앙값 " + med; },
+  durEmpty: "완료 처리 시간 데이터가 없습니다.",
+
+  tblTitle: function (n) { return "상세 내역 (" + n + "건)"; },
+  tblHint: "접수번호를 누르면 그 건만 보기. 완료 건수는 서버가 최근 100건만 내려주므로 완료 통계는 최근 100건 기준입니다.",
+  tblEmpty: "조건에 맞는 신청 건이 없습니다.",
+  thDate: "접수일시", thId: "접수번호", thStatus: "상태", thUrg: "긴급", thCat: "공종", thTeam: "팀", thName: "신청자", thLoc: "구역 · 건물 · 호실", thDetail: "내용", thNote: "처리메모", thDur: "소요시간",
+  csvBtn: "⬇ CSV 다운로드", printBtn: "🖨️ A4 인쇄",
+  csvDone: "CSV를 내려받았습니다.",
+  csvEmpty: "내려받을 신청 건이 없습니다.",
+  printEmpty: "인쇄할 데이터가 없습니다.",
+  durOpen: "진행 중", durDone: "완료",
+
+  fPeriod: "기간 (연·월)", fAllPeriod: "전체 기간", fDirectMonth: "월 직접 선택",
+  fCat: "공종", fTeam: "팀", fZone: "구역", fStatus: "상태", fUrg: "긴급도",
+  fAll: "전체", fStatusOpen: "미처리 (접수·진행)", fUrgUrgent: "긴급", fUrgNormal: "일반",
+  fSearch: "검색", fSearchPh: "신청자 · 내용 · 호실/건물 · 처리메모",
+  chipsLbl: "적용된 필터", chipsClear: "모두 지우기",
+  fCount: function (shown, total) { return "표시 " + shown + "건 / 전체 " + total + "건"; },
+  teamUnassigned: "미지정",
+  keyword: "문제유형", requester: "신청자", building: "건물", ticket: "접수번호", search: "검색",
+
+  /* 인쇄 리포트 */
+  prTitle: "하자보수 월간 통계 리포트",
+  prSub: "BNCP Camp Maintenance · 관리자 전용",
+  prPeriodAll: "전체 기간", prPeriod: function (m) { return m; },
+  prFilterNone: "필터 없음 (전체 데이터)",
+  prGenerated: "생성", prKpi: "KPI 요약", prIns: "사전 대처 · 개선 포인트",
+  prRec: "재발 주의 (30일 내 동일 건물·공종 2회 이상)", prRecNone: "없음",
+  prTrend: "월별 신청·완료 추이", prCat: "공종별", prTeam: "팀별", prKw: "최다 문제 유형 TOP 12",
+  prReq: "신청자 TOP 15", prBld: "반복 건물/구역 TOP 15", prDur: "처리 시간 분포", prDelay: "장기 미처리 워치리스트 (3일 초과)",
+  prDetail: "상세 내역", prDelayNone: "없음", prFoot: "BNCP Camp Maintenance Portal · repair-analytics.html",
+  prThItem: "항목", prThCount: "건수", prThShare: "비중", prThMonth: "월", prThReq: "신청", prThDone: "완료", prThZone: "구역 · 건물", prThCat: "공종", prThSpan: "기간(간격)", prThDays: "경과", prThTicket: "접수번호", prThStatus: "상태", prThDetail: "내용"
+ }
+};
+
+I18N.en = {
+ docTitle: "📊 Repair Analytics · BNCP Camp Maintenance Portal",
+ brand: "HANWHA · BNCP CAMP MAINTENANCE",
+ title: "📊 Repair Monthly Analytics",
+ back: "← Portal",
+ backTitle: "Back to the portal repair page (index.html#repair)",
+ refresh: "↻ Refresh", refreshTitle: "Reload the latest repair data", refreshTx: "Refresh",
+ print: "🖨️ Print A4", printTitle: "Print an A4 monthly report for the current filter", printTx: "Print A4",
+ csv: "⬇ CSV", csvTitle: "Download the filtered rows as CSV (UTF-8 BOM)", csvTx: "CSV",
+ logout: "🔓 Sign out", logoutTitle: "Admin sign out (also signs out of the portal)", logoutTx: "Sign out",
+
+ gateTitle: "🔐 Admin-only analytics",
+ gateDesc: "These repair statistics include personal information (requester names, details). For privacy, sign in as an admin to view. Use the same admin password as the portal.",
+ gatePw: "Admin password", gatePwPh: "Enter admin password",
+ gateLogin: "Sign in", gateLogging: "Checking…",
+ gateBack: "← Back to portal",
+ gateFoot: "The login token is stored in the same browser-tab session as the portal (index.html) and clears when the tab closes.",
+ gateErrEmpty: "Please enter the password.",
+ gateExpired: "Your admin session has expired. Please sign in again.",
+ gateWrongPw: "Incorrect password.",
+ gateTooMany: "Too many sign-in attempts. Please try again in 10 minutes.",
+ gateFail: "Sign-in failed: ",
+ errTimeout: "The request timed out. Please try again shortly.",
+ errNetwork: "Please check your network connection.",
+ errUnknown: "Unknown error",
+ errNotAdmin: "Could not verify admin permission. Please sign in again.",
+
+ loading: "Loading repair data…",
+ loadFail: "Could not load the data.",
+ retry: "Retry",
+ refreshed: "Refreshed with the latest data.",
+ refreshedAt: "Last updated",
+
+ kpiTitle: "Key metrics",
+ kpiHint: "Click a card to drill down to those requests (completion rate · open · urgent open · top trade)",
+ kpiTip: "Click to show only the requests behind this metric",
+ kTotal: "Total requests", kRate: "Completion rate", kPending: "Open (pending)", kUrgent: "Urgent open", kAvg: "Avg. handling time", kTopCat: "Top trade",
+ unitItems: "",
+ momCapNew: "Month-over-month badge · latest month",
+ momCapLatest: function (prev, ref) { return "Month-over-month · latest month (" + prev + " → " + ref + ")"; },
+ momCapMonth: function (prev, ref) { return "Month-over-month (" + prev + " → " + ref + ")"; },
+ momNew: "New", momFlat: "Same",
+ momNewTitle: "No previous-month data — shown as New.",
+ momTitle: function (prevKey, refKey, prevV, curV) { return refKey + " vs " + prevKey + " — previous " + prevV + " → this " + curV; },
+ kpiDrillOpen: "Open",
+
+ recTitle: "Recurrence alert (same building · trade 2+ times within 30 days)",
+ recHint: "Same zone · building · trade combination submitted 2+ times within 30 days — click to show only those requests.",
+ recNone: "No recurring building/trade combination within 30 days. 👍",
+ recSameDay: function (n) { return n + " on the same day"; },
+ recCount: function (n, days) { return n + " in 30 days (" + days + "-day span)"; },
+ recTotal: function (n) { return n + " in total"; },
+ recClickTip: "Click to filter to only the requests of this recurring combination",
+
+ trendTitle: "Monthly requests · completions",
+ trendHint: "Click a bar to filter by that month · Requests = created date, Completions = completed date",
+ trendReq: "Requests", trendDone: "Done",
+ trendTip: function (m, r, d) { return m + " — " + r + " requested · " + d + " completed (click: view this month only)"; },
+ noData: "No data to show.",
+
+ insTitle: "📌 Proactive action · improvement points",
+ insHint: "Auto summary for the selected period/filter — ready for meetings and monthly reports",
+ insCat: function (cat, n, pct) { return "Top trade: <b>" + esc(cat) + "</b> — " + n + " (" + pct + "%)"; },
+ insCatNone: "No trade data.",
+ insRec: function (label, n) { return "Recurring location: <b>" + esc(label) + "</b> is flagged — " + n + " within 30 days"; },
+ insRecNone: function (label, n) { return "Recurring location: no alert; most frequent is <b>" + esc(label) + "</b> — " + n; },
+ insKw: function (kw, n, pct) { return "Top issue type: <b>" + esc(kw) + "</b> — " + n + " (" + pct + "%)"; },
+ insKwNone: "No issue-type keywords found in the details.",
+ insDelay: function (n3, n7) { return "<b>" + n3 + "</b> open for 3+ days (<b>" + n7 + "</b> over 7 days) — needs priority action."; },
+ insDelayNone: "No open requests older than 3 days. 👍",
+
+ catTitle: "By trade — count & share", catHint: "Click to filter to that trade",
+ teamTitle: "By team — count & share", teamHint: "Click to filter to that team",
+ kwTitle: "Top issue types TOP 12", kwHint: "Auto-extracted from request details — click to show only those requests",
+ kwEmpty: "No issue-type keywords found in details.",
+ reqTitle: "Top requesters TOP 15", reqHint: "Who submits most often — click to show only that requester",
+ bldTitle: "Recurring buildings/zones TOP 15", bldHint: "Chronic trouble spots (zone · building) — click to filter to that building",
+ requesterUnk: "(no name)",
+ bldUnk: "(no building)",
+ rankClickTip: "Click to filter by this item (click again to clear)",
+
+ delayTitle: "⏳ Long-pending watchlist",
+ delayHint: "Submitted/Received/In Progress older than 3 days (vs. now) — click to show only that request",
+ delayNone: "No open requests older than 3 days. 👍",
+ delayCrit: "Over 7 days", delayWarn: "Over 3 days", delayMore: function (n) { return n + " more are listed in the detail table below."; },
+ delayDaysUnit: "days open",
+ durTitle: "Handling time distribution", durHint: "Completed requests (created → completed) — click a bar to filter that bucket",
+ durB0: "Same day (≤24h)", durB1: "1–2 days", durB2: "3–7 days", durB3: "Over 7 days",
+ durStat: function (n, avg, med) { return "Based on " + n + " completed · avg " + avg + " · median " + med; },
+ durEmpty: "No completion-time data.",
+
+ tblTitle: function (n) { return "Detail (" + n + " rows)"; },
+ tblHint: "Click a ticket number to view only that request. The server returns the latest 100 completed rows, so completion metrics are based on the latest 100 completed.",
+ tblEmpty: "No requests match the current filter.",
+ thDate: "Created", thId: "Ticket", thStatus: "Status", thUrg: "Urgency", thCat: "Trade", thTeam: "Team", thName: "Requester", thLoc: "Zone · Building · Room", thDetail: "Detail", thNote: "Admin note", thDur: "Duration",
+ csvBtn: "⬇ Download CSV", printBtn: "🖨️ Print A4",
+ csvDone: "CSV downloaded.",
+ csvEmpty: "No rows to download.",
+ printEmpty: "No data to print.",
+ durOpen: "In progress", durDone: "Done",
+
+ fPeriod: "Period (month)", fAllPeriod: "All periods", fDirectMonth: "Pick a month",
+ fCat: "Trade", fTeam: "Team", fZone: "Zone", fStatus: "Status", fUrg: "Urgency",
+ fAll: "All", fStatusOpen: "Open (pending)", fUrgUrgent: "Urgent", fUrgNormal: "Normal",
+ fSearch: "Search", fSearchPh: "Requester · detail · room/building · admin note",
+ chipsLbl: "Active filters", chipsClear: "Clear all",
+ fCount: function (shown, total) { return "Showing " + shown + " / " + total; },
+ teamUnassigned: "Unassigned",
+ keyword: "Issue", requester: "Requester", building: "Building", ticket: "Ticket", search: "Search",
+
+ prTitle: "Repair Request Monthly Analytics Report",
+ prSub: "BNCP Camp Maintenance · Admin only",
+ prPeriodAll: "All periods", prPeriod: function (m) { return m; },
+ prFilterNone: "No filter (all data)",
+ prGenerated: "Generated", prKpi: "KPI summary", prIns: "Proactive action · improvement points",
+ prRec: "Recurrence alert (same building · trade 2+ times within 30 days)", prRecNone: "None",
+ prTrend: "Monthly requests · completions", prCat: "By trade", prTeam: "By team", prKw: "Top issue types TOP 12",
+ prReq: "Top requesters TOP 15", prBld: "Recurring buildings/zones TOP 15", prDur: "Handling time distribution", prDelay: "Long-pending watchlist (over 3 days)",
+ prDetail: "Detail", prDelayNone: "None", prFoot: "BNCP Camp Maintenance Portal · repair-analytics.html",
+ prThItem: "Item", prThCount: "Count", prThShare: "Share", prThMonth: "Month", prThReq: "Req.", prThDone: "Done", prThZone: "Zone · Building", prThCat: "Trade", prThSpan: "Period (span)", prThDays: "Days", prThTicket: "Ticket", prThStatus: "Status", prThDetail: "Detail"
+};
+
+function t(k) {
+  var m = I18N[LANG] || I18N.ko;
+  var v = m[k];
+  if (v === undefined || v === null) v = I18N.ko[k];
+  if (typeof v === "function") return v.apply(null, Array.prototype.slice.call(arguments, 1));
+  return v === undefined || v === null ? k : v;
+}
+
+/* ---------- 2. 표시명 매핑 (내부 데이터 키는 한국어 그대로) ---------- */
+var CAT_EN = { "전기": "Electrical", "배관": "Plumbing", "에어컨": "Air Conditioner", "온수기": "Water Heater", "보일러": "Boiler", "건축": "Architecture", "기타": "Other" };
+var TEAM_EN = { "사업관리팀": "Project Mgmt Team", "관리재경팀": "Admin & Finance Team", "공사팀": "Construction Team", "경호경비팀": "Security Team", "기타(직접 입력)": "Other" };
+var STATUS_EN = { "접수": "Submitted", "접수완료": "Received", "진행 중": "In Progress", "완료": "Completed" };
+var URG_EN = { "긴급": "Urgent", "일반": "Normal" };
+var MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function dispCat(c) { var v = c || ""; if (!v) return "-"; return LANG === "en" ? (CAT_EN[v] || v) : v; }
+function teamKey(r) { return r.team ? r.team : "__none"; }
+function dispTeamKey(k) { if (!k || k === "__none") return LANG === "en" ? "Unassigned" : "미지정"; if (LANG === "en") return TEAM_EN[k] || k; return k; }
+function dispStatus(s) { var v = s || ""; return LANG === "en" ? (STATUS_EN[v] || v) : v; }
+function dispUrg(u) { var v = u || "일반"; return LANG === "en" ? (URG_EN[v] || v) : v; }
+function dispZone(z) {
+  if (!z) return "-";
+  if (z === "기타") return LANG === "en" ? "Other" : "기타";
+  if (z === "Water Treatment Plant") return LANG === "en" ? "Water Treatment Plant" : "Water Treatment Plant (정수장)";
+  return z;
+}
+
+/* ---------- 3. 날짜·시간 ---------- */
+function tzPartsOf(ms) {
+  try {
+    var f = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    var o = {};
+    f.formatToParts(new Date(ms)).forEach(function (p) { if (p.type !== "literal") o[p.type] = p.value; });
+    var h = +o.hour; if (h === 24) h = 0;
+    return { y: +o.year, m: +o.month, d: +o.day, h: h, mi: +o.minute };
+  } catch (e) { var d = new Date(ms); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), mi: d.getMinutes() }; }
+}
+function ymOf(ms) { if (ms == null) return ""; var p = tzPartsOf(ms); return p.y + "-" + pad2(p.m); }
+function fmtDate(ms) { if (ms == null) return ""; var p = tzPartsOf(ms); return p.y + "-" + pad2(p.m) + "-" + pad2(p.d); }
+function fmtDateTime(ms) { if (ms == null) return ""; var p = tzPartsOf(ms); return p.y + "-" + pad2(p.m) + "-" + pad2(p.d) + " " + pad2(p.h) + ":" + pad2(p.mi); }
+function monthLabel(ym, lang) {
+  if (!ym) return "";
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+  return (lang || LANG) === "en" ? (MON_EN[m - 1] + " " + y) : (y + "년 " + m + "월");
+}
+function monthAxis(ym, withYear) {
+  var y = ym.slice(2, 4), m = +ym.slice(5, 7);
+  if (LANG === "en") return (MON_EN[m - 1] || m) + (withYear ? " '" + y : "");
+  return (withYear ? y + "." : "") + m + "월";
+}
+function shiftMonth(ym, d) {
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7) + d;
+  while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; }
+  return y + "-" + pad2(m);
+}
+function parseMs(s) { if (s === null || s === undefined || s === "") return null; var n = Date.parse(s); if (!isNaN(n)) return n; var d = new Date(s); n = d.getTime(); return isNaN(n) ? null : n; }
+function fmtHours(h, lang) {
+  if (h == null || isNaN(h)) return "–";
+  var en = (lang || LANG) === "en";
+  if (h < 0) h = 0;
+  if (h < 1) return en ? "<1h" : "1시간 미만";
+  if (h < 24) return (h < 10 ? h.toFixed(1) : String(Math.round(h))) + (en ? "h" : "시간");
+  var d = h / 24;
+  return (d < 10 ? d.toFixed(1) : String(Math.round(d))) + (en ? "d" : "일");
+}
+function fmtDeltaHours(h) {
+  var en = LANG === "en";
+  if (h >= 24) { var d = h / 24; return (d < 10 ? d.toFixed(1) : String(Math.round(d))) + (en ? "d" : "일"); }
+  if (h >= 1) return Math.round(h) + (en ? "h" : "시간");
+  return Math.round(h * 60) + (en ? "m" : "분");
+}
+
+/* ---------- 4. 문제 유형 키워드 (detail 자동 집계) ---------- */
+/*  앞쪽의 구체적인 유형이 먼저 매칭·소비되고, 남은 문장에서 다른 유형도 함께 잡습니다(멀티 라벨). */
+var KEYWORDS = [
+ { id: "boiler", ko: "보일러", en: "Boiler", re: /보일러|난방|히터|boiler|heating/i },
+ { id: "heater", ko: "온수기", en: "Water heater", re: /온수기|온수|hot\s*water/i },
+ { id: "ac", ko: "에어컨", en: "Air conditioner", re: /에어컨|에어콘|냉방|실외기|air\s*con|a\/c/i },
+ { id: "light", ko: "전등·조명", en: "Lighting", re: /전등|조명|형광등|전구|램프|\bled\b|light/i },
+ { id: "outlet", ko: "콘센트·전원", en: "Outlet / Power", re: /콘센트|플러그|멀티탭|전원|socket|outlet|plug|\bpower\b/i },
+ { id: "breaker", ko: "차단기", en: "Breaker", re: /차단기|두꺼비집|누전|breaker/i },
+ { id: "leak", ko: "누수", en: "Leak", re: /누수|물이\s*(새|샌|샙|흐|떨어)|새고|샌다|새는|방수|leak|drip/i },
+ { id: "pipe", ko: "배관", en: "Pipe", re: /배관|파이프|pipe/i },
+ { id: "drain", ko: "하수·막힘", en: "Drain / Clog", re: /하수|막혀|막혔|막힘|배수|clog|drain|block/i },
+ { id: "toilet", ko: "변기", en: "Toilet", re: /변기|수세식|toilet|\bwc\b/i },
+ { id: "faucet", ko: "수도꼭지", en: "Faucet", re: /수도꼭지|수전|꼭지|faucet|tap/i },
+ { id: "shower", ko: "샤워기", en: "Shower", re: /샤워기|샤워|shower/i },
+ { id: "sink", ko: "세면대", en: "Sink", re: /세면대|싱크|sink|basin/i },
+ { id: "door", ko: "도어·문", en: "Door", re: /도어|출입문|손잡이|문이|문\s*(안|잠|열|고장)|door/i },
+ { id: "lock", ko: "잠금·열쇠", en: "Lock / Key", re: /열쇠|잠김|잠금|잠겨|잠겼|열리지|key/i },
+ { id: "window", ko: "창문", en: "Window", re: /창문|창틀|유리|window/i },
+ { id: "switch", ko: "스위치", en: "Switch", re: /스위치|switch/i },
+ { id: "fan", ko: "환풍기", en: "Exhaust fan", re: /환풍기|선풍기|fan/i },
+ { id: "tile", ko: "타일·바닥", en: "Tile / Floor", re: /타일|바닥|floor|tile/i },
+ { id: "ceiling", ko: "천장", en: "Ceiling", re: /천장|ceiling/i },
+ { id: "wall", ko: "벽·도장", en: "Wall / Paint", re: /벽|도장|페인트|균열|crack|paint|wall/i },
+ { id: "smell", ko: "악취·냄새", en: "Odor", re: /냄새|악취|odor|smell/i },
+ { id: "noise", ko: "소음", en: "Noise", re: /소음|시끄|소리|noise/i },
+ { id: "fridge", ko: "냉장고", en: "Refrigerator", re: /냉장고|fridge|refrigerat/i },
+ { id: "washer", ko: "세탁기", en: "Washing machine", re: /세탁기|washer|washing/i },
+ { id: "purifier", ko: "정수기", en: "Water purifier", re: /정수기|purifier/i },
+ { id: "gen", ko: "발전기·정전", en: "Generator / Outage", re: /발전기|정전|전력|generator|outage/i },
+ { id: "pump", ko: "펌프", en: "Pump", re: /펌프|pump/i },
+ { id: "network", ko: "Wi-Fi·통신", en: "Wi-Fi / Network", re: /와이파이|wifi|인터넷|통신|network|internet/i }
+];
+function kwById(id) { for (var i = 0; i < KEYWORDS.length; i++) if (KEYWORDS[i].id === id) return KEYWORDS[i]; return null; }
+function kwLabel(id) { var k = kwById(id); return k ? (LANG === "en" ? k.en : k.ko) : id; }
+function matchKeywords(text) {
+  var rest = String(text || ""), out = [];
+  for (var i = 0; i < KEYWORDS.length; i++) {
+    var k = KEYWORDS[i];
+    if (k.re.test(rest)) {
+      out.push(k.id);
+      try {
+        var fl = k.re.flags.indexOf("g") >= 0 ? k.re.flags : k.re.flags + "g";
+        rest = rest.replace(new RegExp(k.re.source, fl), " ");
+      } catch (e) {}
+    }
+  }
+  return out;
+}
+
+/* ---------- 5. 상태 / API ---------- */
+var STATE = { token: "", rows: [], byId: {}, counts: {}, urgentOpen: 0, loadedAt: null, view: null, monthsSel: [], monthsAxis: [], monthCounts: {}, catSet: {}, teamSet: {}, zoneSet: {}, busy: false };
+
+function defaultFilter() { return { month: "", cat: "", team: "", zone: "", building: "", status: "", urg: "", q: "", requester: "", keyword: null, recurrence: null, duration: "", focusId: "" }; }
+var F = defaultFilter();
+
+function apiPost(action, data, token) {
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+  return fetch(CFG.sheetUrl, {
+    method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow", cache: "no-store", signal: ctl ? ctl.signal : undefined,
+    body: JSON.stringify({ action: action, uid: uid(), token: token || "", data: data || {} })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    clearTimeout(timer);
+    if (!j || !j.ok) { var e = new Error((j && j.error) || "Server error"); e.code = (j && j.error) || "ERR"; throw e; }
+    return j;
+  }, function (e) {
+    clearTimeout(timer);
+    var er = new Error("NET"); er.code = (e && e.name === "AbortError") ? "timeout" : "network"; throw er;
+  });
+}
+
+/* ---------- 6. 데이터 정리 ---------- */
+function normalize(raw) {
+  var r = {};
+  r.id = String(raw.id == null ? "" : raw.id);
+  r.name = String(raw.name == null ? "" : raw.name).trim();
+  r.zone = String(raw.zone == null ? "" : raw.zone).trim();
+  r.building = String(raw.building == null ? "" : raw.building).trim();
+  r.location = String(raw.location == null ? "" : raw.location).trim();
+  r.category = String(raw.category == null ? "" : raw.category).trim();
+  r.detail = String(raw.detail == null ? "" : raw.detail);
+  r.adminNote = String(raw.adminNote == null ? "" : raw.adminNote);
+  r.team = String(raw.team == null ? "" : raw.team).trim();
+  r.urgency = String(raw.urgency || "일반").trim() || "일반";
+  r.status = String(raw.status || "접수").trim() || "접수";
+  r.createdMs = parseMs(raw.createdAt);
+  r.updatedMs = parseMs(raw.updatedAt);
+  r.completedMs = parseMs(raw.completedAt);
+  r.month = ymOf(r.createdMs);
+  if (r.status === "완료") {
+    var cm = r.completedMs || r.updatedMs || r.createdMs;
+    r.doneMs = cm; r.doneMonth = ymOf(cm);
+    r.durH = (cm != null && r.createdMs != null && cm >= r.createdMs) ? (cm - r.createdMs) / 3600000 : null;
+  } else { r.doneMs = null; r.doneMonth = ""; r.durH = null; }
+  r.isOpen = r.status !== "완료";
+  r.kwIds = matchKeywords(r.detail);
+  r.hay = [r.id, r.name, r.zone, r.building, r.location, r.category, r.team, r.detail, r.adminNote].join(" ").toLowerCase();
+  return r;
+}
+
+function refreshMeta() {
+  var byId = {}, ms = {}, ax = {}, mc = {}, cats = {}, teams = {}, zones = {};
+  STATE.rows.forEach(function (r) {
+    if (r.id) byId[r.id] = r;
+    if (r.month) { ms[r.month] = 1; ax[r.month] = 1; mc[r.month] = (mc[r.month] || 0) + 1; }
+    if (r.doneMonth) ax[r.doneMonth] = 1;
+    if (r.category) cats[r.category] = 1;
+    teams[teamKey(r)] = 1;
+    if (r.zone) zones[r.zone] = 1;
+  });
+  STATE.byId = byId;
+  STATE.monthsSel = Object.keys(ms).sort();
+  STATE.monthsAxis = Object.keys(ax).sort();
+  STATE.monthCounts = mc;
+  STATE.catSet = cats; STATE.teamSet = teams; STATE.zoneSet = zones;
+}
+
+/* ---------- 7. 필터 ---------- */
+function durBucket(h) { if (h <= 24) return "b0"; if (h <= 48) return "b1"; if (h <= 168) return "b2"; return "b3"; }
+
+function matchFilters(r, skips) {
+  skips = skips || {};
+  if (!skips.month && F.month && r.month !== F.month) return false;
+  if (!skips.cat && F.cat && r.category !== F.cat) return false;
+  if (!skips.team && F.team && teamKey(r) !== F.team) return false;
+  if (!skips.zone && F.zone && r.zone !== F.zone) return false;
+  if (!skips.building && F.building && r.building !== F.building) return false;
+  if (!skips.status && F.status) {
+    if (F.status === "__open") { if (!r.isOpen) return false; }
+    else if (r.status !== F.status) return false;
+  }
+  if (!skips.urg && F.urg && r.urgency !== F.urg) return false;
+  if (!skips.requester && F.requester && r.name !== F.requester) return false;
+  if (!skips.focusId && F.focusId && r.id !== F.focusId) return false;
+  if (!skips.duration && F.duration) { if (r.durH == null || durBucket(r.durH) !== F.duration) return false; }
+  if (!skips.keyword && F.keyword) { if (r.kwIds.indexOf(F.keyword.id) < 0) return false; }
+  if (!skips.recurrence && F.recurrence) { if (!F.recurrence.set[r.id]) return false; }
+  if (!skips.q && F.q) {
+    var terms = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+    for (var i = 0; i < terms.length; i++) if (r.hay.indexOf(terms[i]) < 0) return false;
+  }
+  return true;
+}
+
+/* ---------- 8. 집계 ---------- */
+function metricsOf(rows) {
+  var m = { total: rows.length, done: 0, pending: 0, urgentOpen: 0, rate: 0, avgH: null, topCat: "", topCatCount: 0, cats: {} };
+  var sumH = 0, nH = 0;
+  rows.forEach(function (r) {
+    if (r.status === "완료") m.done++; else { m.pending++; if (r.urgency === "긴급") m.urgentOpen++; }
+    if (r.durH != null) { sumH += r.durH; nH++; }
+    var c = r.category || "";
+    m.cats[c] = (m.cats[c] || 0) + 1;
+  });
+  m.rate = m.total ? (m.done / m.total * 100) : 0;
+  m.avgH = nH ? sumH / nH : null;
+  var best = "";
+  Object.keys(m.cats).forEach(function (k) { if (!best || m.cats[k] > m.cats[best]) best = k; });
+  m.topCat = best; m.topCatCount = best ? m.cats[best] : 0;
+  return m;
+}
+
+var SKIP_MOM = { month: 1, recurrence: 1, focusId: 1 };
+function computeMoM() {
+  var rows = STATE.rows;
+  if (!rows.length) return null;
+  var ref = F.month ? F.month : (STATE.monthsSel.length ? STATE.monthsSel[STATE.monthsSel.length - 1] : "");
+  if (!ref) return null;
+  var prevKey = shiftMonth(ref, -1);
+  var curRows = rows.filter(function (r) { return r.month === ref && matchFilters(r, SKIP_MOM); });
+  var prevRows = rows.filter(function (r) { return r.month === prevKey && matchFilters(r, SKIP_MOM); });
+  return { ref: ref, prevKey: prevKey, cur: metricsOf(curRows), prev: metricsOf(prevRows), hasPrev: prevRows.length > 0, latest: !F.month };
+}
+
+/* 30일 내 동일 구역·건물·공종 2건 이상 (슬라이딩 윈도) */
+function findRecurrences(rows) {
+  var groups = {};
+  rows.forEach(function (r) {
+    if (r.createdMs == null) return;
+    var k = r.zone + "\u0001" + r.building + "\u0001" + r.category;
+    (groups[k] = groups[k] || []).push(r);
+  });
+  var out = [];
+  Object.keys(groups).forEach(function (k) {
+    var g = groups[k].slice().sort(function (a, b) { return a.createdMs - b.createdMs; });
+    if (g.length < 2) return;
+    var best = null;
+    for (var i = 0; i < g.length; i++) {
+      var j = i;
+      while (j + 1 < g.length && (g[j + 1].createdMs - g[i].createdMs) <= 30 * DAY) j++;
+      var n = j - i + 1;
+      if (n >= 2) {
+        if (!best || n > best.ids.length || (n === best.ids.length && g[j].createdMs > best.toMs)) {
+          var ids = [];
+          for (var x = i; x <= j; x++) ids.push(g[x].id);
+          best = { ids: ids, fromMs: g[i].createdMs, toMs: g[j].createdMs };
+        }
+      }
+    }
+    if (best) out.push({ key: k, zone: g[0].zone, building: g[0].building, category: g[0].category, count: best.ids.length, total: g.length, ids: best.ids, fromMs: best.fromMs, toMs: best.toMs });
+  });
+  out.sort(function (a, b) { return b.count - a.count || b.toMs - a.toMs; });
+  return out;
+}
+
+function countMap(rows, keyFn) { var m = {}; rows.forEach(function (r) { var k = keyFn(r); if (k === null || k === undefined || k === "") k = ""; m[k] = (m[k] || 0) + 1; }); return m; }
+function rankFromMap(m, labelFn) {
+  return Object.keys(m).map(function (k) { return { key: k, label: labelFn(k), count: m[k] }; })
+    .sort(function (a, b) { return b.count - a.count || String(a.key).localeCompare(String(b.key)); });
+}
+
+function buildView() {
+  var all = STATE.rows, now = Date.now();
+  var filtered = all.filter(function (r) { return matchFilters(r); });
+  var m = metricsOf(filtered);
+  var mom = computeMoM();
+  var recBase = all.filter(function (r) { return matchFilters(r, { month: 1, recurrence: 1, keyword: 1, duration: 1, focusId: 1 }); });
+  var recs = findRecurrences(recBase);
+  if (F.month) recs = recs.filter(function (x) { return x.ids.some(function (id) { var rr = STATE.byId[id]; return rr && rr.month === F.month; }); });
+  return {
+    all: all, now: now, filtered: filtered, metrics: m, mom: mom, recs: recs,
+    catRows: all.filter(function (r) { return matchFilters(r, { cat: 1 }); }),
+    teamRows: all.filter(function (r) { return matchFilters(r, { team: 1 }); }),
+    kwRows: all.filter(function (r) { return matchFilters(r, { keyword: 1 }); }),
+    reqRows: all.filter(function (r) { return matchFilters(r, { requester: 1 }); }),
+    bldRows: all.filter(function (r) { return matchFilters(r, { building: 1 }); }),
+    durRows: all.filter(function (r) { return matchFilters(r, { duration: 1 }); }),
+    trendRows: all.filter(function (r) { return matchFilters(r, { month: 1 }); })
+  };
+}
+
+/* ---------- 9. 공통 렌더 ---------- */
+function applyStaticText() {
+  document.title = t("docTitle");
+  [].forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+  [].forEach.call(document.querySelectorAll("[data-i18n-ph]"), function (el) { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+  [].forEach.call(document.querySelectorAll("[data-i18n-title]"), function (el) { el.title = t(el.getAttribute("data-i18n-title")); });
+  [].forEach.call(document.querySelectorAll(".lang-sw [data-lang]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === LANG ? "true" : "false"); });
+  document.documentElement.lang = LANG === "en" ? "en" : "ko";
+}
+
+function orderedCats() {
+  var base = ["전기", "배관", "에어컨", "온수기", "보일러", "건축", "기타"], seen = {}, out = [];
+  base.forEach(function (c) { if (STATE.catSet[c]) { out.push(c); seen[c] = 1; } });
+  Object.keys(STATE.catSet).sort().forEach(function (c) { if (!seen[c]) out.push(c); });
+  return out;
+}
+function optList(values, labelFn, cur) {
+  var h = '<option value="">' + esc(t("fAll")) + '</option>';
+  values.forEach(function (v) { h += '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(labelFn(v)) + '</option>'; });
+  return h;
+}
+
+function buildFilterBar() {
+  var host = $("filterSlot"); if (!host) return;
+  var months = STATE.monthsSel || [];
+  var mOpts = '<option value="">' + esc(t("fAllPeriod")) + '</option>';
+  months.slice().reverse().forEach(function (mo) {
+    mOpts += '<option value="' + esc(mo) + '"' + (F.month === mo ? " selected" : "") + '>' + esc(monthLabel(mo)) + " · " + (STATE.monthCounts[mo] || 0) + esc(t("unitItems")) + '</option>';
+  });
+  if (F.month && months.indexOf(F.month) < 0) mOpts += '<option value="' + esc(F.month) + '" selected>' + esc(monthLabel(F.month)) + " · 0" + esc(t("unitItems")) + '</option>';
+
+  var cats = orderedCats();
+  var teams = Object.keys(STATE.teamSet).sort(function (a, b) { return dispTeamKey(a).localeCompare(dispTeamKey(b)); });
+  var zones = Object.keys(STATE.zoneSet).sort();
+  var statuses = ["접수", "접수완료", "진행 중", "완료"];
+  var stOpts = '<option value="">' + esc(t("fAll")) + '</option>' +
+    statuses.map(function (s) { return '<option value="' + esc(s) + '"' + (F.status === s ? " selected" : "") + '>' + esc(dispStatus(s)) + '</option>'; }).join("") +
+    '<option value="__open"' + (F.status === "__open" ? " selected" : "") + '>' + esc(t("fStatusOpen")) + '</option>';
+  var ugOpts = '<option value="">' + esc(t("fAll")) + '</option>' +
+    ["긴급", "일반"].map(function (u) { return '<option value="' + esc(u) + '"' + (F.urg === u ? " selected" : "") + '>' + esc(dispUrg(u)) + '</option>'; }).join("");
+
+  host.innerHTML = '<div class="card fbar">' +
+    '<div class="frow">' +
+      '<label class="fld fld-m"><span>' + esc(t("fPeriod")) + '</span><span class="mwrap"><select id="fMonth" aria-label="' + esc(t("fPeriod")) + '">' + mOpts + '</select><input type="month" id="fMonthPick" aria-label="' + esc(t("fDirectMonth")) + '" value="' + esc(F.month) + '"></span></label>' +
+      '<label class="fld"><span>' + esc(t("fCat")) + '</span><select id="fCat" aria-label="' + esc(t("fCat")) + '">' + optList(cats, dispCat, F.cat) + '</select></label>' +
+      '<label class="fld"><span>' + esc(t("fTeam")) + '</span><select id="fTeam" aria-label="' + esc(t("fTeam")) + '">' + optList(teams, dispTeamKey, F.team) + '</select></label>' +
+      '<label class="fld"><span>' + esc(t("fZone")) + '</span><select id="fZone" aria-label="' + esc(t("fZone")) + '">' + optList(zones, dispZone, F.zone) + '</select></label>' +
+      '<label class="fld"><span>' + esc(t("fStatus")) + '</span><select id="fStatus" aria-label="' + esc(t("fStatus")) + '">' + stOpts + '</select></label>' +
+      '<label class="fld"><span>' + esc(t("fUrg")) + '</span><select id="fUrg" aria-label="' + esc(t("fUrg")) + '">' + ugOpts + '</select></label>' +
+      '<label class="fld fld-q"><span>' + esc(t("fSearch")) + '</span><input type="search" id="fQ" value="' + esc(F.q) + '" placeholder="' + esc(t("fSearchPh")) + '" aria-label="' + esc(t("fSearch")) + '" autocomplete="off"></label>' +
+    '</div>' +
+    '<div class="fmeta"><div id="chips" class="chips" aria-live="polite"></div><div class="fcount" id="fCount" aria-live="polite"></div></div>' +
+  '</div>';
+
+  $("fMonth").onchange = function () { F.month = this.value || ""; F.recurrence = null; afterChange(); };
+  $("fMonthPick").onchange = function () { var v = this.value || ""; F.month = /^\d{4}-\d{2}$/.test(v) ? v : ""; F.recurrence = null; afterChange(); };
+  $("fCat").onchange = function () { F.cat = this.value || ""; afterChange(); };
+  $("fTeam").onchange = function () { F.team = this.value || ""; afterChange(); };
+  $("fZone").onchange = function () { F.zone = this.value || ""; if (F.zone !== F._zonePrev) F.building = ""; afterChange(); };
+  $("fStatus").onchange = function () { F.status = this.value || ""; afterChange(); };
+  $("fUrg").onchange = function () { F.urg = this.value || ""; afterChange(); };
+  var qTimer;
+  $("fQ").oninput = function () { var v = this.value; clearTimeout(qTimer); qTimer = setTimeout(function () { F.q = v.trim(); F.focusId = ""; F.recurrence = null; renderDashboard(); }, 120); };
+  syncFilterInputs();
+  renderChips();
+}
+
+function syncFilterInputs() {
+  var sel = $("fMonth"); if (!sel) return;
+  if (F.month && !Array.prototype.some.call(sel.options, function (o) { return o.value === F.month; })) {
+    var o = document.createElement("option"); o.value = F.month; o.textContent = monthLabel(F.month) + " · 0" + t("unitItems"); sel.appendChild(o);
+  }
+  sel.value = F.month || "";
+  var pick = $("fMonthPick"); if (pick && pick.value !== (F.month || "")) pick.value = F.month || "";
+  var map = { fCat: "cat", fTeam: "team", fZone: "zone", fStatus: "status", fUrg: "urg" };
+  Object.keys(map).forEach(function (id) { var el = $(id); if (el && el.value !== (F[map[id]] || "")) el.value = F[map[id]] || ""; });
+  var q = $("fQ"); if (q && q.value !== (F.q || "")) q.value = F.q || "";
+  F._zonePrev = F.zone;
+}
+
+function clearFilter(key) {
+  if (key === "keyword") F.keyword = null;
+  else if (key === "recurrence") F.recurrence = null;
+  else if (key === "building") F.building = "";
+  else if (key === "zone") { F.zone = ""; F.building = ""; }
+  else if (key === "q") F.q = "";
+  else if (key === "month") { F.month = ""; F.recurrence = null; }
+  else if (Object.prototype.hasOwnProperty.call(F, key)) F[key] = "";
+}
+
+function activeChips() {
+  var out = [];
+  if (F.month) out.push({ k: "month", label: monthLabel(F.month) });
+  if (F.cat) out.push({ k: "cat", label: dispCat(F.cat) });
+  if (F.team) out.push({ k: "team", label: dispTeamKey(F.team) });
+  if (F.zone) out.push({ k: "zone", label: dispZone(F.zone) });
+  if (F.building) out.push({ k: "building", label: t("building") + ": " + F.building });
+  if (F.status) out.push({ k: "status", label: F.status === "__open" ? t("fStatusOpen") : dispStatus(F.status) });
+  if (F.urg) out.push({ k: "urg", label: dispUrg(F.urg) });
+  if (F.keyword) out.push({ k: "keyword", label: t("keyword") + ": " + kwLabel(F.keyword.id) });
+  if (F.requester) out.push({ k: "requester", label: t("requester") + ": " + F.requester });
+  if (F.recurrence) out.push({ k: "recurrence", label: "🔁 " + F.recurrence.label + " (" + F.recurrence.count + t("unitItems") + ")" });
+  if (F.duration) out.push({ k: "duration", label: t("durB" + F.duration.slice(1)) });
+  if (F.focusId) out.push({ k: "focusId", label: t("ticket") + ": " + F.focusId });
+  if (F.q) out.push({ k: "q", label: t("search") + ': "' + F.q + '"' });
+  return out;
+}
+
+function renderChips() {
+  var box = $("chips"); if (!box) return;
+  var chips = activeChips();
+  if (!chips.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<span class="chips-lbl">' + esc(t("chipsLbl")) + '</span>' + chips.map(function (c) {
+    return '<button type="button" class="chip" data-act="chip" data-k="' + esc(c.k) + '" title="' + esc(t("fAll")) + '"><span>' + esc(c.label) + '</span><span class="x" aria-hidden="true">✕</span></button>';
+  }).join("") + '<button type="button" class="chip clr" data-act="clearall">' + esc(t("chipsClear")) + '</button>';
+}
+
+function renderFilterMeta(v) {
+  var el = $("fCount"); if (!el) return;
+  var at = STATE.loadedAt ? fmtDateTime(STATE.loadedAt).slice(11) : "";
+  el.innerHTML = esc(t("fCount", v.filtered.length, STATE.rows.length)) + (at ? ' · <span class="hint">' + esc(t("refreshedAt")) + " " + esc(at) + "</span>" : "");
+}
+
+/* ---------- 10. KPI ---------- */
+function momBadge(kind, cur, prev, mom, opts) {
+  opts = opts || {};
+  if (!mom || cur === null || cur === undefined) return "";
+  var newLabel = t("momNew");
+  if (!mom.hasPrev) return '<span class="mom new" title="' + esc(t("momNewTitle")) + '">' + esc(newLabel) + '</span>';
+  var up = false, txt = "", isFlat = false, isNew = false;
+  if (kind === "rate") {
+    var d = cur - prev;
+    if (prev === null || prev === undefined || Math.abs(d) < 0.05) isFlat = true;
+    else { up = d > 0; txt = (up ? "▲ +" : "▼ -") + Math.abs(d).toFixed(1) + "%p"; }
+  } else if (kind === "hours") {
+    if (prev === null || prev === undefined) isNew = true;
+    else {
+      var dh = cur - prev;
+      if (Math.abs(dh) < 0.25) isFlat = true;
+      else { up = dh > 0; txt = (up ? "▲ +" : "▼ -") + fmtDeltaHours(Math.abs(dh)); }
+    }
+  } else {
+    if (cur === prev) isFlat = true;
+    else if (prev === 0) isNew = true;
+    else {
+      var pct = (cur - prev) / prev * 100;
+      if (Math.abs(pct) < 0.5) isFlat = true;
+      else { up = pct > 0; txt = (up ? "▲ +" : "▼ -") + Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0) + "%"; }
+    }
+  }
+  var title = t("momTitle", mom.prevKey, mom.ref, fmtPlain(kind, prev), fmtPlain(kind, cur));
+  if (isNew) return '<span class="mom new" title="' + esc(title) + '">' + esc(newLabel) + '</span>';
+  if (isFlat) return '<span class="mom flat" title="' + esc(title) + '">' + esc(t("momFlat")) + '</span>';
+  var judge = (opts.betterUp === null || opts.betterUp === undefined) ? "neutral" : (up === opts.betterUp ? "good" : "bad");
+  return '<span class="mom ' + judge + '" title="' + esc(title) + '">' + esc(txt) + '</span>';
+}
+function fmtPlain(kind, v) {
+  if (v === null || v === undefined) return "–";
+  if (kind === "rate") return Number(v).toFixed(1) + "%";
+  if (kind === "hours") return fmtHours(v);
+  return String(v) + t("unitItems");
+}
+
+function kpiBtn(id, cls, valHtml, label, subHtml, badgeHtml, active) {
+  return '<button type="button" class="kpi ' + cls + (active ? ' on' : '') + '" data-act="kpi" data-v="' + id + '" title="' + esc(t("kpiTip")) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+    '<span class="kl">' + esc(label) + '</span>' +
+    '<b class="kv' + (cls === "k6" ? " sm" : "") + '">' + valHtml + '</b>' +
+    (subHtml ? '<span class="ksub">' + subHtml + '</span>' : "") +
+    (badgeHtml || '<span class="mom none">–</span>') +
+  '</button>';
+}
+
+function renderMomCap(mom) {
+  var el = $("momCap"); if (!el) return;
+  if (!mom) { el.innerHTML = ""; return; }
+  el.innerHTML = '<span class="mom-cap-t">' + esc(t(mom.latest ? "momCapLatest" : "momCapMonth", monthLabel(mom.prevKey), monthLabel(mom.ref))) + '</span>';
+}
+
+function renderKpis(v) {
+  var m = v.metrics, mom = v.mom, box = $("kpiRow");
+  var mc = mom ? mom.cur : null, mp = mom ? mom.prev : null;
+  var bTotal = mom ? momBadge("count", mc.total, mp.total, mom, { betterUp: null }) : "";
+  var bRate = mom ? momBadge("rate", mc.rate, mp.rate, mom, { betterUp: true }) : "";
+  var bPend = mom ? momBadge("count", mc.pending, mp.pending, mom, { betterUp: false }) : "";
+  var bUrg = mom ? momBadge("count", mc.urgentOpen, mp.urgentOpen, mom, { betterUp: false }) : "";
+  var bAvg = mom ? momBadge("hours", mc.avgH, mp.avgH, mom, { betterUp: false }) : "";
+  var bTop = "";
+  if (mom && mc.topCat) {
+    var pvCat = mp.cats[mc.topCat] || 0;
+    bTop = momBadge("count", mc.topCatCount, pvCat, mom, { betterUp: null });
+    if (!bTop) bTop = '<span class="mom none">–</span>';
+  }
+  var onTotal = !F.status && !F.urg && !F.duration;
+  var onRate = F.status === "완료";
+  var onPending = F.status === "__open" && F.urg !== "긴급";
+  var onUrg = F.status === "__open" && F.urg === "긴급";
+  var onAvg = !!F.duration;
+  var onTop = !!m.topCat && F.cat === m.topCat;
+  var topSub = m.topCat ? (m.topCatCount + t("unitItems") + " · " + (m.total ? (m.topCatCount / m.total * 100).toFixed(1) : "0.0") + "%") : "";
+
+  box.innerHTML =
+    kpiBtn("total", "k1", String(m.total), t("kTotal"), "", bTotal, onTotal) +
+    kpiBtn("rate", "k2", m.total ? m.rate.toFixed(1) + "%" : "–", t("kRate"), m.total ? (m.done + " / " + m.total + t("unitItems")) : "", bRate, onRate) +
+    kpiBtn("pending", "k3", String(m.pending), t("kPending"), "", bPend, onPending) +
+    kpiBtn("urgent", "k4", String(m.urgentOpen), t("kUrgent"), "", bUrg, onUrg) +
+    kpiBtn("avgh", "k5", fmtHours(m.avgH), t("kAvg"), "", bAvg, onAvg) +
+    kpiBtn("topcat", "k6", m.topCat ? esc(dispCat(m.topCat)) : "–", t("kTopCat"), esc(topSub), bTop, onTop);
+}
+
+function applyKpi(id) {
+  if (id === "total") { F.status = ""; F.urg = ""; F.duration = ""; F.focusId = ""; F.recurrence = null; }
+  else if (id === "rate") { F.status = "완료"; F.urg = ""; F.duration = ""; F.focusId = ""; F.recurrence = null; }
+  else if (id === "pending") { F.status = "__open"; F.urg = ""; F.duration = ""; F.focusId = ""; F.recurrence = null; }
+  else if (id === "urgent") { F.status = "__open"; F.urg = "긴급"; F.duration = ""; F.focusId = ""; F.recurrence = null; }
+  else if (id === "avgh") { F.status = "완료"; F.urg = ""; F.duration = ""; F.focusId = ""; F.recurrence = null; afterChange(); scrollToCard("durCard"); return; }
+  else if (id === "topcat") {
+    var m = (STATE.view && STATE.view.metrics) || metricsOf(STATE.rows.filter(matchFilters));
+    if (m.topCat) F.cat = (F.cat === m.topCat ? "" : m.topCat);
+  }
+  afterChange();
+}
+function scrollToCard(id) { var e = $(id); if (e && e.scrollIntoView) { try { e.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { e.scrollIntoView(); } } }
+
+/* ---------- 11. 재발 주의 카드 ---------- */
+function renderRecurrences(recs) {
+  var box = $("recurBox"); if (!box) return;
+  if (!recs.length) {
+    box.innerHTML = '<div class="card alert-card zero"><div class="ac-head"><h2 style="color:var(--navy)">🔁 ' + esc(t("recTitle")) + '</h2></div><p class="hint">' + esc(t("recNone")) + '</p></div>';
+    return;
+  }
+  var h = '<div class="card alert-card"><div class="ac-head"><h2>🔁 ' + esc(t("recTitle")) + ' <span class="cnt">' + recs.length + '</span></h2><span class="hint">' + esc(t("recHint")) + '</span></div><div class="rec-grid">';
+  recs.forEach(function (x, i) {
+    var on = !!(F.recurrence && F.recurrence.key === x.key);
+    var span = Math.max(0, Math.round((x.toMs - x.fromMs) / DAY));
+    var meta = span === 0 ? t("recSameDay", x.count) : t("recCount", x.count, span);
+    h += '<button type="button" class="rec-item' + (on ? " on" : "") + '" data-act="rec" data-i="' + i + '" title="' + esc(t("recClickTip")) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="rec-top"><b>' + esc(dispZone(x.zone)) + ' · ' + esc(x.building || t("bldUnk")) + '</b><span class="rec-cat">' + esc(dispCat(x.category)) + '</span></span>' +
+      '<span class="rec-meta">🔁 ' + esc(meta) + ' · ' + esc(t("recTotal", x.total)) + '</span>' +
+      '<span class="rec-dates">' + esc(fmtDate(x.fromMs)) + (x.count > 2 ? " ~ " : " / ") + esc(fmtDate(x.toMs)) + '</span>' +
+    '</button>';
+  });
+  h += '</div></div>';
+  box.innerHTML = h;
+}
+
+/* ---------- 12. 사전 대처·개선 포인트 요약 ---------- */
+function renderInsights(v) {
+  var box = $("insightBox"); if (!box) return;
+  var rows = v.filtered, m = v.metrics, now = v.now;
+  var long3 = 0, long7 = 0;
+  rows.forEach(function (r) { if (r.isOpen && r.createdMs != null) { var a = (now - r.createdMs) / DAY; if (a >= 3) long3++; if (a >= 7) long7++; } });
+
+  var kwC = {};
+  rows.forEach(function (r) { r.kwIds.forEach(function (k) { kwC[k] = (kwC[k] || 0) + 1; }); });
+  var kwTop = ""; Object.keys(kwC).forEach(function (k) { if (!kwTop || kwC[k] > kwC[kwTop]) kwTop = k; });
+
+  var bC = {};
+  rows.forEach(function (r) { var k = r.zone + "\u0001" + r.building; bC[k] = (bC[k] || 0) + 1; });
+  var bTopK = ""; Object.keys(bC).forEach(function (k) { if (!bTopK || bC[k] > bC[bTopK]) bTopK = k; });
+
+  var items = [];
+  if (m.topCat) {
+    var catBit = t("insCat", dispCat(m.topCat), m.topCatCount, m.total ? (m.topCatCount / m.total * 100).toFixed(1) : "0.0");
+    if (v.mom) {
+      var pc = v.mom.cur.cats[m.topCat] || 0, pv = v.mom.prev.cats[m.topCat] || 0;
+      var b = momBadge("count", pc, pv, v.mom, { betterUp: null });
+      if (b) catBit += " " + b;
+    }
+    items.push({ ic: "🔧", html: catBit });
+  } else items.push({ ic: "🔧", html: esc(t("insCatNone")) });
+
+  if (v.recs.length) {
+    var r0 = v.recs[0];
+    items.push({ ic: "🔁", html: t("insRec", dispZone(r0.zone) + " · " + (r0.building || t("bldUnk")) + " · " + dispCat(r0.category), r0.count) });
+  } else if (bTopK) {
+    items.push({ ic: "🔁", html: t("insRecNone", dispZone(bTopK.split("\u0001")[0]) + " · " + (bTopK.split("\u0001")[1] || t("bldUnk")), bC[bTopK]) });
+  }
+
+  if (kwTop) items.push({ ic: "🏷️", html: t("insKw", kwLabel(kwTop), kwC[kwTop], rows.length ? (kwC[kwTop] / rows.length * 100).toFixed(1) : "0.0") });
+  else items.push({ ic: "🏷️", html: esc(t("insKwNone")) });
+
+  items.push({ ic: "⏳", html: long3 ? t("insDelay", long3, long7) : esc(t("insDelayNone")) });
+
+  box.innerHTML = '<ul class="ins">' + items.map(function (x) { return '<li><span class="ii" aria-hidden="true">' + x.ic + '</span><span>' + x.html + '</span></li>'; }).join("") + '</ul>';
+}
+
+/* ---------- 13. 월별 추이 ---------- */
+function renderTrend(v) {
+  var box = $("trendBox"); if (!box) return;
+  var months = STATE.monthsAxis || [];
+  if (!months.length) { box.innerHTML = '<div class="empty">' + esc(t("noData")) + '</div>'; return; }
+  var rc = {}, dc = {};
+  v.trendRows.forEach(function (r) { if (r.month) rc[r.month] = (rc[r.month] || 0) + 1; if (r.doneMonth) dc[r.doneMonth] = (dc[r.doneMonth] || 0) + 1; });
+  var max = 1;
+  months.forEach(function (mo) { max = Math.max(max, rc[mo] || 0, dc[mo] || 0); });
+  var html = '<div class="legend"><span><i class="lg-cre"></i>' + esc(t("trendReq")) + '</span><span><i class="lg-don"></i>' + esc(t("trendDone")) + '</span></div><div class="trend" role="group" aria-label="' + esc(t("trendTitle")) + '">';
+  months.forEach(function (mo, i) {
+    var r = rc[mo] || 0, d = dc[mo] || 0;
+    var hr = Math.round(r / max * 128), hd = Math.round(d / max * 128);
+    if (r > 0 && hr < 4) hr = 4; if (d > 0 && hd < 4) hd = 4;
+    var on = F.month === mo;
+    var withY = i === 0 || +mo.slice(5, 7) === 1;
+    html += '<button type="button" class="tcol' + (on ? " on" : "") + '" data-act="month" data-v="' + mo + '" title="' + esc(t("trendTip", monthLabel(mo), r, d)) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="tvals"><i>' + r + '</i><em>' + d + '</em></span>' +
+      '<span class="tbars"><span class="tbar cre" style="height:' + hr + 'px"></span><span class="tbar don" style="height:' + hd + 'px"></span></span>' +
+      '<span class="tmon">' + esc(monthAxis(mo, withY)) + '</span></button>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+/* ---------- 14. 랭킹 렌더 ---------- */
+function rankHtml(items, o) {
+  if (!items.length) return '<div class="empty">' + esc(o.empty || t("noData")) + '</div>';
+  var max = items[0].count || 1, base = o.base || 0;
+  return '<div class="rank">' + items.map(function (it) {
+    var pct = base ? (it.count / base * 100) : 0;
+    var w = Math.max(3, Math.round(it.count / max * 100));
+    var on = o.active !== undefined && o.active !== null && o.active === it.key;
+    return '<button type="button" class="rrow' + (on ? " on" : "") + '" data-act="' + o.act + '" data-v="' + esc(it.key == null ? "" : it.key) + '"' + (it.attrs || "") + ' title="' + esc(t("rankClickTip")) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="rl">' + esc(it.label) + '</span>' +
+      '<span class="rtrack"><span class="rfill ' + (o.cls || "cre") + '" style="width:' + w + '%"></span></span>' +
+      '<span class="rv">' + it.count + esc(o.unit || "") + ' · ' + pct.toFixed(1) + '%</span></button>';
+  }).join("") + '</div>';
+}
+
+function renderCat(v) {
+  var box = $("catBox"); if (!box) return;
+  var map = countMap(v.catRows, function (r) { return r.category || "(기타)"; });
+  var items = rankFromMap(map, function (k) { return k === "(기타)" ? dispCat("기타") : dispCat(k); });
+  box.innerHTML = rankHtml(items, { act: "cat", cls: "cre", base: v.catRows.length, unit: t("unitItems"), active: F.cat, empty: t("noData") });
+}
+function renderTeam(v) {
+  var box = $("teamBox"); if (!box) return;
+  var map = countMap(v.teamRows, teamKey);
+  var items = rankFromMap(map, dispTeamKey);
+  box.innerHTML = rankHtml(items, { act: "team", cls: "blue", base: v.teamRows.length, unit: t("unitItems"), active: F.team, empty: t("noData") });
+}
+function renderKw(v) {
+  var box = $("kwBox"); if (!box) return;
+  var map = {};
+  v.kwRows.forEach(function (r) { r.kwIds.forEach(function (k) { map[k] = (map[k] || 0) + 1; }); });
+  var items = rankFromMap(map, kwLabel).slice(0, 12);
+  box.innerHTML = rankHtml(items, { act: "keyword", cls: "purple", base: v.kwRows.length, unit: t("unitItems"), active: F.keyword ? F.keyword.id : "", empty: t("kwEmpty") });
+}
+function renderReq(v) {
+  var box = $("reqBox"); if (!box) return;
+  var map = countMap(v.reqRows, function (r) { return r.name || "__none"; });
+  var items = rankFromMap(map, function (k) { return k === "__none" ? t("requesterUnk") : k; }).slice(0, 15);
+  box.innerHTML = rankHtml(items, { act: "requester", cls: "amber", base: v.reqRows.length, unit: t("unitItems"), active: F.requester || "", empty: t("noData") });
+}
+function renderBld(v) {
+  var box = $("bldBox"); if (!box) return;
+  var map = countMap(v.bldRows, function (r) { return r.zone + "\u0001" + r.building; });
+  var items = rankFromMap(map, function (k) { var p = k.split("\u0001"); return dispZone(p[0]) + " · " + (p[1] || t("bldUnk")); }).slice(0, 15);
+  items.forEach(function (it) { var p = it.key.split("\u0001"); it.attrs = ' data-z="' + esc(p[0]) + '" data-b="' + esc(p[1] || "") + '"'; });
+  var actKey = (F.zone && F.building) ? (F.zone + "\u0001" + F.building) : "";
+  box.innerHTML = rankHtml(items, { act: "bld", cls: "green", base: v.bldRows.length, unit: t("unitItems"), active: actKey, empty: t("noData") });
+}
+
+/* ---------- 15. 처리 시간 분포 ---------- */
+function renderDuration(v) {
+  var box = $("durBox"); if (!box) return;
+  var counts = { b0: 0, b1: 0, b2: 0, b3: 0 }, durs = [];
+  v.durRows.forEach(function (r) {
+    if (r.status !== "완료" || r.durH == null) return;
+    counts[durBucket(r.durH)]++; durs.push(r.durH);
+  });
+  var base = durs.length;
+  if (!base) { box.innerHTML = '<div class="empty">' + esc(t("durEmpty")) + '</div>'; return; }
+  var max = Math.max(counts.b0, counts.b1, counts.b2, counts.b3) || 1;
+  var clsMap = { b0: "green", b1: "blue", b2: "amber", b3: "red" };
+  var h = '<div class="rank">';
+  DUR_BUCKETS.forEach(function (b) {
+    var c = counts[b], w = Math.max(3, Math.round(c / max * 100)), on = F.duration === b;
+    h += '<button type="button" class="rrow' + (on ? " on" : "") + '" data-act="dur" data-v="' + b + '" title="' + esc(t("rankClickTip")) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="rl">' + esc(t("durB" + b.slice(1))) + '</span>' +
+      '<span class="rtrack"><span class="rfill ' + clsMap[b] + '" style="width:' + w + '%"></span></span>' +
+      '<span class="rv">' + c + t("unitItems") + ' · ' + (c / base * 100).toFixed(1) + '%</span></button>';
+  });
+  h += '</div>';
+  var avg = durs.reduce(function (a, b) { return a + b; }, 0) / base;
+  var sorted = durs.slice().sort(function (a, b) { return a - b; });
+  var mid = Math.floor(sorted.length / 2);
+  var med = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  h += '<div class="dur-stat">' + esc(t("durStat", base, fmtHours(avg), fmtHours(med))) + '</div>';
+  box.innerHTML = h;
+}
+
+/* ---------- 16. 장기 미처리 워치리스트 ---------- */
+function collectLongPending(rows, now) {
+  var list = [];
+  rows.forEach(function (r) {
+    if (!r.isOpen || r.createdMs == null) return;
+    var age = (now - r.createdMs) / DAY;
+    if (age >= 3) list.push({ r: r, age: age });
+  });
+  list.sort(function (a, b) { return b.age - a.age; });
+  return list;
+}
+
+function renderDelay(v) {
+  var box = $("delayBox"); if (!box) return;
+  var list = collectLongPending(v.filtered, v.now);
+  if (!list.length) { box.innerHTML = '<div class="empty">' + esc(t("delayNone")) + '</div>'; return; }
+  var n7 = 0; list.forEach(function (x) { if (x.age >= 7) n7++; });
+  var n3 = list.length - n7;
+  var h = '<div class="dl-chips"><span class="dl-chip crit">' + esc(t("delayCrit")) + " " + n7 + esc(t("unitItems")) + '</span><span class="dl-chip warn">' + esc(t("delayWarn")) + " " + n3 + esc(t("unitItems")) + '</span></div><div class="dl-list">';
+  list.slice(0, 25).forEach(function (x) {
+    var r = x.r, days = Math.floor(x.age), crit = x.age >= 7, on = F.focusId === r.id;
+    h += '<button type="button" class="drow' + (on ? " on" : "") + '" data-act="focus" data-v="' + esc(r.id) + '" title="' + esc(t("delayHint")) + '">' +
+      '<span class="dday ' + (crit ? "crit" : "warn") + '">D+' + days + '<small>' + esc(t("delayDaysUnit")) + '</small></span>' +
+      '<span class="dmain">' +
+        '<span class="dt"><span class="loc">' + esc(dispZone(r.zone)) + ' · ' + esc(r.building || "-") + (r.location ? " · " + esc(r.location) : "") + '</span>' +
+          '<span class="badge b-' + String(r.status).replace(/\s/g, "-") + '">' + esc(dispStatus(r.status)) + '</span>' +
+          (r.urgency === "긴급" ? '<span class="badge b-긴급">' + esc(dispUrg("긴급")) + '</span>' : '') +
+        '</span>' +
+        '<span class="dm">' + esc(r.id) + ' · ' + esc(dispCat(r.category)) + ' · ' + esc(dispTeamKey(teamKey(r))) + ' · ' + esc(r.name || "-") + ' · ' + esc(fmtDate(r.createdMs)) + '</span>' +
+        '<span class="dd">' + esc(r.detail) + '</span>' +
+      '</span></button>';
+  });
+  h += '</div>';
+  if (list.length > 25) h += '<div class="hint" style="margin-top:6px">' + esc(t("delayMore", list.length - 25)) + '</div>';
+  box.innerHTML = h;
+}
+
+/* ---------- 17. 상세 내역 테이블 ---------- */
+function durCell(r, now) {
+  if (r.status === "완료") return r.durH != null ? fmtHours(r.durH) : "–";
+  if (r.createdMs == null) return "–";
+  var days = (now - r.createdMs) / DAY;
+  return (days >= 1 ? Math.floor(days) + (LANG === "en" ? "d" : "일") : Math.round(days * 24) + (LANG === "en" ? "h" : "시간")) + " " + (LANG === "en" ? "open" : "경과");
+}
+
+function renderTable(v) {
+  var title = $("tblTitle"), hint = $("tblHint"), wrap = $("tblWrap"); if (!wrap) return;
+  if (title) title.textContent = t("tblTitle", v.filtered.length);
+  if (hint) hint.textContent = t("tblHint");
+  var rows = v.filtered.slice().sort(function (a, b) { return (b.createdMs || 0) - (a.createdMs || 1); });
+  if (!rows.length) { wrap.innerHTML = '<div class="empty" style="border:0">' + esc(t("tblEmpty")) + '</div>'; return; }
+  var h = '<table class="rt"><thead><tr>' +
+    '<th>' + esc(t("thDate")) + '</th><th>' + esc(t("thId")) + '</th><th>' + esc(t("thStatus")) + '</th><th>' + esc(t("thUrg")) + '</th><th>' + esc(t("thCat")) + '</th><th>' + esc(t("thTeam")) + '</th><th>' + esc(t("thName")) + '</th><th>' + esc(t("thLoc")) + '</th><th>' + esc(t("thDetail")) + '</th><th>' + esc(t("thNote")) + '</th><th>' + esc(t("thDur")) + '</th>' +
+  '</tr></thead><tbody>';
+  rows.forEach(function (r) {
+    h += '<tr>' +
+      '<td class="nw">' + esc(fmtDateTime(r.createdMs)) + '</td>' +
+      '<td class="nw"><button type="button" class="tid" data-act="focus" data-v="' + esc(r.id) + '" title="' + esc(t("tblHint")) + '">' + esc(r.id) + '</button></td>' +
+      '<td class="nw"><span class="badge b-' + String(r.status).replace(/\s/g, "-") + '">' + esc(dispStatus(r.status)) + '</span></td>' +
+      '<td class="nw">' + (r.urgency === "긴급" ? '<span class="badge b-긴급">' + esc(dispUrg("긴급")) + '</span>' : '<span class="badge b-일반">' + esc(dispUrg(r.urgency)) + '</span>') + '</td>' +
+      '<td class="nw">' + esc(dispCat(r.category)) + '</td>' +
+      '<td class="nw">' + esc(dispTeamKey(teamKey(r))) + '</td>' +
+      '<td>' + esc(r.name || "-") + '</td>' +
+      '<td class="loc"><b>' + esc(dispZone(r.zone)) + '</b> · ' + esc(r.building || "-") + (r.location ? '<br>' + esc(r.location) : '') + '</td>' +
+      '<td class="det">' + esc(r.detail) + '</td>' +
+      '<td class="note">' + esc(r.adminNote || "") + '</td>' +
+      '<td class="nw">' + esc(durCell(r, v.now)) + '</td>' +
+    '</tr>';
+  });
+  h += '</tbody></table>';
+  wrap.innerHTML = h;
+}
+
+/* ---------- 18. 메인 렌더 ---------- */
+function afterChange() {
+  syncFilterInputs();
+  renderDashboard();
+}
+
+function renderDashboard() {
+  if (!STATE.rows) return;
+  var v = buildView();
+  STATE.view = v;
+  renderMomCap(v.mom);
+  renderKpis(v);
+  renderRecurrences(v.recs);
+  renderInsights(v);
+  renderTrend(v);
+  renderCat(v); renderTeam(v); renderKw(v); renderReq(v); renderBld(v);
+  renderDelay(v); renderDuration(v);
+  renderTable(v);
+  renderChips();
+  renderFilterMeta(v);
+}
+
+/* ---------- 19. 이벤트 ---------- */
+function onAction(el) {
+  var act = el.getAttribute("data-act");
+  if (!act) return false;
+  if (act === "chip") { clearFilter(el.getAttribute("data-k")); afterChange(); return true; }
+  if (act === "clearall") { F = defaultFilter(); afterChange(); return true; }
+  if (act === "csv") { downloadCsv(); return true; }
+  if (act === "print") { doPrint(); return true; }
+  if (act === "kpi") { applyKpi(el.getAttribute("data-v")); return true; }
+  if (act === "month") { var v = el.getAttribute("data-v"); F.month = F.month === v ? "" : v; F.recurrence = null; afterChange(); return true; }
+  if (act === "cat") { var vc = el.getAttribute("data-v"); F.cat = F.cat === vc ? "" : vc; afterChange(); return true; }
+  if (act === "team") { var vt = el.getAttribute("data-v"); F.team = F.team === vt ? "" : vt; afterChange(); return true; }
+  if (act === "keyword") { var id = el.getAttribute("data-v"); F.keyword = (F.keyword && F.keyword.id === id) ? null : { id: id }; afterChange(); return true; }
+  if (act === "requester") { var nm = el.getAttribute("data-v"); F.requester = F.requester === nm ? "" : nm; afterChange(); return true; }
+  if (act === "bld") {
+    var z = el.getAttribute("data-z") || "", b = el.getAttribute("data-b") || "";
+    if (F.zone === z && F.building === b) { F.zone = ""; F.building = ""; } else { F.zone = z; F.building = b; }
+    afterChange(); return true;
+  }
+  if (act === "dur") { var bk = el.getAttribute("data-v"); F.duration = F.duration === bk ? "" : bk; afterChange(); return true; }
+  if (act === "rec") {
+    var i = +el.getAttribute("data-i"), x = STATE.view && STATE.view.recs[i];
+    if (!x) return true;
+    if (F.recurrence && F.recurrence.key === x.key) F.recurrence = null;
+    else {
+      var set = {}; x.ids.forEach(function (id2) { set[id2] = 1; });
+      F.recurrence = { key: x.key, set: set, count: x.count, label: dispZone(x.zone) + " · " + (x.building || t("bldUnk")) + " · " + dispCat(x.category) };
+      F.focusId = "";
+    }
+    afterChange(); return true;
+  }
+  if (act === "focus") { var fid = el.getAttribute("data-v"); F.focusId = F.focusId === fid ? "" : fid; F.recurrence = null; afterChange(); return true; }
+  return false;
+}
+
+function bindGlobal() {
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!el) return;
+    if (el.closest && el.closest("#app")) { if (onAction(el)) return; }
+    else if (el.getAttribute("data-act") === "retry") { loadData(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var el = e.target;
+    if (!el || el.tagName !== "BUTTON") return;
+    if (!el.getAttribute("data-act")) return;
+    e.preventDefault(); el.click();
+  });
+  [].forEach.call(document.querySelectorAll(".lang-sw [data-lang]"), function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+  });
+  $("btnRefresh").onclick = function () { refreshData(); };
+  $("btnPrint").onclick = doPrint;
+  $("btnCsv").onclick = downloadCsv;
+  $("btnLogout").onclick = logout;
+  $("gateForm").onsubmit = doLogin;
+}
+
+function setLang(l) {
+  var next = l === "en" ? "en" : "ko";
+  if (next === LANG) return;
+  LANG = next;
+  lsSet(LANG_KEY, LANG);
+  applyStaticText();
+  if (!$("app").hidden) { buildFilterBar(); renderDashboard(); }
+  if (!$("gate").hidden) { $("gateErr").textContent = ""; $("gateBtn").disabled = false; $("gateBtn").textContent = t("gateLogin"); }
+}
+
+/* ---------- 20. 로그인 / 데이터 로드 ---------- */
+function showGate(msgKey) {
+  $("app").hidden = true; $("loading").hidden = true; $("gate").hidden = false;
+  [].forEach.call(document.querySelectorAll(".tb-admin"), function (el) { el.hidden = true; });
+  $("gateErr").textContent = msgKey ? t(msgKey) : "";
+  $("gateBtn").disabled = false; $("gateBtn").textContent = t("gateLogin");
+  setTimeout(function () { try { $("gatePw").focus(); } catch (e) {} }, 30);
+}
+
+function showLoadError(code) {
+  var msg;
+  if (code === "timeout") msg = t("errTimeout");
+  else if (code === "network") msg = t("errNetwork");
+  else msg = String(code || t("errUnknown"));
+  $("loading").hidden = false;
+  $("loading").innerHTML = '<div class="state-ic" style="font-size:30px">⚠️</div><p style="font-weight:800;color:#b02a1c;margin:6px 0">' + esc(t("loadFail")) + '</p><p class="hint">' + esc(msg) + '</p><button type="button" class="btn primary" data-act="retry" style="margin-top:10px">' + esc(t("retry")) + '</button>';
+}
+
+function doLogin(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var pw = $("gatePw").value;
+  if (!pw) { $("gateErr").textContent = t("gateErrEmpty"); return; }
+  var btn = $("gateBtn"); btn.disabled = true; btn.textContent = t("gateLogging");
+  $("gateErr").textContent = "";
+  apiPost("login", { password: pw }, "").then(function (j) {
+    btn.disabled = false; btn.textContent = t("gateLogin");
+    if (!j || !j.token) throw new Error("no token");
+    STATE.token = j.token;
+    ssSet(TOKEN_KEY, STATE.token);
+    $("gatePw").value = "";
+    loadData();
+  }).catch(function (e) {
+    btn.disabled = false; btn.textContent = t("gateLogin");
+    var code = (e && e.code) || "";
+    if (code === "timeout") $("gateErr").textContent = t("errTimeout");
+    else if (code === "network") $("gateErr").textContent = t("errNetwork");
+    else if (code.indexOf("비밀번호") >= 0) $("gateErr").textContent = t("gateWrongPw");
+    else if (code.indexOf("로그인 시도") >= 0) $("gateErr").textContent = t("gateTooMany");
+    else $("gateErr").textContent = t("gateFail") + code;
+  });
+}
+
+function applyList(j) {
+  STATE.rows = (j.requests || []).map(normalize);
+  STATE.counts = j.counts || {};
+  STATE.urgentOpen = j.urgentOpen || 0;
+  STATE.loadedAt = Date.now();
+  refreshMeta();
+}
+
+function loadData() {
+  if (STATE.busy) return;
+  STATE.busy = true;
+  $("gate").hidden = true; $("app").hidden = true; $("loading").hidden = false;
+  $("loading").innerHTML = '<div class="spinner" aria-hidden="true"></div><p>' + esc(t("loading")) + '</p>';
+  apiPost("list", {}, STATE.token).then(function (j) {
+    STATE.busy = false;
+    if (j.admin !== true) { var e = new Error("NOTADMIN"); e.code = "NOTADMIN"; throw e; }
+    applyList(j);
+    $("loading").hidden = true;
+    $("app").hidden = false;
+    [].forEach.call(document.querySelectorAll(".tb-admin"), function (el) { el.hidden = false; });
+    buildFilterBar();
+    renderDashboard();
+  }).catch(function (e) {
+    STATE.busy = false;
+    $("loading").hidden = true;
+    var code = (e && e.code) || (e && e.message) || "";
+    if (code === "UNAUTHORIZED" || code === "NOTADMIN") {
+      STATE.token = ""; ssSet(TOKEN_KEY, "");
+      showGate("gateExpired");
+    } else {
+      showLoadError(code);
+    }
+  });
+}
+
+function refreshData() {
+  if (!STATE.token || STATE.busy) return;
+  STATE.busy = true;
+  var btn = $("btnRefresh"); if (btn) btn.disabled = true;
+  apiPost("list", {}, STATE.token).then(function (j) {
+    STATE.busy = false; if (btn) btn.disabled = false;
+    if (j.admin !== true) { throw Object.assign(new Error("NOTADMIN"), { code: "NOTADMIN" }); }
+    applyList(j);
+    buildFilterBar();
+    renderDashboard();
+    toast(t("refreshed"));
+  }).catch(function (e) {
+    STATE.busy = false; if (btn) btn.disabled = false;
+    var code = (e && e.code) || "";
+    if (code === "UNAUTHORIZED" || code === "NOTADMIN") { STATE.token = ""; ssSet(TOKEN_KEY, ""); showGate("gateExpired"); }
+    else toast(t("loadFail") + " " + (code === "timeout" ? t("errTimeout") : code === "network" ? t("errNetwork") : code));
+  });
+}
+
+function logout() {
+  STATE.token = ""; ssSet(TOKEN_KEY, "");
+  STATE.rows = []; STATE.view = null;
+  showGate("");
+}
+
+/* ---------- 21. CSV ---------- */
+function csvCell(v) {
+  var s = String(v == null ? "" : v);
+  if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function buildCsv(rows, now) {
+  var head = ["접수일시", "접수번호", "상태", "긴급도", "공종", "팀", "신청자", "구역", "건물", "호실", "내용", "처리메모", "완료일시", "소요시간(시간)", "경과일(미처리)"];
+  var lines = [head.map(csvCell).join(",")];
+  rows.slice().sort(function (a, b) { return (b.createdMs || 0) - (a.createdMs || 1); }).forEach(function (r) {
+    var age = (r.isOpen && r.createdMs != null) ? ((now - r.createdMs) / DAY).toFixed(1) : "";
+    lines.push([
+      fmtDateTime(r.createdMs), r.id, r.status, r.urgency, r.category, r.team, r.name, r.zone, r.building, r.location,
+      r.detail, r.adminNote, r.status === "완료" ? fmtDateTime(r.doneMs) : "", r.durH != null ? r.durH.toFixed(2) : "", age
+    ].map(csvCell).join(","));
+  });
+  return lines.join("\r\n");
+}
+function downloadCsv() {
+  var v = STATE.view || buildView();
+  if (!v.filtered.length) { toast(t("csvEmpty")); return; }
+  var csv = "\uFEFF" + buildCsv(v.filtered, Date.now());
+  var p = tzPartsOf(Date.now());
+  var stamp = "" + p.y + pad2(p.m) + pad2(p.d) + "-" + pad2(p.h) + pad2(p.mi);
+  var name = "bncp_repair_analytics_" + (F.month || "all") + "_" + stamp + ".csv";
+  try {
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name; a.style.display = "none";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 800);
+    toast(t("csvDone"));
+  } catch (e) { toast("CSV: " + (e && e.message ? e.message : e)); }
+}
+window.__bncpCsv = buildCsv;
+
+/* ---------- 22. A4 인쇄 리포트 ---------- */
+function printKpi(label, value, badgeHtml) {
+  var cls = "m-neutral", txt = "";
+  if (badgeHtml) {
+    var m = /class="mom ([a-z]+)"/.exec(badgeHtml);
+    var txtM = />([^<]+)<\/span>/.exec(badgeHtml.replace(/title="[^"]*"/, ""));
+    if (m) cls = "m-" + m[1];
+    txt = txtM ? txtM[1] : "";
+  }
+  return '<div class="pr-kpi"><span class="l">' + esc(label) + '</span><span class="v">' + value + '</span>' + (txt ? '<span class="m ' + cls + '">' + esc(txt) + '</span>' : "") + '</div>';
+}
+
+function printRankTable(items, unit, cls, labelHead, max) {
+  if (!items.length) return '<div style="font-size:9px;color:#6a7a90">' + esc(t("noData")) + '</div>';
+  var list = (max ? items.slice(0, max) : items);
+  var top = list[0].count || 1;
+  var base = items.base || 0;
+  var h = '<table><thead><tr><th>' + esc(labelHead) + '</th><th class="num">' + esc(t("prThCount")) + '</th><th class="num">' + esc(t("prThShare")) + '</th><th style="width:34%"></th></tr></thead><tbody>';
+  list.forEach(function (it) {
+    var pct = base ? (it.count / base * 100).toFixed(1) + "%" : "";
+    var w = Math.max(4, Math.round(it.count / top * 100));
+    h += '<tr><td>' + esc(it.label) + '</td><td class="num">' + it.count + esc(unit) + '</td><td class="num">' + esc(pct) + '</td><td><div class="pr-bar"><div class="pr-fill ' + cls + '" style="width:' + w + '%"></div></div></td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+function preparePrint() {
+  var v = STATE.view || buildView();
+  var out = $("printReport"); if (!out) return;
+  var m = v.metrics, mom = v.mom, now = v.now;
+  var periodTxt = F.month ? monthLabel(F.month) : t("prPeriodAll");
+  var chips = activeChips().filter(function (c) { return c.k !== "month"; });
+  var filterTxt = chips.length ? chips.map(function (c) { return c.label; }).join(" · ") : t("prFilterNone");
+  var h = "";
+  h += '<h1>📊 ' + esc(t("prTitle")) + '</h1>';
+  h += '<div class="pr-sub">' + esc(t("prSub")) + ' · ' + esc(periodTxt) + ' · ' + esc(t("prGenerated")) + ' ' + esc(fmtDateTime(now)) + ' (' + esc(TZ) + ')</div>';
+  h += '<div style="font-size:9px;margin-bottom:6px"><b>' + esc(t("chipsLbl")) + ':</b> ' + esc(filterTxt) + ' · ' + esc(t("fCount", v.filtered.length, STATE.rows.length)) + '</div>';
+
+  /* KPI */
+  var mc = mom ? mom.cur : null, mp = mom ? mom.prev : null;
+  var bTotal = mom ? momBadge("count", mc.total, mp.total, mom, { betterUp: null }) : "";
+  var bRate = mom ? momBadge("rate", mc.rate, mp.rate, mom, { betterUp: true }) : "";
+  var bPend = mom ? momBadge("count", mc.pending, mp.pending, mom, { betterUp: false }) : "";
+  var bUrg = mom ? momBadge("count", mc.urgentOpen, mp.urgentOpen, mom, { betterUp: false }) : "";
+  var bAvg = mom ? momBadge("hours", mc.avgH, mp.avgH, mom, { betterUp: false }) : "";
+  var bTop = (mom && mc.topCat) ? momBadge("count", mc.topCatCount, mp.cats[mc.topCat] || 0, mom, { betterUp: null }) : "";
+  var momNote = mom ? (t(mom.latest ? "momCapLatest" : "momCapMonth", monthLabel(mom.prevKey), monthLabel(mom.ref))) : "";
+  h += '<div class="pr-card"><h2>' + esc(t("prKpi")) + ' <span style="font-weight:400;color:#4a5b73;font-size:8.5px">' + esc(momNote) + '</span></h2><div class="pr-kpis">' +
+    printKpi(t("kTotal"), String(m.total), bTotal) +
+    printKpi(t("kRate"), m.total ? m.rate.toFixed(1) + "%" : "–", bRate) +
+    printKpi(t("kPending"), String(m.pending), bPend) +
+    printKpi(t("kUrgent"), String(m.urgentOpen), bUrg) +
+    printKpi(t("kAvg"), fmtHours(m.avgH), bAvg) +
+    printKpi(t("kTopCat"), m.topCat ? esc(dispCat(m.topCat)) : "–", bTop) +
+  '</div></div>';
+
+  /* 인사이트 (+ 지연) */
+  var longList = collectLongPending(v.filtered, now);
+  var n7 = 0; longList.forEach(function (x) { if (x.age >= 7) n7++; });
+  var n3 = longList.length - n7;
+  var kwMap = {}; v.filtered.forEach(function (r) { r.kwIds.forEach(function (k) { kwMap[k] = (kwMap[k] || 0) + 1; }); });
+  var kwItems = rankFromMap(kwMap, kwLabel);
+  var bMap = countMap(v.filtered, function (r) { return r.zone + "\u0001" + r.building; });
+  var bItems = rankFromMap(bMap, function (k) { var p = k.split("\u0001"); return dispZone(p[0]) + " · " + (p[1] || t("bldUnk")); });
+  var ins = [];
+  if (m.topCat) ins.push(t("insCat", dispCat(m.topCat), m.topCatCount, m.total ? (m.topCatCount / m.total * 100).toFixed(1) : "0.0").replace(/<[^>]+>/g, ""));
+  else ins.push(t("insCatNone"));
+  if (v.recs.length) { var r0 = v.recs[0]; ins.push(t("insRec", dispZone(r0.zone) + " · " + (r0.building || t("bldUnk")) + " · " + dispCat(r0.category), r0.count).replace(/<[^>]+>/g, "")); }
+  else if (bItems.length) ins.push(t("insRecNone", bItems[0].label, bItems[0].count).replace(/<[^>]+>/g, ""));
+  if (kwItems.length) ins.push(t("insKw", kwItems[0].label, kwItems[0].count, v.filtered.length ? (kwItems[0].count / v.filtered.length * 100).toFixed(1) : "0.0").replace(/<[^>]+>/g, ""));
+  else ins.push(t("insKwNone"));
+  ins.push(longList.length ? t("insDelay", longList.length, n7).replace(/<[^>]+>/g, "") : t("insDelayNone"));
+  h += '<div class="pr-card"><h2>' + esc(t("prIns")) + '</h2><ul class="pr-ins">' + ins.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul></div>';
+
+  /* 재발 주의 */
+  h += '<div class="pr-card"><h2>🔁 ' + esc(t("prRec")) + '</h2>';
+  if (v.recs.length) {
+    h += '<table><thead><tr><th>' + esc(t("prThZone")) + '</th><th>' + esc(t("prThCat")) + '</th><th class="num">' + esc(t("prThCount")) + '</th><th>' + esc(t("prThSpan")) + '</th></tr></thead><tbody>';
+    v.recs.slice(0, 15).forEach(function (x) {
+      var span = Math.max(0, Math.round((x.toMs - x.fromMs) / DAY));
+      h += '<tr><td>' + esc(dispZone(x.zone) + " · " + (x.building || t("bldUnk"))) + '</td><td>' + esc(dispCat(x.category)) + '</td><td class="num">' + x.count + ' (' + x.total + ')</td><td>' + esc(fmtDate(x.fromMs) + " ~ " + fmtDate(x.toMs) + " (" + span + (LANG === "en" ? "d)" : "일)")) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  } else h += '<div style="font-size:9px;color:#6a7a90">' + esc(t("prRecNone")) + '</div>';
+  h += '</div>';
+
+  /* 월별 추이 차트 */
+  var months = STATE.monthsAxis || [];
+  var rc = {}, dc = {};
+  v.trendRows.forEach(function (r) { if (r.month) rc[r.month] = (rc[r.month] || 0) + 1; if (r.doneMonth) dc[r.doneMonth] = (dc[r.doneMonth] || 0) + 1; });
+  var maxT = 1; months.forEach(function (mo) { maxT = Math.max(maxT, rc[mo] || 0, dc[mo] || 0); });
+  h += '<div class="pr-card"><h2>' + esc(t("prTrend")) + '</h2>';
+  if (months.length) {
+    h += '<table><thead><tr><th>' + esc(t("prThMonth")) + '</th><th class="num">' + esc(t("trendReq")) + '</th><th class="num">' + esc(t("trendDone")) + '</th><th style="width:45%"></th></tr></thead><tbody>';
+    months.forEach(function (mo) {
+      var r = rc[mo] || 0, d = dc[mo] || 0;
+      h += '<tr><td>' + esc(monthLabel(mo)) + '</td><td class="num">' + r + '</td><td class="num">' + d + '</td><td>' +
+        '<div class="pr-bar" style="margin-bottom:2px"><div class="pr-fill" style="width:' + Math.round(r / maxT * 100) + '%"></div></div>' +
+        '<div class="pr-bar"><div class="pr-fill g" style="width:' + Math.round(d / maxT * 100) + '%"></div></div></td></tr>';
+    });
+    h += '</tbody></table>';
+  } else h += '<div style="font-size:9px;color:#6a7a90">' + esc(t("noData")) + '</div>';
+  h += '</div>';
+
+  /* 랭킹 2열 */
+  var catMap = countMap(v.catRows, function (r) { return r.category || "(기타)"; });
+  var catItems = rankFromMap(catMap, function (k) { return k === "(기타)" ? dispCat("기타") : dispCat(k); }); catItems.base = v.catRows.length;
+  var teamMap = countMap(v.teamRows, teamKey);
+  var teamItems = rankFromMap(teamMap, dispTeamKey); teamItems.base = v.teamRows.length;
+  var reqMap = countMap(v.reqRows, function (r) { return r.name || "__none"; });
+  var reqItems = rankFromMap(reqMap, function (k) { return k === "__none" ? t("requesterUnk") : k; }).slice(0, 15); reqItems.base = v.reqRows.length;
+  bItems.base = v.bldRows.length;
+  kwItems.base = v.kwRows.length;
+
+  h += '<div class="pr-grid">' +
+    '<div class="pr-card"><h2>' + esc(t("prCat")) + '</h2>' + printRankTable(catItems, t("unitItems"), "", t("prThItem")) + '</div>' +
+    '<div class="pr-card"><h2>' + esc(t("prTeam")) + '</h2>' + printRankTable(teamItems, t("unitItems"), "b", t("prThItem")) + '</div>' +
+    '<div class="pr-card"><h2>' + esc(t("prKw")) + '</h2>' + printRankTable(kwItems, t("unitItems"), "p", t("prThItem"), 12) + '</div>' +
+    '<div class="pr-card"><h2>' + esc(t("prBld")) + '</h2>' + printRankTable(bItems, t("unitItems"), "g", t("prThItem"), 15) + '</div>' +
+    '<div class="pr-card"><h2>' + esc(t("prReq")) + '</h2>' + printRankTable(reqItems, t("unitItems"), "a", t("prThItem"), 15) + '</div>';
+
+  /* 처리 시간 분포 */
+  var durCounts = { b0: 0, b1: 0, b2: 0, b3: 0 }, durs = [];
+  v.durRows.forEach(function (r) { if (r.status === "완료" && r.durH != null) { durCounts[durBucket(r.durH)]++; durs.push(r.durH); } });
+  h += '<div class="pr-card"><h2>' + esc(t("prDur")) + '</h2>';
+  if (durs.length) {
+    var dAvg = durs.reduce(function (a, b) { return a + b; }, 0) / durs.length;
+    var ds = durs.slice().sort(function (a, b) { return a - b; }); var md = Math.floor(ds.length / 2);
+    var dMed = ds.length % 2 ? ds[md] : (ds[md - 1] + ds[md]) / 2;
+    var dmx = Math.max(durCounts.b0, durCounts.b1, durCounts.b2, durCounts.b3) || 1;
+    var dcls = { b0: "g", b1: "b", b2: "a", b3: "r" };
+    h += '<table><tbody>' + DUR_BUCKETS.map(function (b) {
+      return '<tr><td>' + esc(t("durB" + b.slice(1))) + '</td><td class="num">' + durCounts[b] + t("unitItems") + ' · ' + (durCounts[b] / durs.length * 100).toFixed(1) + '%</td><td style="width:55%"><div class="pr-bar"><div class="pr-fill ' + dcls[b] + '" style="width:' + Math.round(durCounts[b] / dmx * 100) + '%"></div></div></td></tr>';
+    }).join("") + '</tbody></table>';
+    h += '<div style="font-size:8.5px;color:#4a5b73;margin-top:2px">' + esc(t("durStat", durs.length, fmtHours(dAvg), fmtHours(dMed))) + '</div>';
+  } else h += '<div style="font-size:9px;color:#6a7a90">' + esc(t("durEmpty")) + '</div>';
+  h += '</div></div>';
+
+  /* 장기 미처리 */
+  h += '<div class="pr-card"><h2>⏳ ' + esc(t("prDelay")) + '</h2>';
+  if (longList.length) {
+    h += '<table><thead><tr><th>' + esc(t("prThDays")) + '</th><th>' + esc(t("prThTicket")) + '</th><th>' + esc(t("prThZone")) + '</th><th>' + esc(t("prThCat")) + '</th><th>' + esc(t("thTeam")) + '</th><th>' + esc(t("thName")) + '</th><th>' + esc(t("thStatus")) + '</th><th>' + esc(t("prThDetail")) + '</th></tr></thead><tbody>';
+    longList.slice(0, 20).forEach(function (x) {
+      var r = x.r;
+      h += '<tr><td class="num"><b>D+' + Math.floor(x.age) + '</b></td><td>' + esc(r.id) + '</td><td>' + esc(dispZone(r.zone) + " · " + (r.building || "-") + (r.location ? " · " + r.location : "")) + '</td><td>' + esc(dispCat(r.category)) + '</td><td>' + esc(dispTeamKey(teamKey(r))) + '</td><td>' + esc(r.name || "-") + '</td><td>' + esc(dispStatus(r.status)) + (r.urgency === "긴급" ? " · " + esc(dispUrg("긴급")) : "") + '</td><td class="d">' + esc(r.detail) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (longList.length > 20) h += '<div style="font-size:8px;color:#6a7a90">' + esc(t("delayMore", longList.length - 20)) + '</div>';
+  } else h += '<div style="font-size:9px;color:#6a7a90">' + esc(t("prDelayNone")) + '</div>';
+  h += '</div>';
+
+  /* 상세 내역 */
+  var rows = v.filtered.slice().sort(function (a, b) { return (b.createdMs || 0) - (a.createdMs || 1); });
+  h += '<div class="pr-card"><h2>' + esc(t("prDetail")) + ' (' + rows.length + ')</h2>';
+  if (rows.length) {
+    h += '<table class="pr-detail"><thead><tr><th>' + esc(t("thDate")) + '</th><th>' + esc(t("prThTicket")) + '</th><th>' + esc(t("prThStatus")) + '</th><th>' + esc(t("thUrg")) + '</th><th>' + esc(t("prThCat")) + '</th><th>' + esc(t("thTeam")) + '</th><th>' + esc(t("thName")) + '</th><th>' + esc(t("prThZone")) + '</th><th>' + esc(t("prThDetail")) + '</th><th>' + esc(t("thNote")) + '</th><th>' + esc(t("thDur")) + '</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += '<tr class="pr-tr"><td>' + esc(fmtDateTime(r.createdMs)) + '</td><td>' + esc(r.id) + '</td><td>' + esc(dispStatus(r.status)) + '</td><td>' + esc(r.urgency === "긴급" ? dispUrg("긴급") : "") + '</td><td>' + esc(dispCat(r.category)) + '</td><td>' + esc(dispTeamKey(teamKey(r))) + '</td><td>' + esc(r.name || "-") + '</td><td>' + esc(dispZone(r.zone) + " · " + (r.building || "-") + (r.location ? " · " + r.location : "")) + '</td><td class="d">' + esc(r.detail) + '</td><td class="d">' + esc(r.adminNote || "") + '</td><td>' + esc(durCell(r, now)) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  } else h += '<div style="font-size:9px;color:#6a7a90">' + esc(t("tblEmpty")) + '</div>';
+  h += '</div>';
+  h += '<div class="pr-foot">' + esc(t("prFoot")) + ' · ' + esc(fmtDateTime(now)) + '</div>';
+  out.innerHTML = h;
+}
+
+function doPrint() {
+  var v = STATE.view;
+  if (!v || !v.filtered.length) { toast(t("printEmpty")); preparePrint(); return; }
+  preparePrint();
+  try { window.print(); } catch (e) {}
+}
+
+/* ---------- 23. 시작 ---------- */
+function init() {
+  applyStaticText();
+  bindGlobal();
+  var tk = ssGet(TOKEN_KEY);
+  if (tk) { STATE.token = tk; loadData(); }
+  else showGate("");
+}
+
+window.BNCP_RA = {
+  preparePrint: preparePrint,
+  state: function () { return { rows: STATE.rows.length, filtered: STATE.view ? STATE.view.filtered.length : 0, filter: F, lang: LANG, token: !!STATE.token }; },
+  setFilter: function (patch) { Object.keys(patch || {}).forEach(function (k) { F[k] = patch[k]; }); afterChange(); },
+  buildView: function () { return buildView(); },
+  findRecurrences: findRecurrences
+};
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+
+})();
+</script>
+</body>
+</html>
