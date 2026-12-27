@@ -131,7 +131,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #f26a1b55;border-color
 .adm .seg button{border:1.5px solid #d3dce8;background:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:800}
 .adm .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .adm textarea{grid-column:1/-1;min-height:60px;font-size:13px}
-.adm .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.adm .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .adm .ntf{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 .btn.wa{background:#e8f8ee;border-color:#9fdcb7;color:#0f6b3a}
 .btn.wa:hover{border-color:#5cc487}
@@ -187,6 +187,11 @@ details.done>summary .cnt{flex:none}
 .modal.open{display:flex}
 .modal .box{background:#fff;border-radius:16px;padding:22px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .modal h3{font-size:17px}
+/* ===== 하자보수 접수 내용 수정 모달 (관리자 전용) ===== */
+#repairEditModal .box{width:min(560px,100%);max-height:92vh;overflow:auto}
+#repairEditModal .re-id{display:inline-block;font-size:11.5px;font-weight:800;color:#4a5b73;background:#eef2f7;border-radius:999px;padding:2px 10px;margin:0 0 4px;max-width:100%;overflow-wrap:anywhere}
+#repairEditModal textarea{min-height:78px}
+@media(max-width:640px){#repairEditModal .box{padding:16px 14px}#repairEditModal .row2{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17233a;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;z-index:120;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
 footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
@@ -718,6 +723,35 @@ footer .foot-intro-btn:focus-visible{outline:2px solid var(--accent);outline-off
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" id="tipEditReset">기본값 복원</button><span style="flex:1"></span><button class="btn" type="button" id="tipEditCancel">닫기</button><button class="btn primary" type="button" id="tipEditSave">저장</button></div>
  </div>
 </div>
+<div class="modal" id="repairEditModal" role="dialog" aria-modal="true" aria-labelledby="reTitle">
+ <form class="box" id="reForm" autocomplete="off" novalidate>
+  <h3 id="reTitle">✏️ 하자보수 접수 내용 수정</h3>
+  <p class="hint" id="reHint" style="margin:4px 0 6px"></p>
+  <div class="re-id" id="reMeta"></div>
+  <div class="row2">
+   <div><label class="f" for="reName" id="reNameLbl">신청자 <em>*</em></label><input type="text" id="reName" maxlength="40"></div>
+   <div><label class="f" for="rePhone" id="rePhoneLbl">연락처 <em>*</em></label><input type="tel" id="rePhone" maxlength="20" inputmode="tel"></div>
+  </div>
+  <label class="f" for="reTeam" id="reTeamLbl">팀 명 <em>*</em></label>
+  <select id="reTeam"></select>
+  <label class="f" for="reZone" id="reZoneLbl">구역 <em>*</em></label>
+  <select id="reZone"></select>
+  <label class="f" for="reBld" id="reBldLbl">건물 번호 / 시설 <em>*</em></label>
+  <select id="reBld"></select>
+  <label class="f" for="reLoc" id="reLocLbl">호실 / 상세 위치</label>
+  <input type="text" id="reLoc" maxlength="100">
+  <div class="row2">
+   <div><label class="f" for="reCat" id="reCatLbl">공종 <em>*</em></label><select id="reCat"></select></div>
+   <div><label class="f" for="reUrg" id="reUrgLbl">긴급도</label><select id="reUrg"></select></div>
+  </div>
+  <label class="f" for="reDetail" id="reDetailLbl">상세 요청 내용 <em>*</em></label>
+  <textarea id="reDetail" maxlength="1500"></textarea>
+  <label class="f" for="reNote" id="reNoteLbl">처리 메모</label>
+  <textarea id="reNote" maxlength="1000"></textarea>
+  <div class="err" id="reErr" role="alert"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" id="reCancel">취소</button><span style="flex:1"></span><button class="btn primary" type="submit" id="reSave">저장</button></div>
+ </form>
+</div>
 <div class="modal" id="photoModal" role="dialog" aria-modal="true" aria-label="문제 사진 크게 보기"><div class="box" style="width:min(900px,100%);padding:10px"><img id="photoLarge" alt="문제 사진 확대" style="display:block;max-width:100%;max-height:80vh;margin:auto;object-fit:contain"><button class="btn" id="photoClose" type="button" style="width:100%;margin-top:8px">닫기</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="text-align:center;padding:20px">이 페이지는 JavaScript가 필요합니다.</p></noscript>
@@ -922,6 +956,15 @@ var I18N = {
     adminNoteLbl: "처리 메모", phAdminNote: "처리 메모 (예: 자재 입고 후 12/20 방문 예정)",
     waFwd: "📲 WhatsApp 전달", smsDone: "📩 완료 문자(SMS)", waDone: "💬 완료 WhatsApp",
     del: "🗑 삭제", save: "저장", delAria: "이 하자보수 건 삭제", deleting: "삭제 중…", deleteFail: "삭제하지 못했습니다: ",
+    editBtn: "✏️ 내용 수정",
+    editTitle: "✏️ 하자보수 접수 내용 수정",
+    editHint: "관리자만 수정할 수 있습니다. 잘못 입력된 내용을 고쳐 저장하면 카드에 바로 반영됩니다.",
+    editTicket: "접수번호: ",
+    editSelCat: "공종 선택",
+    editSaving: "저장 중…",
+    editSaved: "수정되었습니다.",
+    editSaveFail: "수정하지 못했습니다: ",
+    editErrOld: "서버(Code.gs)가 아직 내용 수정 기능을 지원하지 않습니다. Apps Script에 새 Code.gs를 붙여 새 버전으로 배포한 뒤 다시 시도해 주세요.",
     photoCopy: "🖼️ 사진 복사", photoSave: "⬇️ 사진 저장",
     tipBadge: "생활 안전·예방 안내",
     tipDefaultTitle: "공종을 선택해 주세요",
@@ -1022,6 +1065,15 @@ var I18N = {
     adminNoteLbl: "Admin Note", phAdminNote: "Admin note (e.g. Visit scheduled after parts arrive)",
     waFwd: "📲 Send WhatsApp", smsDone: "📩 Done SMS", waDone: "💬 Done WhatsApp",
     del: "🗑 Delete", save: "Save", delAria: "Delete this repair request", deleting: "Deleting…", deleteFail: "Could not delete: ",
+    editBtn: "✏️ Edit",
+    editTitle: "✏️ Edit Repair Request",
+    editHint: "Admins only. Fix a mistaken entry and save — the card updates right away.",
+    editTicket: "Ticket: ",
+    editSelCat: "Select trade",
+    editSaving: "Saving…",
+    editSaved: "Updated.",
+    editSaveFail: "Could not update: ",
+    editErrOld: "The server (Code.gs) does not support content editing yet. Paste the new Code.gs into Apps Script, deploy a new version, then try again.",
     photoCopy: "🖼️ Copy Photo", photoSave: "⬇️ Save Photo",
     tipBadge: "Safety & Care Tip",
     tipDefaultTitle: "Select a trade",
@@ -1632,7 +1684,7 @@ var RepairModule = (function () {
           : '<div class="ntf"><button class="btn wa" type="button" data-act="wa">' + esc(t.waFwd) + "</button></div>") +
         '<textarea data-note placeholder="' + esc(t.phAdminNote) + '" maxlength="1000" aria-label="' + esc(t.adminNoteLbl) + '">' + esc(Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? draftNotes[r.id] : (r.adminNote || "")) + "</textarea>" +
         '<div class="hint" data-save-state aria-live="polite" style="grid-column:1/-1;color:' + (savingMap[r.id] ? '#1f6fb8' : (Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? '#c98a00' : '#188a5c')) + '">' + (savingMap[r.id] ? (LANG === "en" ? "Saving…" : "저장 중…") : (Object.prototype.hasOwnProperty.call(draftNotes, r.id) ? (LANG === "en" ? "Unsaved changes" : "미저장 변경 있음") : (LANG === "en" ? "Saved" : "저장됨"))) + '</div>' +
-        '<div class="acts"><button class="btn danger" type="button" data-act="del" aria-label="' + esc(t.delAria || t.del) + '">' + esc(t.del) + '</button><button class="btn navy" type="button" data-act="save">' + esc(t.save) + "</button></div></div>";
+        '<div class="acts"><button class="btn" type="button" data-act="edit">' + esc(t.editBtn) + '</button><button class="btn danger" type="button" data-act="del" aria-label="' + esc(t.delAria || t.del) + '">' + esc(t.del) + '</button><button class="btn navy" type="button" data-act="save">' + esc(t.save) + "</button></div></div>";
     }
     return h + "</article>";
   }
@@ -1911,6 +1963,125 @@ var RepairModule = (function () {
     persistTips(next, T().tipEditResetDone, function () { fillTipEditFields(item); });
   }
 
+  /* ---------- 2026-12-27: 관리자 전용 내용 수정란 (카드의 ✏️ 내용 수정 버튼 → 수정 모달) ----------
+     - 버튼은 관리자 로그인 상태의 카드(adm 블록)에만 그려지고, 저장은 기존 POST action=update(token) 를 그대로 쓴다.
+     - 신청 폼과 같은 선택지(팀·구역→건물·공종·긴급도)를 쓰고, 목록에 없는 기존 값은 임시 option 으로 보존한다. */
+  var EDIT_TEAMS = ["사업관리팀", "관리재경팀", "공사팀", "경호경비팀"];
+  var EDIT_URGENCIES = ["일반", "긴급"];
+  var editId = null, editSaving = false;
+  function editBuildingList(zoneId) { // 구역에 맞는 건물·시설 값 목록 (신청 폼 buildingOptions 와 같은 ZONES 데이터)
+    var z = ZONES.filter(function (x) { return x.id === zoneId; })[0];
+    if (!z) return [];
+    if (zoneId === "기타") return ["기타"];
+    return z.buildings.slice();
+  }
+  function editTeamHtml(cur) {
+    var t = T(), v = String(cur || ""), h = '<option value="">' + esc(t.selTeam) + "</option>" + EDIT_TEAMS.map(function (x) { return '<option value="' + esc(x) + '">' + esc(dispTeam(x)) + "</option>"; }).join("");
+    if (v && EDIT_TEAMS.indexOf(v) < 0) h += '<option value="' + esc(v) + '">' + esc(dispTeam(v)) + "</option>"; // 목록에 없는 기존 값 보존
+    return { html: h, value: v };
+  }
+  function editZoneHtml(cur) {
+    var t = T(), v = String(cur || ""), known = ZONES.some(function (z) { return z.id === v; });
+    var h = '<option value="">' + esc(t.selZone) + "</option>" + ZONES.map(function (z) { return '<option value="' + esc(z.id) + '">' + esc(dispZone(z.id, z.name)) + "</option>"; }).join("");
+    if (v && !known) h += '<option value="' + esc(v) + '">' + esc(dispZone(v, v)) + "</option>"; // 목록에 없는 기존 값 보존
+    return { html: h, value: v };
+  }
+  function editBldHtml(zoneId, cur) {
+    var t = T(), v = String(cur == null ? "" : cur), list = editBuildingList(zoneId);
+    var h = '<option value="">' + esc(zoneId ? t.selBld : t.selZoneFirst) + "</option>" + list.map(function (b) { return '<option value="' + esc(b) + '">' + esc(dispBld(b)) + "</option>"; }).join("");
+    if (v && list.indexOf(v) < 0) h += '<option value="' + esc(v) + '">' + esc(dispBld(v)) + "</option>"; // 목록에 없는 기존 값 보존
+    return { html: h, value: v };
+  }
+  function setEditBld(zoneId, cur) {
+    var r = editBldHtml(zoneId, cur), sel = $("reBld"); if (!sel) return;
+    sel.innerHTML = r.html; sel.value = r.value;
+  }
+  function editCatHtml(cur) {
+    var t = T(), v = String(cur || ""), h = '<option value="">' + esc(t.editSelCat) + "</option>" + CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(dispCat(c)) + "</option>"; }).join("");
+    if (v && CATS.indexOf(v) < 0) h += '<option value="' + esc(v) + '">' + esc(dispCat(v)) + "</option>";
+    return { html: h, value: v };
+  }
+  function editUrgHtml(cur) {
+    var t = T(), v = EDIT_URGENCIES.indexOf(cur) >= 0 ? cur : "";
+    var h = '<option value="일반"' + (v === "긴급" ? "" : " selected") + ">" + esc(t.urgNormal) + '</option><option value="긴급"' + (v === "긴급" ? " selected" : "") + ">" + esc(t.urgUrgent) + "</option>";
+    return { html: h, value: v || "일반" };
+  }
+  function syncEditLang() { // 모달 라벨·버튼 문구를 현재 언어(KR/EN)로
+    var t = T(), txt = function (id, s) { var el = $(id); if (el) el.textContent = s; };
+    var lbl = function (id, s, req) { var el = $(id); if (el) el.innerHTML = esc(s) + (req ? ' <em>*</em>' : ""); };
+    txt("reTitle", t.editTitle); txt("reHint", t.editHint);
+    lbl("reNameLbl", t.lblName, 1); lbl("rePhoneLbl", t.lblPhone, 1); lbl("reTeamLbl", t.lblTeam, 1);
+    lbl("reZoneLbl", t.lblZone, 1); lbl("reBldLbl", t.lblBld, 1); lbl("reLocLbl", t.lblLoc, 0);
+    lbl("reCatLbl", t.lblCat, 1); lbl("reUrgLbl", t.lblUrg, 0); lbl("reDetailLbl", t.lblDetail, 1); lbl("reNoteLbl", t.adminNoteLbl, 0);
+    var ph = function (id, s) { var el = $(id); if (el) el.placeholder = s; };
+    ph("reName", t.phName); ph("rePhone", t.phPhone); ph("reLoc", t.phLoc); ph("reDetail", t.phDetail); ph("reNote", t.phAdminNote);
+    txt("reCancel", t.cancel); txt("reSave", editSaving ? t.editSaving : t.save);
+  }
+  function editPayload() {
+    return {
+      name: $("reName").value.trim(), phone: $("rePhone").value.trim(), team: $("reTeam").value,
+      zone: $("reZone").value, building: $("reBld").value, location: $("reLoc").value.trim(),
+      category: $("reCat").value, urgency: $("reUrg").value, detail: $("reDetail").value.trim(), adminNote: $("reNote").value
+    };
+  }
+  function openEdit(id) {
+    if (!Auth.isAdmin()) return;
+    var r = Data.state.requests.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    editId = id; editSaving = false;
+    $("reErr").textContent = "";
+    $("reMeta").textContent = T().editTicket + id;
+    $("reName").value = r.name || "";
+    $("rePhone").value = r.phone || "";
+    var tm = editTeamHtml(r.team); $("reTeam").innerHTML = tm.html; $("reTeam").value = tm.value;
+    var zn = editZoneHtml(r.zone); $("reZone").innerHTML = zn.html; $("reZone").value = zn.value;
+    setEditBld(zn.value, r.building || "");
+    $("reLoc").value = r.location || "";
+    var ct = editCatHtml(r.category); $("reCat").innerHTML = ct.html; $("reCat").value = ct.value;
+    var ug = editUrgHtml(r.urgency); $("reUrg").innerHTML = ug.html; $("reUrg").value = ug.value;
+    $("reDetail").value = r.detail || "";
+    $("reNote").value = Object.prototype.hasOwnProperty.call(draftNotes, id) ? draftNotes[id] : (r.adminNote || "");
+    syncEditLang();
+    $("reSave").disabled = false;
+    $("repairEditModal").classList.add("open");
+    setTimeout(function () { try { $("reName").focus(); } catch (e) {} }, 30);
+  }
+  function closeEdit() {
+    var m = $("repairEditModal"); if (m) m.classList.remove("open");
+    editId = null; editSaving = false;
+  }
+  function saveEdit(ev) {
+    if (ev) ev.preventDefault();
+    if (editSaving || !editId) return;
+    if (!Auth.isAdmin()) { closeEdit(); return; }
+    var t = T(), id = editId, err = $("reErr");
+    var d = editPayload();
+    err.textContent = "";
+    var msg = validate(d); if (msg) { err.textContent = msg; return; } // 신청자·상세 내용 포함 필수값 검사
+    editSaving = true;
+    var btn = $("reSave"); btn.disabled = true; btn.textContent = t.editSaving;
+    Backend.update(Auth.token(), Object.assign({ id: id }, d)).then(function (result) {
+      if (!result || typeof result.updatedAt !== "string" || !result.request) { err.textContent = t.editErrOld; return; } // 구버전 Code.gs
+      var now = result.updatedAt;
+      var before = Data.state.requests.filter(function (x) { return x.id === id; })[0] || {};
+      var updated = Object.assign({}, before, d, result.request, { updatedAt: now }); // 서버가 돌려준 값 우선
+      Data.state.requests = Data.state.requests.map(function (x) { return x.id === id ? updated : x; });
+      if (Object.prototype.hasOwnProperty.call(draftNotes, id) && draftNotes[id] === d.adminNote) delete draftNotes[id];
+      editSaving = false; closeEdit();
+      Bus.emit("data");
+      toast(t.editSaved);
+      Data.refresh(true);
+      if (typeof DailyReport !== "undefined" && Auth.isAdmin() && DailyReport.refreshRepairs) DailyReport.refreshRepairs();
+    }).catch(function (e) {
+      var m2 = (e && e.message) ? e.message : "";
+      if (m2 === "UNAUTHORIZED") { closeEdit(); Auth.logout(T().sessionExpired); return; }
+      err.textContent = t.editSaveFail + m2;
+    }).then(function () {
+      editSaving = false;
+      var b2 = $("reSave"); if (b2) { b2.disabled = false; b2.textContent = T().save; }
+    });
+  }
+
   function onZone() {
     var z = $("rfZone").value, b = $("rfBld");
     b.innerHTML = buildingOptions(z); b.disabled = !z;
@@ -1965,6 +2136,7 @@ var RepairModule = (function () {
       deleteRequest(recDel, b);
       return;
     }
+    if (act === "edit") { openEdit(id); return; }
     if (act === "save") { queueCardSave(card, id); }
   }
   function setCardSaveState(card, message) {
@@ -2090,6 +2262,12 @@ var RepairModule = (function () {
     $("tipEditReset").onclick = resetTipEdit;
     $("tipEditCancel").onclick = closeTipEdit;
     $("tipEditModal").onclick = function (e) { if (e.target === this) closeTipEdit(); };
+    $("reForm").onsubmit = saveEdit;
+    $("reForm").oninput = function () { var e = $("reErr"); if (e && e.textContent) e.textContent = ""; }; // 입력을 고치기 시작하면 이전 오류 문구를 지운다
+    $("reCancel").onclick = closeEdit;
+    $("repairEditModal").onclick = function (e) { if (e.target === this) closeEdit(); };
+    $("reZone").onchange = function () { var z = this.value; setEditBld(z, z === "기타" ? "기타" : ""); };
+    syncEditLang();
     syncTipEdit();
     syncTipEditLang();
     $("rfZone").onchange = onZone;
@@ -2153,6 +2331,7 @@ var RepairModule = (function () {
   }
   function relang() { // 언어 전환 시 작성 중인 폼 값·사진·필터를 그대로 보존하며 다시 그림
     if (!root || !$("rf")) return;
+    var editOpen = (editId && $("repairEditModal") && $("repairEditModal").classList.contains("open")) ? editId : null; // 수정 모달이 열려 있었으면 새 언어로 다시 채워 연다
     var keep = {
       name: $("rfName").value, phone: $("rfPhone").value, team: $("rfTeam").value, teamOther: $("rfTeamOther").value,
       zone: $("rfZone").value, bld: $("rfBld").value, bldOther: $("rfBldOther").value, loc: $("rfLoc").value,
@@ -2183,6 +2362,7 @@ var RepairModule = (function () {
     drawLists();
     if (keep.openOpen && $("openBox")) $("openBox").open = true;
     if (keep.doneOpen && $("doneBox")) $("doneBox").open = true;
+    if (editOpen) openEdit(editOpen);
     Data.refresh();
   }
   return { id: "repair", icon: "🔧", label: "하자보수 신청란", desc: "수리 접수 · 진행/완료 현황", locked: false,
@@ -2191,7 +2371,8 @@ var RepairModule = (function () {
     applyHomeGuide: applyHomeGuideCharacter,
     relang: relang,
     onData: function () { if (root && $("rlists")) { renderKpi(); safeDraw(); } },
-    onAuth: function () { if (root && $("rlists")) { renderAnalyticsLink(); drawLists(); syncTipEdit(); Data.refresh(); if (typeof DailyReport !== "undefined") DailyReport.sync(); } } };
+    closeEdit: closeEdit,
+    onAuth: function () { if (!Auth.isAdmin()) closeEdit(); if (root && $("rlists")) { renderAnalyticsLink(); drawLists(); syncTipEdit(); Data.refresh(); if (typeof DailyReport !== "undefined") DailyReport.sync(); } } };
 })();
 
 /* =====================================================================
@@ -2943,6 +3124,7 @@ var Promo = {
 var Router = {
   cur: null, fromHome: false,
   home: function () {
+    if (typeof RepairModule !== "undefined" && RepairModule.closeEdit) RepairModule.closeEdit();
     this.cur = null; $("view").innerHTML = ""; // iframe 등 상세 화면 제거
     $("detail").classList.remove("repair-theme"); $("detail").hidden = true; $("home").hidden = false; document.title = "BNCP Camp Maintenance Portal";
     Promo.on();
@@ -3152,7 +3334,7 @@ window.addEventListener("pageshow", function (e) { if (e.persisted) { renderNav(
 $("tbTitle").onclick = function () { Router.goHome(); }; // 상단바 제목을 눌러도 메인으로
 $("loginCancel").onclick = closeLogin;
 $("loginModal").addEventListener("click", function (e) { if (e.target === this) closeLogin(); });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLogin(); var dm = $("doneModal"); if (dm) dm.classList.remove("open"); } });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLogin(); var dm = $("doneModal"); if (dm) dm.classList.remove("open"); if (typeof RepairModule !== "undefined" && RepairModule.closeEdit) RepairModule.closeEdit(); } });
 $("loginForm").onsubmit = function (e) {
   e.preventDefault(); var ok = $("loginOk"); ok.disabled = true; $("loginErr").textContent = "";
   Auth.login($("loginPw").value).then(function () { closeLogin(); toast(T().loggedIn); }).catch(function (er) { $("loginErr").textContent = er.message; }).then(function () { ok.disabled = false; });
