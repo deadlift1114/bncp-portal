@@ -617,6 +617,108 @@ footer{text-align:center;color:#93a0b1;font-size:11px;padding:10px 14px 34px}
 footer .foot-intro-btn{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border:1px solid #cfd8e4;border-radius:999px;background:transparent;color:#5f7089;font-size:10.5px;font-weight:700;line-height:1.6;cursor:pointer;vertical-align:baseline}
 footer .foot-intro-btn:hover{border-color:var(--accent);color:var(--accent-d)}
 footer .foot-intro-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* ===== 계절별 설비·시설 개인 수칙 슬라이드 바 (2026-12-27 시안) =====
+   · 위치: 메뉴 카드 줄(.nav) 바로 아래 ~ 업무에 필요한 정보/홍보영상(.promo) 바로 위
+   · 왼쪽 고정 계절 배지 + 왼쪽→오른쪽 무한 슬라이드(트랙 2배 복제 · translateX(-50%) → translateX(0))
+   · hover/터치 일시정지(is-paused) · 오른쪽 ⏸/▶ 토글 · prefers-reduced-motion 존중
+   · 관리자 로그인 시에만 ⏸ 옆 [✏️ 문구 수정] (비로그인 display:none) */
+.ft-ticker{
+  --ft-main:#2f74b5; --ft-deep:#1e5488; --ft-soft:#eef6fd; --ft-line:#cfe2f4; --ft-ink:#183c63;
+  position:relative;display:flex;align-items:center;gap:10px;
+  max-width:1200px;width:calc(100% - 32px);height:46px;margin:4px auto 0;padding:0 7px 0 8px;
+  background:linear-gradient(90deg,var(--ft-soft) 0%,#ffffff 36%,#ffffff 100%);
+  border:1px solid var(--ft-line);border-radius:14px;overflow:hidden;
+  box-shadow:0 3px 10px rgba(18,49,90,.05),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.ft-ticker[data-season="winter"]{--ft-main:#2f74b5;--ft-deep:#1e5488;--ft-soft:#eef6fd;--ft-line:#cfe2f4;--ft-ink:#183c63}
+.ft-ticker[data-season="spring"]{--ft-main:#2f9a63;--ft-deep:#1d7449;--ft-soft:#eefaf3;--ft-line:#c9ead7;--ft-ink:#1b5339}
+.ft-ticker[data-season="summer"]{--ft-main:#0d8ca6;--ft-deep:#066a80;--ft-soft:#ebf8fb;--ft-line:#c2e7ef;--ft-ink:#0c4b5b}
+.ft-ticker[data-season="autumn"]{--ft-main:#c25a17;--ft-deep:#98420a;--ft-soft:#fff3e7;--ft-line:#f5d7ba;--ft-ink:#6a3208}
+.ft-badge{
+  flex:none;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;
+  background:linear-gradient(120deg,var(--ft-main) 0%,var(--ft-deep) 100%);color:#fff;
+  font-size:12px;font-weight:800;line-height:1;letter-spacing:-.1px;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(18,49,90,.18),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.ft-view{
+  position:relative;flex:1 1 auto;min-width:0;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);
+}
+.ft-track{display:flex;align-items:center;height:100%;width:max-content;will-change:transform;
+  animation:ftTickerMarquee var(--ft-dur,46s) linear infinite}
+.ft-ticker.is-paused .ft-track{animation-play-state:paused}
+.ft-set{display:flex;align-items:center;flex:none}
+.ft-item{display:inline-flex;align-items:center;flex:none;white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:-.15px;color:var(--ft-ink)}
+.ft-item::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ft-main);opacity:.55;margin:0 17px 0 20px}
+@keyframes ftTickerMarquee{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.ft-pause{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;
+  border:1px solid var(--ft-line);border-radius:999px;background:#fff;color:var(--ft-ink);
+  font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(18,49,90,.07);
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.ft-pause:hover{background:var(--ft-soft);border-color:var(--ft-main)}
+.ft-pause:active{transform:scale(.95)}
+.ft-pause:focus-visible{outline:2px solid var(--ft-main);outline-offset:2px}
+.ft-edit{
+  flex:none;display:none;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 11px;
+  border:1px solid var(--ft-line);border-radius:999px;background:#fff;color:var(--ft-ink);
+  font-size:12px;font-weight:800;line-height:1;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;
+  box-shadow:0 2px 6px rgba(18,49,90,.07);transition:background .15s,border-color .15s,transform .1s;
+}
+.ft-ticker.is-admin .ft-edit{display:inline-flex}
+.ft-edit:hover{background:var(--ft-soft);border-color:var(--ft-main)}
+.ft-edit:active{transform:scale(.95)}
+.ft-edit:focus-visible{outline:2px solid var(--ft-main);outline-offset:2px}
+@media(max-width:640px){
+  .ft-ticker{height:44px;gap:7px;padding:0 5px 0 6px;border-radius:12px}
+  .ft-badge{height:28px;padding:0 10px;font-size:11.5px}
+  .ft-item{font-size:12.5px}
+  .ft-item::after{margin:0 13px 0 15px}
+  .ft-pause{width:36px;height:36px;font-size:14px}
+  .ft-edit{width:36px;height:36px;padding:0;font-size:14px}
+  .ft-edit .ft-edit-tx{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .ft-track{animation:none!important;transform:none!important;will-change:auto}
+  .ft-view{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ft-view::-webkit-scrollbar{display:none}
+  .ft-pause{display:none}
+  .ft-edit{display:none!important}
+}
+/* ===== 관리자 전용 계절별 설비 수칙 문구 수정 모달 ===== */
+#ftEditModal .box{width:min(700px,100%);max-height:92vh;overflow:auto;padding:20px 22px}
+#ftEditModal .ft-edit-head{display:flex;align-items:flex-start;gap:8px}
+#ftEditModal .ft-edit-head h3{flex:1 1 auto;margin:0;line-height:1.3}
+#ftEditModal .ft-x{flex:none;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:999px;background:#fff;color:#3b4d66;font-size:13px;font-weight:800;line-height:1;cursor:pointer}
+#ftEditModal .ft-x:hover{border-color:#b9c7d8;background:#f5f8fc}
+#ftEditModal .ft-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+#ftEditModal .ft-tab{flex:1 1 auto;min-width:88px;height:38px;padding:0 10px;border:1px solid #d3dce8;border-radius:10px;background:#fff;color:#3b4d66;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+#ftEditModal .ft-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 8px rgba(190,72,10,.22)}
+#ftEditModal .ft-cols{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 116px;gap:6px;padding:0 8px 4px;font-size:11.5px;font-weight:800;color:#5a6b82}
+#ftEditModal .ft-list{display:flex;flex-direction:column;gap:6px}
+#ftEditModal .ft-row{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 116px;gap:6px;align-items:center;padding:6px 8px;border:1px solid #e3e9f2;border-radius:10px;background:#f8fafd}
+#ftEditModal .ft-row input{min-height:38px;padding:8px 10px;font-size:13px;border-radius:8px;min-width:0}
+#ftEditModal .ft-n{font-size:12px;font-weight:800;color:#6b7c93;text-align:center}
+#ftEditModal .ft-acts{display:flex;gap:4px;justify-content:flex-end}
+#ftEditModal .ft-mini{height:32px;min-width:30px;padding:0 8px;border:1px solid #d3dce8;border-radius:8px;background:#fff;color:#3b4d66;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+#ftEditModal .ft-mini:hover:not(:disabled){border-color:#b9c7d8;background:#f5f8fc}
+#ftEditModal .ft-mini:disabled{opacity:.4;cursor:default}
+#ftEditModal .ft-mini.ft-del{color:var(--red);border-color:#e3b4ad;background:#fff6f5}
+#ftEditModal .ft-addbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+#ftEditModal .ft-count{font-size:12px;font-weight:800;color:#5a6b82}
+#ftEditModal .ft-foot{position:sticky;bottom:-22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px 0 22px;background:#fff}
+@media(max-width:640px){
+  #ftEditModal{padding:8px}
+  #ftEditModal .box{padding:14px 12px;max-height:94vh}
+  #ftEditModal .ft-foot{bottom:-14px;padding:10px 0 14px}
+  #ftEditModal .ft-cols{display:none}
+  #ftEditModal .ft-row{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px}
+  #ftEditModal .ft-n{display:none}
+  #ftEditModal .ft-acts{justify-content:flex-end}
+  #ftEditModal .ft-tab{min-width:0;flex:1 1 calc(50% - 3px);height:36px}
+}
 </style>
 </head>
 <body>
@@ -645,6 +747,15 @@ footer .foot-intro-btn:focus-visible{outline:2px solid var(--accent);outline-off
  </div>
 </header>
 <nav class="nav" aria-label="주 메뉴"><div class="nav-in" id="nav"></div></nav>
+<!-- 계절별 설비·시설 개인 수칙 슬라이드 바 (2026-12-27 시안) — 왼쪽 고정 계절 배지 + 왼쪽→오른쪽 무한 슬라이드 + 관리자 문구 수정 -->
+<section class="ft-ticker" id="ftTicker" data-season="winter" data-paused="0" aria-label="계절별 설비·시설 개인 수칙">
+ <span class="ft-badge" id="ftBadge">❄️ 겨울 설비 수칙</span>
+ <div class="ft-view" id="ftView">
+  <div class="ft-track" id="ftTrack"></div>
+ </div>
+ <button class="ft-edit" id="ftEditBtn" type="button" aria-label="설비 수칙 문구 수정" title="설비 수칙 문구 수정" hidden>✏️ <span class="ft-edit-tx">문구 수정</span></button>
+ <button class="ft-pause" id="ftPause" type="button" aria-label="수칙 슬라이드 일시정지" aria-pressed="false" title="수칙 슬라이드 일시정지">⏸</button>
+</section>
 <section class="promo" aria-label="빠른 메뉴 안내 및 캠프 홍보영상">
  <div class="promo-layout">
   <aside class="promo-guide" aria-label="자주 찾는 메뉴">
@@ -753,6 +864,22 @@ footer .foot-intro-btn:focus-visible{outline:2px solid var(--accent);outline-off
  </form>
 </div>
 <div class="modal" id="photoModal" role="dialog" aria-modal="true" aria-label="문제 사진 크게 보기"><div class="box" style="width:min(900px,100%);padding:10px"><img id="photoLarge" alt="문제 사진 확대" style="display:block;max-width:100%;max-height:80vh;margin:auto;object-fit:contain"><button class="btn" id="photoClose" type="button" style="width:100%;margin-top:8px">닫기</button></div></div>
+<!-- 관리자 전용: 계절별 설비 수칙 문구 수정 모달 (비로그인은 열리지 않음 · 버튼도 숨김) -->
+<div class="modal" id="ftEditModal" role="dialog" aria-modal="true" aria-labelledby="ftEditTitle">
+ <div class="box">
+  <div class="ft-edit-head">
+   <h3 id="ftEditTitle">✏️ 계절별 설비 수칙 문구 수정</h3>
+   <button type="button" class="ft-x" id="ftEditX" aria-label="닫기" title="닫기">✕</button>
+  </div>
+  <p class="hint" id="ftEditHint" style="margin:4px 0 0"></p>
+  <div class="ft-tabs" id="ftEditTabs" role="tablist" aria-label="수칙 문구 계절 선택"></div>
+  <div class="ft-cols" id="ftEditCols" aria-hidden="true"></div>
+  <div class="ft-list" id="ftEditList"></div>
+  <div class="ft-addbar"><button type="button" class="btn" id="ftEditAdd">＋ 문구 추가</button><span class="ft-count" id="ftEditCount"></span></div>
+  <div class="err" id="ftEditErr" role="alert"></div>
+  <div class="ft-foot"><button type="button" class="btn" id="ftEditReset">기본 문구로 복원</button><span style="flex:1"></span><button type="button" class="btn" id="ftEditCancel">취소</button><button type="button" class="btn primary" id="ftEditSave">저장</button></div>
+ </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="text-align:center;padding:20px">이 페이지는 JavaScript가 필요합니다.</p></noscript>
 
@@ -1227,6 +1354,7 @@ function applyStaticLang() {
   if ((el = $("photoLarge"))) el.alt = t.photoViewAlt;
   if ((el = $("promoFrame"))) el.title = t.promoTitle.replace(/^🎬\s*/, "");
   if (typeof Intro !== "undefined" && Intro.syncLang) Intro.syncLang(); // 인트로 태그라인·버튼 문구도 KR/EN 동기화
+  if (typeof FacilityTicker !== "undefined" && FacilityTicker.syncLang) FacilityTicker.syncLang(); // 계절 수칙 바 문구도 KR/EN 동기화
   syncLangBtns();
   renderNav();
   renderTopbar();
@@ -3324,6 +3452,404 @@ var Intro = {
 window.BNCP_INTRO = Intro;
 
 /* =====================================================================
+ *  7.6 계절별 설비·시설 개인 수칙 슬라이드 바 + 관리자 문구 수정 (2026-12-27 시안)
+ *   - 현재 월(Asia/Baghdad) 기준 계절 자동 감지: 12~2 겨울 · 3~5 봄 · 6~8 여름 · 9~11 가을
+ *   - 왼쪽 고정 계절 배지 + 왼쪽→오른쪽 무한 슬라이드(트랙 2배 복제 + CSS @keyframes ftTickerMarquee)
+ *   - KR/EN 문구 · hover/터치 일시정지 · 오른쪽 ⏸/▶ 토글 · prefers-reduced-motion 존중
+ *   - 관리자 로그인 시에만 ⏸ 옆 [✏️ 문구 수정] → 4계절 탭 편집 모달 → POST saveTickerTips → 즉시 반영
+ *     · 비로그인: 버튼 hidden(display:none) · 서버 저장본(GET tickerTips — 개인정보 없음)만 공개 조회
+ *     · 저장본이 없거나 구버전 Code.gs(unknown action)면 기본 내장 문구를 표시
+ * ===================================================================== */
+if (typeof Remote !== "undefined" && !Remote.tickerTips) {   // Code.gs: GET action=tickerTips (공개) · POST action=saveTickerTips (관리자 토큰)
+  Remote.tickerTips = function () { return this.call("GET", "tickerTips"); };
+  Remote.saveTickerTips = function (token, tips) { return this.call("POST", "saveTickerTips", { tips: tips }, token); };
+}
+if (typeof Demo !== "undefined" && !Demo.tickerTips) {       // DEMO(브라우저 저장) 모드 — 같은 인터페이스
+  Demo.tickerTips = function () { return Promise.resolve({ ok: true, tips: lsGet("bncp.tickerTips.v1", null) }); };
+  Demo.saveTickerTips = function (token, tips) {
+    if (!/^demo-/.test(token)) return Promise.reject(new Error("UNAUTHORIZED"));
+    lsSet("bncp.tickerTips.v1", tips); return Promise.resolve({ ok: true, tips: tips, updatedAt: new Date().toISOString() });
+  };
+}
+var FacilityTicker = {
+  DURATION: 46, // 한 바퀴(트랙 50% 이동) 초 — 천천히 읽기 좋은 속도(약 40~50초)
+  MAX_ITEMS: 20, MAX_CHARS: 200, // 계절당 최대 20개 · 문구당 200자 (Code.gs saveTickerTips 검증과 동일)
+  SEASON_ORDER: ["winter", "spring", "summer", "autumn"],
+  MONTH_SEASON: { 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring", 6: "summer", 7: "summer", 8: "summer", 9: "autumn", 10: "autumn", 11: "autumn", 12: "winter" },
+  SEASONS: {
+    winter: {
+      badge: { ko: "❄️ 겨울 설비 수칙", en: "❄️ Winter Facility Tips" },
+      items: [
+        { ko: "외출·취침 시 온풍기·전열기·조명 전원 끄기", en: "Turn off heaters, portable heaters and lights when leaving or going to bed" },
+        { ko: "전열기 멀티탭 문어발 연결 금지(화재 예방)", en: "Never chain heaters into one power strip (fire prevention)" },
+        { ko: "보일러·온수기 누수·이상음 발견 시 즉시 하자보수 접수", en: "Report any boiler or water heater leak or unusual noise to Repair Request right away" },
+        { ko: "야간 한파 시 외부 수도·배관 동파 주의(장시간 미사용 시 신고)", en: "On freezing nights, watch outdoor pipes for ice damage — report before long periods of non-use" },
+        { ko: "샤워실·사우나 사용 후 환기·출입문 닫기", en: "Ventilate the shower room and sauna after use, then close the door" },
+        { ko: "창문·문틈 닫아 난방 에너지 지키기", en: "Close windows and door gaps to keep heating energy in" },
+        { ko: "누전 차단기 떨어지면 무리하게 올리지 말고 전기팀 신고", en: "If a breaker trips, do not force it back up — call the Electrical team" }
+      ]
+    },
+    spring: {
+      badge: { ko: "🌼 봄 설비 수칙", en: "🌼 Spring Facility Tips" },
+      items: [
+        { ko: "모래폭풍·강풍 시 창문·출입문 밀폐", en: "Keep windows and doors sealed during sandstorms and strong winds" },
+        { ko: "에어컨 필터 사전 청소·시운전 이상은 미리 접수", en: "Clean AC filters early and report any abnormal test run in advance" },
+        { ko: "콘센트·분전함 주변 먼지 주의 및 이상열 신고", en: "Keep dust away from outlets and panel boards, and report unusual heat" },
+        { ko: "배수구·트랜치 모래 막힘 발견 시 즉시 신고", en: "Report drains and trenches blocked by sand immediately" },
+        { ko: "급수·수압 저하 또는 배관 누수 시 빠른 접수", en: "Report low water pressure or pipe leaks quickly" },
+        { ko: "공용 구역 조명·환풍기 사용 후 끄기", en: "Turn off lights and exhaust fans in shared areas after use" }
+      ]
+    },
+    summer: {
+      badge: { ko: "☀️ 여름 설비 수칙", en: "☀️ Summer Facility Tips" },
+      items: [
+        { ko: "외출·퇴실 시 에어컨·조명 반드시 끄기", en: "Always turn off the AC and lights when leaving the room" },
+        { ko: "에어컨 가동 중 창문·출입문 꼭 닫기", en: "Keep windows and doors closed while the AC is running" },
+        { ko: "실외기 주변 물건 적치 금지(과열·고장 예방)", en: "Do not store items around outdoor AC units (prevents overheating and failure)" },
+        { ko: "에어컨·냉장고 등 고전력 기기 멀티탭 과부하 주의", en: "Avoid overloading power strips with AC units, refrigerators and other high-wattage appliances" },
+        { ko: "냉장고 문 오래 열지 않기·뒤쪽 방열 공간 확보", en: "Do not keep the fridge door open long — leave space behind it for heat to escape" },
+        { ko: "물 절약 및 누수·에어컨 드레인 물넘침 즉시 신고", en: "Save water and report leaks or AC drain overflow immediately" }
+      ]
+    },
+    autumn: {
+      badge: { ko: "🍂 가을 설비 수칙", en: "🍂 Autumn Facility Tips" },
+      items: [
+        { ko: "냉방→난방 전환 전 보일러·온수기 이상 유무 확인", en: "Check the boiler and water heater for faults before switching from cooling to heating" },
+        { ko: "사용 끝난 에어컨 전원 차단·필터 먼지 청소", en: "Power off AC units after the season and clean the filter dust" },
+        { ko: "우기 대비 창틀·천장·배수로 누수 사전 신고", en: "Report window, ceiling and drain leaks early ahead of the rainy season" },
+        { ko: "야간 기온 하락 대비 문틈·단열 이상 점검", en: "Check door gaps and insulation before the night chill sets in" },
+        { ko: "전열기 꺼내기 전 코드 피복·플러그 파손 확인", en: "Inspect cord covers and plugs before bringing out heaters" },
+        { ko: "공용 설비 소음·진동 발생 시 즉시 하자보수 접수", en: "Report any unusual noise or vibration in shared equipment to Repair Request right away" }
+      ]
+    }
+  },
+  LABELS: {
+    ko: { region: "계절별 설비·시설 개인 수칙", pause: "수칙 슬라이드 일시정지", play: "수칙 슬라이드 다시 재생" },
+    en: { region: "Seasonal facility & safety tips", pause: "Pause tips slideshow", play: "Resume tips slideshow" }
+  },
+  TXT: {
+    ko: {
+      edit: "문구 수정", editAria: "설비 수칙 문구 수정 (관리자)",
+      title: "✏️ 계절별 설비 수칙 문구 수정", close: "닫기",
+      hint: "관리자 전용 · 바꾼 문구는 [저장]을 눌러야 티커 바에 반영됩니다. 한국어 문구는 필수, English 문구는 선택(비우면 한국어로 표시) · 계절당 최대 20개 · 문구당 200자.",
+      tabTitle: "수칙 문구 계절 선택",
+      tabs: { winter: "❄️ 겨울", spring: "🌼 봄", summer: "☀️ 여름", autumn: "🍂 가을" },
+      koHead: "한국어 문구", enHead: "English 문구 (선택)",
+      koLbl: "한국어 문구", enLbl: "English 문구 (선택)",
+      phKo: "한국어 문구", phEn: "English 문구 (선택)",
+      moveUp: "위로 이동", moveDown: "아래로 이동", del: "삭제",
+      add: "＋ 문구 추가", reset: "기본 문구로 복원", cancel: "취소", save: "저장", saving: "저장 중…",
+      resetConfirm: "이 계절의 문구를 기본 문구로 되돌릴까요?\n(되돌린 뒤 [저장]을 눌러야 티커 바에 반영됩니다.)",
+      resetDone: "기본 문구로 되돌렸습니다. [저장]을 누르면 반영됩니다.",
+      errMax: "계절당 문구는 최대 20개까지 추가할 수 있습니다.",
+      errNoItems: "문구를 최소 1개 이상 입력해 주세요.",
+      errKo: "한국어 문구를 입력해 주세요.",
+      errLen: "문구는 200자 이하로 입력해 주세요.",
+      saved: "저장되었습니다", saveFail: "저장하지 못했습니다: ",
+      deployOld: "서버(Code.gs)가 구버전이라 아직 저장할 수 없습니다. Apps Script에 새 Code.gs를 붙여 새 버전으로 배포한 뒤 다시 시도해 주세요."
+    },
+    en: {
+      edit: "Edit Tips", editAria: "Edit facility tips (admin)",
+      title: "✏️ Edit Seasonal Facility Tips", close: "Close",
+      hint: "Admin only · press [Save] to apply changes to the ticker bar. Korean text is required, English is optional (falls back to Korean) · up to 20 per season · 200 chars each.",
+      tabTitle: "Choose a season",
+      tabs: { winter: "❄️ Winter", spring: "🌼 Spring", summer: "☀️ Summer", autumn: "🍂 Autumn" },
+      koHead: "Korean text", enHead: "English text (optional)",
+      koLbl: "Korean text", enLbl: "English text (optional)",
+      phKo: "Korean text", phEn: "English text (optional)",
+      moveUp: "Move up", moveDown: "Move down", del: "Delete",
+      add: "＋ Add tip", reset: "Restore defaults", cancel: "Cancel", save: "Save", saving: "Saving…",
+      resetConfirm: "Restore this season's tips to the default text?\n(Press [Save] afterwards to apply it to the ticker bar.)",
+      resetDone: "Restored to default text. Press [Save] to apply.",
+      errMax: "Up to 20 tips per season.",
+      errNoItems: "Enter at least one tip.",
+      errKo: "Enter the Korean text.",
+      errLen: "Each tip must be 200 characters or fewer.",
+      saved: "Saved.", saveFail: "Could not save: ",
+      deployOld: "The server (Code.gs) is an older version and cannot save yet. Paste the new Code.gs into Apps Script and deploy a new version, then try again."
+    }
+  },
+  el: null, view: null, track: null, badge: null, btn: null, editBtn: null,
+  seasonKey: "", pausedByUser: false, hovering: false, touching: false,
+  custom: null, editSeason: "", editDraft: null, saving: false,
+
+  season: function () { // 현재 월(Asia/Baghdad) 기준 — 히어로·인트로와 같은 seasonByMonth 설정을 쓴다
+    var m = tzParts(new Date()).m;
+    return (CFG.seasonByMonth && CFG.seasonByMonth[m]) || this.MONTH_SEASON[m] || "winter";
+  },
+  lang: function () { return LANG === "en" ? "en" : "ko"; },
+  data: function () { return this.SEASONS[this.seasonKey] || this.SEASONS.winter; },
+  txt: function () { return this.TXT[this.lang()] || this.TXT.ko; },
+  seasonLabel: function (key) { var t = this.txt().tabs; return (t && t[key]) || key; },
+
+  defaultsFor: function (key) { // 기본 내장 문구 복사본 (편집해도 원본 불변)
+    var src = (this.SEASONS[key] && this.SEASONS[key].items) || [];
+    return src.map(function (it) { return { ko: it.ko, en: it.en || "" }; });
+  },
+  itemsFor: function (key) { // 서버 저장본(계절별) 우선, 없으면 기본 내장 문구
+    var c = this.custom && this.custom[key];
+    return (c && c.length) ? c : this.defaultsFor(key);
+  },
+  normTips: function (raw) { // 서버 응답 정제 — 허용된 4계절·{ko,en} 문자열만 (200자 제한)
+    if (!raw || typeof raw !== "object") return null;
+    var out = {}, any = false, self = this;
+    this.SEASON_ORDER.forEach(function (k) {
+      var arr = raw[k];
+      if (Object.prototype.toString.call(arr) !== "[object Array]") return;
+      var list = [];
+      arr.forEach(function (it) {
+        if (!it || typeof it !== "object") return;
+        var ko = String(it.ko == null ? "" : it.ko).trim().slice(0, self.MAX_CHARS);
+        var en = String(it.en == null ? "" : it.en).trim().slice(0, self.MAX_CHARS);
+        if (ko) list.push({ ko: ko, en: en });
+      });
+      if (list.length) { out[k] = list.slice(0, self.MAX_ITEMS); any = true; }
+    });
+    return any ? out : null;
+  },
+  loadTips: function () { // 공개 GET tickerTips — 실패(구버전 unknown action·오프라인)해도 기본 문구 유지
+    var self = this;
+    if (typeof Backend === "undefined" || !Backend.tickerTips) return;
+    try {
+      Backend.tickerTips().then(function (j) {
+        var t = self.normTips(j && j.tips);
+        if (t) { self.custom = t; if (self.el) self.render(); }
+      }).catch(function () { /* 구버전 Code.gs 등 — 기본 내장 문구 표시 */ });
+    } catch (e) {}
+  },
+
+  init: function () {
+    var self = this;
+    this.el = $("ftTicker"); if (!this.el) return;
+    this.view = $("ftView"); this.track = $("ftTrack"); this.badge = $("ftBadge"); this.btn = $("ftPause"); this.editBtn = $("ftEditBtn");
+    if (this.view) { // 마우스 hover: 스크롤 영역에 올렸을 때만 일시정지(버튼 클릭 직후 ▶ 재생이 hover 에 막히지 않게)
+      this.view.addEventListener("mouseenter", function () { self.hovering = true; self.apply(); });
+      this.view.addEventListener("mouseleave", function () { self.hovering = false; self.apply(); });
+      // 터치: 손가락을 대고 있는 동안 일시정지
+      this.view.addEventListener("touchstart", function () { self.touching = true; self.apply(); }, { passive: true });
+      this.view.addEventListener("touchend", function () { self.touching = false; self.apply(); }, { passive: true });
+      this.view.addEventListener("touchcancel", function () { self.touching = false; self.apply(); }, { passive: true });
+    }
+    if (this.btn) this.btn.addEventListener("click", function () { self.pausedByUser = !self.pausedByUser; self.apply(); });
+    if (this.editBtn) this.editBtn.addEventListener("click", function () { self.openEdit(); });
+    var xb = $("ftEditX"); if (xb) xb.addEventListener("click", function () { self.closeEdit(); });
+    var cb = $("ftEditCancel"); if (cb) cb.addEventListener("click", function () { self.closeEdit(); });
+    var sb = $("ftEditSave"); if (sb) sb.addEventListener("click", function () { self.saveEdit(); });
+    var ab = $("ftEditAdd"); if (ab) ab.addEventListener("click", function () { self.addItem(); });
+    var rb = $("ftEditReset"); if (rb) rb.addEventListener("click", function () { self.resetSeason(); });
+    var tabs = $("ftEditTabs"); if (tabs) tabs.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-ft-season]") : null;
+      if (b) self.switchSeason(b.getAttribute("data-ft-season"));
+    });
+    var list = $("ftEditList"); if (list) {
+      list.addEventListener("click", function (e) { self.onListClick(e); });
+      list.addEventListener("input", function (e) { self.onListInput(e); });
+    }
+    var modal = $("ftEditModal"); if (modal) modal.addEventListener("click", function (e) { if (e.target === this) self.closeEdit(); });
+    document.addEventListener("keydown", function (e) { if ((e.key === "Escape" || e.key === "Esc") && self.isEditOpen()) { e.preventDefault(); self.closeEdit(); } });
+    if (typeof Bus !== "undefined" && Bus.on) Bus.on("auth", function () { self.syncAdmin(); });
+    this.syncLang();
+    this.loadTips();
+  },
+
+  render: function () { // 현재 계절·언어로 배지 + 트랙(같은 세트 2배 복제 → 끊김 없는 루프) 다시 그림
+    if (!this.el || !this.track) return;
+    var l = this.lang(), d = this.data(), label = this.LABELS[l];
+    var b = d.badge[l] || d.badge.ko;
+    if (this.badge) this.badge.textContent = b;
+    this.el.setAttribute("aria-label", label.region + " · " + b);
+    var items = this.itemsFor(this.seasonKey);
+    var html = items.map(function (it) { return '<span class="ft-item">' + esc(it[l] || it.ko) + '</span>'; }).join("");
+    this.track.innerHTML = '<div class="ft-set">' + html + '</div><div class="ft-set" aria-hidden="true">' + html + '</div>';
+    this.track.style.setProperty("--ft-dur", this.DURATION + "s");
+    this.apply();
+  },
+
+  apply: function () { // 일시정지 상태(버튼 · hover · 터치) 반영 + ⏸/▶ 아이콘·aria 갱신
+    if (!this.el) return;
+    var label = this.LABELS[this.lang()];
+    var p = this.pausedByUser || this.hovering || this.touching;
+    this.el.classList.toggle("is-paused", p);
+    this.el.setAttribute("data-paused", p ? "1" : "0");
+    if (this.btn) {
+      this.btn.textContent = this.pausedByUser ? "▶" : "⏸";
+      this.btn.setAttribute("aria-label", this.pausedByUser ? label.play : label.pause);
+      this.btn.setAttribute("aria-pressed", this.pausedByUser ? "true" : "false");
+      this.btn.setAttribute("title", this.pausedByUser ? label.play : label.pause);
+    }
+  },
+
+  syncLang: function () { // KR/EN 전환·boot 시 계절 감지 + 문구 반영
+    if (!this.el) return;
+    this.seasonKey = this.season();
+    this.el.setAttribute("data-season", this.seasonKey);
+    this.render();
+    this.syncAdmin();
+  },
+
+  /* ---------- 관리자 전용: 문구 수정 버튼 · 모달 ---------- */
+  isEditOpen: function () { var m = $("ftEditModal"); return !!(m && m.classList.contains("open")); },
+  syncAdmin: function () { // 로그인 상태에 따라 [✏️ 문구 수정] 버튼 표시 + 버튼/모달 문구 갱신
+    var adm = (typeof Auth !== "undefined") && Auth.isAdmin();
+    if (this.el) this.el.classList.toggle("is-admin", !!adm);
+    if (this.editBtn) this.editBtn.hidden = !adm;
+    if (!adm && this.isEditOpen()) this.closeEdit();
+    this.refreshEditTexts();
+  },
+  refreshEditTexts: function () { // 모달 정적 문구 + (열려 있으면) 탭·목록을 현재 언어로 다시 그림
+    var tx = this.txt();
+    if (this.editBtn) {
+      var sp = this.editBtn.querySelector(".ft-edit-tx"); if (sp) sp.textContent = tx.edit;
+      this.editBtn.setAttribute("aria-label", tx.editAria); this.editBtn.setAttribute("title", tx.editAria);
+    }
+    var set = function (id, text) { var e = $(id); if (e) e.textContent = text; };
+    set("ftEditTitle", tx.title); set("ftEditHint", tx.hint);
+    set("ftEditAdd", tx.add); set("ftEditReset", tx.reset); set("ftEditCancel", tx.cancel);
+    var cols = $("ftEditCols");
+    if (cols) cols.innerHTML = '<span></span><span>' + esc(tx.koHead) + '</span><span>' + esc(tx.enHead) + '</span><span></span>';
+    var save = $("ftEditSave"); if (save && !this.saving) save.textContent = tx.save;
+    var x = $("ftEditX"); if (x) { x.setAttribute("aria-label", tx.close); x.setAttribute("title", tx.close); }
+    var cur = this.editSeason, self = this;
+    var tabs = $("ftEditTabs");
+    if (tabs) {
+      tabs.setAttribute("aria-label", tx.tabTitle);
+      tabs.innerHTML = this.SEASON_ORDER.map(function (k) {
+        return '<button type="button" class="ft-tab" role="tab" id="ftTab-' + k + '" data-ft-season="' + k + '" aria-selected="' + (cur === k ? "true" : "false") + '">' + esc(tx.tabs[k] || k) + '</button>';
+      }).join("");
+    }
+    if (this.isEditOpen() && this.editDraft) this.drawEditList();
+  },
+  openEdit: function () {
+    if (typeof Auth === "undefined" || !Auth.isAdmin()) return;
+    var self = this, draft = {};
+    this.SEASON_ORDER.forEach(function (k) { draft[k] = self.itemsFor(k).map(function (it) { return { ko: it.ko || "", en: it.en || "" }; }); });
+    this.editDraft = draft;
+    this.editSeason = this.seasonKey || this.season();
+    this.saving = false;
+    var err = $("ftEditErr"); if (err) err.textContent = "";
+    var save = $("ftEditSave"); if (save) { save.disabled = false; save.textContent = this.txt().save; }
+    var m = $("ftEditModal"); if (m) m.classList.add("open");
+    this.refreshEditTexts();
+    var first = document.querySelector("#ftEditList .ft-ko"); if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  },
+  closeEdit: function () { var m = $("ftEditModal"); if (m) m.classList.remove("open"); this.saving = false; },
+  switchSeason: function (k) {
+    if (this.SEASON_ORDER.indexOf(k) < 0 || (this.editDraft && this.editSeason === k)) return;
+    this.editSeason = k; var err = $("ftEditErr"); if (err) err.textContent = "";
+    this.drawEditList();
+  },
+  drawEditList: function () {
+    var self = this, tx = this.txt(), sec = this.editSeason, list = (this.editDraft && this.editDraft[sec]) || [], n = list.length;
+    var tabs = $("ftEditTabs"); if (tabs) [].slice.call(tabs.querySelectorAll(".ft-tab")).forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-ft-season") === sec ? "true" : "false"); });
+    var box = $("ftEditList"); if (!box) return;
+    box.innerHTML = list.map(function (it, i) {
+      return '<div class="ft-row" data-i="' + i + '">' +
+        '<span class="ft-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<input type="text" class="ft-ko" maxlength="' + self.MAX_CHARS + '" value="' + esc(it.ko) + '" placeholder="' + esc(tx.phKo) + '" aria-label="' + esc(tx.koLbl + " " + (i + 1)) + '">' +
+        '<input type="text" class="ft-en" maxlength="' + self.MAX_CHARS + '" value="' + esc(it.en) + '" placeholder="' + esc(tx.phEn) + '" aria-label="' + esc(tx.enLbl + " " + (i + 1)) + '">' +
+        '<span class="ft-acts">' +
+          '<button type="button" class="ft-mini" data-act="up" aria-label="' + esc(tx.moveUp + " " + (i + 1)) + '" title="' + esc(tx.moveUp) + '"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+          '<button type="button" class="ft-mini" data-act="down" aria-label="' + esc(tx.moveDown + " " + (i + 1)) + '" title="' + esc(tx.moveDown) + '"' + (i === n - 1 ? " disabled" : "") + '>↓</button>' +
+          '<button type="button" class="ft-mini ft-del" data-act="del" aria-label="' + esc(tx.del + " " + (i + 1)) + '">' + esc(tx.del) + '</button>' +
+        '</span></div>';
+    }).join("");
+    var cnt = $("ftEditCount"); if (cnt) cnt.textContent = n + " / " + this.MAX_ITEMS;
+    var add = $("ftEditAdd"); if (add) { add.disabled = n >= this.MAX_ITEMS; add.textContent = tx.add; }
+    var rst = $("ftEditReset"); if (rst) rst.disabled = this.saving;
+  },
+  onListInput: function (e) { // 입력 즉시 편집 버퍼(editDraft)에 반영 — 언어 전환·행 이동에도 입력 유지
+    var el = e.target; if (!el || !this.editDraft) return;
+    var row = el.closest ? el.closest(".ft-row") : null; if (!row) return;
+    var i = parseInt(row.getAttribute("data-i"), 10), list = this.editDraft[this.editSeason] || [];
+    if (!list[i]) return;
+    if (el.classList.contains("ft-ko")) list[i].ko = el.value;
+    else if (el.classList.contains("ft-en")) list[i].en = el.value;
+    var err = $("ftEditErr"); if (err && err.textContent) err.textContent = "";
+  },
+  onListClick: function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null; if (!b || b.disabled) return;
+    var row = b.closest(".ft-row"); if (!row) return;
+    var i = parseInt(row.getAttribute("data-i"), 10), act = b.getAttribute("data-act");
+    var list = this.editDraft[this.editSeason]; if (!list || !list[i]) return;
+    if (act === "del") list.splice(i, 1);
+    else if (act === "up" && i > 0) { var a = list[i - 1]; list[i - 1] = list[i]; list[i] = a; i = i - 1; }
+    else if (act === "down" && i < list.length - 1) { var c = list[i + 1]; list[i + 1] = list[i]; list[i] = c; i = i + 1; }
+    else return;
+    this.drawEditList();
+    var focusRow = document.querySelector('#ftEditList .ft-row[data-i="' + i + '"] [data-act="' + act + '"]');
+    if (focusRow && !focusRow.disabled) { try { focusRow.focus({ preventScroll: true }); } catch (x) {} }
+  },
+  addItem: function () {
+    if (!this.editDraft) return;
+    var list = this.editDraft[this.editSeason];
+    if (list.length >= this.MAX_ITEMS) { var err = $("ftEditErr"); if (err) err.textContent = this.txt().errMax; return; }
+    list.push({ ko: "", en: "" });
+    this.drawEditList();
+    var inputs = document.querySelectorAll("#ftEditList .ft-ko"); var last = inputs[inputs.length - 1];
+    if (last) { try { last.focus({ preventScroll: true }); last.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+  },
+  resetSeason: function () { // 현재 선택 계절만 기본 내장 문구로 (확인 후 편집 버퍼에 반영 — [저장]을 눌러야 서버 반영)
+    if (!this.editDraft || this.saving) return;
+    var tx = this.txt();
+    if (typeof window.confirm === "function" && !window.confirm(tx.resetConfirm)) return;
+    this.editDraft[this.editSeason] = this.defaultsFor(this.editSeason);
+    var err = $("ftEditErr"); if (err) err.textContent = "";
+    this.drawEditList();
+    toast(tx.resetDone);
+  },
+  validateDraft: function () { // 4계절 전체 검증 — 한국어 필수 · 1~20개 · 200자 이하
+    var tx = this.txt(), bad = null;
+    var self = this;
+    this.SEASON_ORDER.forEach(function (k) {
+      if (bad) return;
+      var list = self.editDraft[k] || [];
+      if (!list.length) { bad = { season: k, msg: "[" + self.seasonLabel(k) + "] " + tx.errNoItems }; return; }
+      for (var i = 0; i < list.length; i++) {
+        var ko = String(list[i].ko == null ? "" : list[i].ko).trim(), en = String(list[i].en == null ? "" : list[i].en).trim();
+        if (!ko) { bad = { season: k, msg: "[" + self.seasonLabel(k) + "] " + (i + 1) + " · " + tx.errKo }; return; }
+        if (ko.length > this.MAX_CHARS || en.length > this.MAX_CHARS) { bad = { season: k, msg: "[" + self.seasonLabel(k) + "] " + (i + 1) + " · " + tx.errLen }; return; }
+      }
+    }.bind(this));
+    return bad;
+  },
+  saveEdit: function () {
+    var self = this; if (this.saving || !this.editDraft) return;
+    var tx = this.txt(), err = $("ftEditErr");
+    var bad = this.validateDraft();
+    if (bad) {
+      if (err) err.textContent = bad.msg;
+      if (this.editSeason !== bad.season) { this.editSeason = bad.season; this.drawEditList(); }
+      return;
+    }
+    if (err) err.textContent = "";
+    var payload = {};
+    this.SEASON_ORDER.forEach(function (k) { payload[k] = (self.editDraft[k] || []).map(function (it) { return { ko: String(it.ko || "").trim(), en: String(it.en || "").trim() }; }); });
+    this.saving = true;
+    var sb = $("ftEditSave"), rb = $("ftEditReset"), ab = $("ftEditAdd");
+    if (sb) { sb.disabled = true; sb.textContent = tx.saving; }
+    if (rb) rb.disabled = true;
+    if (ab) ab.disabled = true;
+    var done = function () { self.saving = false; var s = $("ftEditSave"); if (s) { s.disabled = false; s.textContent = self.txt().save; } var r = $("ftEditReset"); if (r) r.disabled = false; var a = $("ftEditAdd"); if (a) a.disabled = ((self.editDraft || {})[self.editSeason] || []).length >= self.MAX_ITEMS; };
+    Backend.saveTickerTips(Auth.token(), payload).then(function (j) {
+      var t = self.normTips(j && j.tips) || self.normTips(payload);
+      if (t) self.custom = t;
+      self.render();
+      self.saving = false;
+      self.closeEdit();
+      toast(self.txt().saved);
+    }).catch(function (e) {
+      var msg = (e && e.message) ? e.message : "";
+      self.saving = false;
+      if (msg === "UNAUTHORIZED") { Auth.logout(typeof T === "function" ? T().sessionExpired : ""); return; }
+      var text = (msg === "unknown action") ? self.txt().deployOld : (self.txt().saveFail + msg);
+      if (err) err.textContent = text;
+      if (msg === "unknown action") toast(self.txt().deployOld);
+    }).then(done);
+  }
+};
+window.BNCP_TIPS = FacilityTicker;
+
+/* =====================================================================
  *  8. 초기화
  * ===================================================================== */
 $("nav").onclick = function (e) { var b = e.target.closest("[data-id]"); if (!b) return; Router.fromHome = true; if (location.hash === "#" + b.dataset.id) Router.go(b.dataset.id); else location.hash = b.dataset.id; };
@@ -3343,6 +3869,7 @@ Bus.on("auth", function () { if (!Auth.isAdmin() && typeof DailyReport !== "unde
 Bus.on("data", function () { if (Router.cur && Router.cur.onData) Router.cur.onData(); });
 
 function boot() {
+FacilityTicker.init();
 Intro.init();
 applyStaticLang();
   syncLangBtns();
