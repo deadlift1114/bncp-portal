@@ -200,6 +200,8 @@ input:focus,select:focus{outline:2px solid #f26a1b55;border-color:var(--accent)}
 .badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .b-접수{background:#fff3d6;color:#8a5f00}.b-접수완료{background:#e9ddfa;color:#5a2a88}.b-진행-중{background:#dcebfa;color:#15578f}.b-완료{background:#d9f3e6;color:#11704a}
 .b-긴급{background:#fde1dd;color:#b02a1c}.b-일반{background:#eef2f7;color:#4a5b73}
+/* ===== 2026-12-27: 복합 접수 배지 (내용에 문제 유형 2개 이상) ===== */
+.bd-multi{display:inline-block;max-width:100%;font-size:10px;font-weight:800;line-height:1.45;border-radius:999px;padding:1px 8px;background:#efe6fa;color:#5a2a88;border:1px solid #d9c6f2;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
 /* ===== table ===== */
 .tbl-act{display:flex;gap:6px;flex-wrap:wrap}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;margin-top:9px}
@@ -260,6 +262,7 @@ table.rt tr:hover td{background:#fafcff}
   #printReport .pr-detail td{padding:2px 3px;font-size:8px}
   #printReport .pr-detail td.d{white-space:pre-wrap;min-width:120px}
   #printReport .pr-tr{break-inside:avoid}
+  #printReport .bd-multi{display:inline-block;font-size:7.5px;font-weight:800;line-height:1.25;border:1px solid #8d6bb8;border-radius:4px;padding:0 4px;margin:0 0 1px;background:#f3ecfb;color:#4b2a78;white-space:normal;overflow-wrap:anywhere}
   #printReport .pr-foot{margin-top:8px;font-size:8px;color:#6a7a90;text-align:right}
 }
 </style>
@@ -489,7 +492,9 @@ var I18N = {
 
   catTitle: "공종별 발생 건수 · 비중", catHint: "클릭하면 해당 공종만 표시",
   teamTitle: "팀별 발생 건수 · 비중", teamHint: "클릭하면 해당 팀만 표시",
-  kwTitle: "최다 발생 문제 유형 TOP 12", kwHint: "내용(detail)에서 실제 빈출 문제 유형 자동 집계 — 클릭하면 해당 내용만 표시",
+  kwTitle: "최다 발생 문제 유형 TOP 12", kwHint: "내용(detail) 기준 자동 집계(한 접수에 여러 문제 포함 시 각각 집계) — 클릭하면 해당 내용만 표시",
+  multiPrefix: "복합", multiMore: function (n) { return "외 " + n + "건"; },
+  multiTip: "내용에 여러 문제 유형이 함께 적혀 있어 각 유형에 모두 집계된 접수입니다",
   kwEmpty: "내용에서 문제 유형 키워드를 찾지 못했습니다.",
   reqTitle: "신청자별 신청 건수 TOP 15", reqHint: "자주 접수하는 인원 파악 — 클릭하면 그 신청자만 표시",
   bldTitle: "반복 발생 건물/구역 TOP 15", bldHint: "만성 고장 구역 파악 (구역 · 건물) — 클릭하면 해당 건물만 표시",
@@ -619,7 +624,9 @@ I18N.en = {
 
  catTitle: "By trade — count & share", catHint: "Click to filter to that trade",
  teamTitle: "By team — count & share", teamHint: "Click to filter to that team",
- kwTitle: "Top issue types TOP 12", kwHint: "Auto-extracted from request details — click to show only those requests",
+ kwTitle: "Top issue types TOP 12", kwHint: "Auto-counted from request details (each issue counted separately when one request includes several) — click to show only those requests",
+ multiPrefix: "Multi", multiMore: function (n) { return "+" + n + " more"; },
+ multiTip: "This request mentions several issue types, so it is counted under each type",
  kwEmpty: "No issue-type keywords found in details.",
  reqTitle: "Top requesters TOP 15", reqHint: "Who submits most often — click to show only that requester",
  bldTitle: "Recurring buildings/zones TOP 15", bldHint: "Chronic trouble spots (zone · building) — click to filter to that building",
@@ -794,6 +801,19 @@ function matchKeywords(text) {
     }
   }
   return out;
+}
+/* 2026-12-27: 내용에 문제 유형이 2개 이상 매칭된 '복합' 접수 배지 */
+function multiBadgeText(r) {
+  var ids = (r && r.kwIds) || [];
+  if (ids.length < 2) return "";
+  var txt = t("multiPrefix") + " (" + ids.slice(0, 3).map(kwLabel).join(" · ");
+  if (ids.length > 3) txt += " " + t("multiMore", ids.length - 3);
+  return txt + ")";
+}
+function multiBadgeHtml(r) {
+  var s = multiBadgeText(r);
+  if (!s) return "";
+  return '<span class="bd-multi" title="' + esc(t("multiTip")) + '">' + esc(s) + '</span>';
 }
 
 /* ---------- 5. 상태 / API ---------- */
@@ -1463,6 +1483,7 @@ function renderTable(v) {
     '<th>' + esc(t("thDate")) + '</th><th>' + esc(t("thId")) + '</th><th>' + esc(t("thStatus")) + '</th><th>' + esc(t("thUrg")) + '</th><th>' + esc(t("thCat")) + '</th><th>' + esc(t("thTeam")) + '</th><th>' + esc(t("thName")) + '</th><th>' + esc(t("thLoc")) + '</th><th>' + esc(t("thDetail")) + '</th><th>' + esc(t("thNote")) + '</th><th>' + esc(t("thDur")) + '</th>' +
   '</tr></thead><tbody>';
   pageRows.forEach(function (r) {
+    var mb = multiBadgeHtml(r);
     h += '<tr>' +
       '<td class="nw">' + esc(fmtDateTime(r.createdMs)) + '</td>' +
       '<td class="nw"><button type="button" class="tid" data-act="focus" data-v="' + esc(r.id) + '" title="' + esc(t("tblHint")) + '">' + esc(r.id) + '</button></td>' +
@@ -1472,7 +1493,7 @@ function renderTable(v) {
       '<td class="nw">' + esc(dispTeamKey(teamKey(r))) + '</td>' +
       '<td>' + esc(r.name || "-") + '</td>' +
       '<td class="loc"><b>' + esc(dispZone(r.zone)) + '</b> · ' + esc(r.building || "-") + (r.location ? '<br>' + esc(r.location) : '') + '</td>' +
-      '<td class="det">' + esc(r.detail) + '</td>' +
+      '<td class="det">' + (mb ? mb + '<br>' : '') + esc(r.detail) + '</td>' +
       '<td class="note">' + esc(r.adminNote || "") + '</td>' +
       '<td class="nw">' + esc(durCell(r, v.now)) + '</td>' +
     '</tr>';
@@ -1881,7 +1902,8 @@ function preparePrint() {
   if (rows.length) {
     h += '<table class="pr-detail"><thead><tr><th>' + esc(t("thDate")) + '</th><th>' + esc(t("prThTicket")) + '</th><th>' + esc(t("prThStatus")) + '</th><th>' + esc(t("thUrg")) + '</th><th>' + esc(t("prThCat")) + '</th><th>' + esc(t("thTeam")) + '</th><th>' + esc(t("thName")) + '</th><th>' + esc(t("prThZone")) + '</th><th>' + esc(t("prThDetail")) + '</th><th>' + esc(t("thNote")) + '</th><th>' + esc(t("thDur")) + '</th></tr></thead><tbody>';
     rows.forEach(function (r) {
-      h += '<tr class="pr-tr"><td>' + esc(fmtDateTime(r.createdMs)) + '</td><td>' + esc(r.id) + '</td><td>' + esc(dispStatus(r.status)) + '</td><td>' + esc(r.urgency === "긴급" ? dispUrg("긴급") : "") + '</td><td>' + esc(dispCat(r.category)) + '</td><td>' + esc(dispTeamKey(teamKey(r))) + '</td><td>' + esc(r.name || "-") + '</td><td>' + esc(dispZone(r.zone) + " · " + (r.building || "-") + (r.location ? " · " + r.location : "")) + '</td><td class="d">' + esc(r.detail) + '</td><td class="d">' + esc(r.adminNote || "") + '</td><td>' + esc(durCell(r, now)) + '</td></tr>';
+      var mb = multiBadgeHtml(r);
+      h += '<tr class="pr-tr"><td>' + esc(fmtDateTime(r.createdMs)) + '</td><td>' + esc(r.id) + '</td><td>' + esc(dispStatus(r.status)) + '</td><td>' + esc(r.urgency === "긴급" ? dispUrg("긴급") : "") + '</td><td>' + esc(dispCat(r.category)) + '</td><td>' + esc(dispTeamKey(teamKey(r))) + '</td><td>' + esc(r.name || "-") + '</td><td>' + esc(dispZone(r.zone) + " · " + (r.building || "-") + (r.location ? " · " + r.location : "")) + '</td><td class="d">' + (mb ? mb + '<br>' : '') + esc(r.detail) + '</td><td class="d">' + esc(r.adminNote || "") + '</td><td>' + esc(durCell(r, now)) + '</td></tr>';
     });
     h += '</tbody></table>';
   } else h += '<div style="font-size:9px;color:#6a7a90">' + esc(t("tblEmpty")) + '</div>';
