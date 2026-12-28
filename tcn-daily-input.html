@@ -372,6 +372,7 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
   var LS_QUEUE = 'bncp-tcn-daily-queue-v1';
   var LS_LANG = 'bncp-tcn-daily-lang-v1';
   var WEATHER_LAT = 33.193, WEATHER_LON = 44.618;   // 비스마야 캠프 (Open-Meteo)
+  var PM_API_URL = 'https://script.google.com/macros/s/AKfycbwH_ZGP84e5fVUfs0VCK4dsQnN2zKbi5DwQfkwR_cFUPOI4bgQ3TgYdJw5wlY0YY3RH/exec';   // bncp-pm 예방 점검 공개 조회 (GET ?action=submissions&date=YYYY-MM-DD)
 
   function $(s){ return document.querySelector(s); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
@@ -410,8 +411,8 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     mpSum:{en:'Total: {n}', bn:'মোট: {n}', ko:'총 인원: {n}명'},
     mpDetail:{en:'TCN {td} Day / {tn} Night · Iraqi {ld} Day / {ln} Night', bn:'টিসিএন {td} দিন / {tn} রাত · ইরাকি {ld} দিন / {ln} রাত', ko:'TCN 주간 {td} · 야간 {tn} / 현지인 주간 {ld} · 야간 {ln}'},
     pm:{en:'Preventive Maintenance (PM)', bn:'প্রতিরোধমূলক রক্ষণাবেক্ষণ (পিএম)', ko:'예방 점검 (PM)'},
-    pmTag:{en:'Manual input', bn:'হাতে লেখা', ko:'수기 입력'},
-    pmHint:{en:'PM auto-sync will be added later. Write today’s PM work manually for now.', bn:'পিএম স্বয়ংক্রিয় লিংক পরে যোগ হবে। এখন আজকের পিএম কাজ হাতে লিখুন।', ko:'예방 점검 자동 연동은 추후 예정입니다. 지금은 오늘 한 PM 작업을 수기로 입력해 주세요.'},
+    pmTag:{en:'Auto-synced from bncp-pm', bn:'bncp-pm থেকে স্বয়ংক্রিয়', ko:'bncp-pm 자동 반영'},
+    pmHint:{en:'PM check records entered in bncp-pm are added automatically for this date. Add extra notes here if needed.', bn:'bncp-pm-এ দেওয়া পিএম রেকর্ড এই তারিখের জন্য স্বয়ংক্রিয়ভাবে যুক্ত হবে। প্রয়োজনে এখানে অতিরিক্ত লিখুন।', ko:'bncp-pm에 입력된 예방 점검 기록이 이 날짜에 자동으로 반영됩니다. 추가로 적을 내용이 있으면 여기에 입력하세요.'},
     pmPh:{en:'e.g. Daily PM inspection — T1 Camp AC filters cleaned (Bldg 3)', bn:'যেমন: দৈনিক পিএম পরিদর্শন — টি১ ক্যাম্পের এসি ফিল্টার পরিষ্কার', ko:'예: T1 캠프 에어컨 필터 청소, 일일 PM 점검'},
     special:{en:'Special Issue (Common Area / Emergency)', bn:'বিশেষ বিষয় (কমন এরিয়া / জরুরি)', ko:'Special Issue (공용부 / 긴급)'},
     specialHint:{en:'You can write or edit Special issue directly. (Bengali is auto-translated to English on submit)', bn:'বিশেষ বিষয় সরাসরি লিখতে বা সম্পাদনা করতে পারেন। (জমা দিলে বাংলা স্বয়ংক্রিয়ভাবে ইংরেজিতে অনূদিত হবে)', ko:'Special issue는 직접 작성·편집할 수 있습니다. (벵골어 입력은 제출 시 영문으로 자동 번역)'},
@@ -678,10 +679,11 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
   }
 
   /* ---------- preview state (A4 미리보기 + 인쇄) ---------- */
-  var pv = { weather:'', weatherBusy:false, pm:'', sp:'', nt:'', fetchedFor:'', rep:{ date:'', items:[], counts:null, status:'idle', error:'', seq:0, promise:null } };
+  var pv = { weather:'', weatherBusy:false, pm:'', sp:'', nt:'', fetchedFor:'', rep:{ date:'', items:[], counts:null, status:'idle', error:'', seq:0, promise:null }, pmSub:{ date:'', status:'idle', error:'', seq:0, promise:null } };
   function pvReset(res){
     pv.weather = ''; pv.weatherBusy = false; pv.fetchedFor = '';
     pv.rep = { date:'', items:[], counts:null, status:'idle', error:'', seq:0, promise:null };
+    pv.pmSub = { date:'', status:'idle', error:'', seq: pv.pmSub.seq + 1, promise:null };
     pv.pm = (res && (res.pmManualEn || res.pmManual)) || '';
     pv.sp = (res && (res.specialIssueEn || res.specialIssue)) || '';
     pv.nt = (res && (res.nightWorkEn || res.nightWork)) || '';
@@ -758,6 +760,108 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     });
     var more = items.length > MAXP ? '<div class="drp-rep-more">… ' + (items.length - MAXP) + ' more — see portal</div>' : '';
     return meta + '<table class="drp-tbl drp-rep-tbl"><thead><tr><th>No</th><th>Status</th><th>Cat.</th><th>Location</th><th>Daily Action / Description</th></tr></thead><tbody>' + rows + '</tbody></table>' + more;
+  }
+  /* ---------- bncp-pm 예방 점검 기록 자동 반영 (공개 GET ?action=submissions&date=YYYY-MM-DD · 점검 결과만 사용) ---------- */
+  var PM_PART_EN = { '전기':'Electrical', '배관':'Plumbing', '에어컨':'Air Conditioning', '보일러':'Boiler', '영선':'General Repair', '부르즈 한화':'Burj Hanwha', '기타':'Other' };
+  var PM_CYCLE_EN = { daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarterly:'Quarterly', yearly:'Yearly' };
+  var PM_ZONE_EN = { '부르즈 한화':'Burj Hanwha', '정수장':'Water Treatment Plant', '이라크 경찰 숙소':'Iraqi Police Accommodation', '경호경비팀 Office':'Security Guard Team Office', 'Main office':'Main Office', 'Main laundry':'Main Laundry' };
+  var PM_KIND_EN = { '배전함':'Panel Board', '분전함':'Distribution Board', '전기실':'Electrical Room' };
+  var PM_STATUS_EN = { done:'Completed', progress:'In progress', issue:'Issue' };
+  function pmT(s){ return String(s == null ? '' : s).trim(); }
+  function pmPlaceText(x){
+    var out = [];
+    function adds(s){
+      s = pmT(s).replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ');
+      if(!s) return;
+      var k = s.toLowerCase().replace(/\s+/g, '');
+      for(var i=0;i<out.length;i++) if(out[i].toLowerCase().replace(/\s+/g, '') === k) return;
+      out.push(s);
+    }
+    var z = pmT(x.zone); if(PM_ZONE_EN[z]) z = PM_ZONE_EN[z];
+    adds(z); adds(x.building);
+    var kind = pmT(x.locationKind); if(PM_KIND_EN[kind]) kind = PM_KIND_EN[kind];
+    var det = pmT(x.locationDetail);
+    if(kind || det) adds([kind, det].filter(Boolean).join(' '));
+    return out.join(' · ');
+  }
+  function pvPmLineText(x){
+    var part = pmT(x.part); if(!part) return '';
+    var partEn = PM_PART_EN[part] || '';
+    var partTxt = partEn ? (partEn + ' (' + part + ')') : part;
+    var cyc = PM_CYCLE_EN[String(x.cycle || '').toLowerCase()] || pmT(x.cycle);
+    var status = PM_STATUS_EN[String(x.overallStatus || '').toLowerCase()] || pmT(x.overallStatus) || 'Submitted';
+    var ok = +x.okCount || 0, ng = +x.ngCount || 0, na = +x.naCount || 0, total = +x.totalCount || (ok + ng + na);
+    var place = pmPlaceText(x);
+    var pk = place.toLowerCase().replace(/\s+/g, '');
+    if(place && (pk === (partEn || part).toLowerCase().replace(/\s+/g, '') || pk === part.toLowerCase().replace(/\s+/g, ''))) place = '';
+    var head = partTxt + (cyc ? ' · ' + cyc : '') + (place ? ' · ' + place : '');
+    var tail = status + ' · OK ' + ok + ' / NG ' + ng + ' / NA ' + na;
+    var answered = ok + ng + na;
+    if(total > answered) tail += ' (' + answered + '/' + total + ' checked)';
+    var ngNotes = [];
+    (x.items || []).forEach(function(it){
+      if(!it || String(it.result || '').toLowerCase() !== 'ng') return;
+      var m = pmT(it.memo) || pmT(it.value);
+      if(m) ngNotes.push(m.length > 80 ? m.slice(0, 80) + '…' : m);
+    });
+    if(ngNotes.length) tail += ' · NG: ' + ngNotes.slice(0, 3).join('; ') + (ngNotes.length > 3 ? ' …' : '');
+    var rem = pmT(x.remarks);
+    if(rem) tail += ' · Remarks: ' + (rem.length > 160 ? rem.slice(0, 160) + '…' : rem);
+    return head + ' — ' + tail;
+  }
+  function pvPmLinesFrom(items, date){
+    var arr = (Array.isArray(items) ? items : []).filter(function(x){
+      if(!x || !pmT(x.part)) return false;
+      if(date && pmT(x.date) && pmT(x.date) !== date) return false;
+      return true;
+    });
+    arr.sort(function(a, b){
+      var c = String(a.submittedAt || '').localeCompare(String(b.submittedAt || ''));
+      return c || String(a.submissionId || '').localeCompare(String(b.submissionId || ''));
+    });
+    var lines = [], seen = {};
+    arr.forEach(function(x){ var ln = pvPmLineText(x); if(!ln || seen[ln]) return; seen[ln] = 1; lines.push(ln); });
+    return lines;
+  }
+  function mergePvPmLines(lines){
+    var cur = String(pv.pm || '').replace(/\r\n?/g, '\n'), have = {}, added = 0;
+    cur.split('\n').forEach(function(ln){ ln = ln.trim(); if(ln) have[ln] = 1; });
+    (lines || []).forEach(function(ln){
+      ln = String(ln || '').trim(); if(!ln || have[ln]) return;
+      cur = cur.replace(/\s+$/, ''); cur = cur ? cur + '\n' + ln : ln; have[ln] = 1; added++;
+    });
+    pv.pm = cur; return added;
+  }
+  function loadPvPm(date, force){
+    date = date || pvDate();
+    if(!force && pv.pmSub.date === date && pv.pmSub.status === 'ready') return Promise.resolve(true);
+    if(!force && pv.pmSub.promise && pv.pmSub.date === date && pv.pmSub.status === 'loading') return pv.pmSub.promise;
+    var seq = ++pv.pmSub.seq;
+    pv.pmSub.date = date; pv.pmSub.status = 'loading'; pv.pmSub.error = '';
+    var url = PM_API_URL + (PM_API_URL.indexOf('?') >= 0 ? '&' : '?') + 'action=submissions&date=' + encodeURIComponent(date) + '&t=' + Date.now();
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+    var p = fetch(url, { cache:'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        clearTimeout(timer);
+        if(seq !== pv.pmSub.seq) return false;
+        if(!j || j.ok === false || !Array.isArray(j.items)) throw new Error((j && j.error) || 'server error');
+        pv.pmSub.status = 'ready'; pv.pmSub.error = '';
+        var added = mergePvPmLines(pvPmLinesFrom(j.items, date));
+        if(added > 0){ var ta = $('#pvPm'); if(ta) ta.value = pv.pm; }
+        var overlay = $('#previewOverlay'); if(overlay && !overlay.hidden) buildTcnPrintSheet();
+        return true;
+      })
+      .catch(function(err){
+        clearTimeout(timer);
+        if(seq !== pv.pmSub.seq) return false;
+        pv.pmSub.status = 'error';
+        pv.pmSub.error = (err && err.name === 'AbortError') ? 'timeout' : ((err && err.message) ? err.message : 'network');
+        return false;
+      });
+    pv.pmSub.promise = p;
+    return p;
   }
   function weatherKindInfo(code){
     code = Number(code);
@@ -897,8 +1001,9 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     var date = pvDate();
     // 당일 접수 건 로드가 끝나지 않았으면 완료(성공·실패)까지 기다린 뒤 인쇄한다 (미리보기·인쇄 자체는 막지 않음)
     var waitRep = (pv.rep.date === date && (pv.rep.status === 'ready' || pv.rep.status === 'error')) ? Promise.resolve(true) : loadPvRepairs(date, false);
+    var waitPm = (pv.pmSub.date === date && (pv.pmSub.status === 'ready' || pv.pmSub.status === 'error')) ? Promise.resolve(true) : loadPvPm(date, false);
     var waitW = (pv.weather && pv.fetchedFor === date) ? Promise.resolve(true) : fetchPvWeather(true).then(function(ok){ if(ok) pv.fetchedFor = date; return ok; });
-    Promise.all([trPvIfBn(), waitW, waitRep]).then(function(){
+    Promise.all([trPvIfBn(), waitW, waitRep, waitPm]).then(function(){
       buildTcnPrintSheet();
       document.documentElement.classList.add('tcn-printing');
       document.body.classList.add('tcn-printing');
@@ -915,10 +1020,11 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     var date = pvDate();
     // 미리보기를 열 때마다(날짜 변경·재열람 포함) 해당 날짜 당일 접수 건을 서버에서 새로 불러온다
     var rp = loadPvRepairs(date, true);
+    var pp = loadPvPm(date, true);
     var p;
     if(pv.weather && pv.fetchedFor === date) p = Promise.resolve(true);
     else p = fetchPvWeather(true).then(function(ok){ if(ok) pv.fetchedFor = date; return ok; });
-    if(autoPrint){ Promise.all([p, rp]).then(function(){ printNow(); }); }
+    if(autoPrint){ Promise.all([p, rp, pp]).then(function(){ printNow(); }); }
   }
   function closePreview(){
     $('#previewOverlay').hidden = true;

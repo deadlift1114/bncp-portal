@@ -907,6 +907,8 @@ footer .foot-intro-btn:focus-visible{outline:2px solid var(--accent);outline-off
     // 일일 작업일보: TCN 현장 입력창 주소 + 날씨 자동 입력(Open-Meteo) 좌표 — 비스마야 캠프
     dailyTcnUrl: "https://deadlift1114.github.io/bncp-portal/tcn-daily-input.html",
     weatherApi: { lat: 33.193, lon: 44.618 },
+    // 예방 점검(PM) 자동 연동: bncp-pm Apps Script /exec (공개 GET ?action=submissions&date=YYYY-MM-DD · 개인정보 없이 점검 결과만)
+    pmApiUrl: "https://script.google.com/macros/s/AKfycbwH_ZGP84e5fVUfs0VCK4dsQnN2zKbi5DwQfkwR_cFUPOI4bgQ3TgYdJw5wlY0YY3RH/exec",
 
     // DEMO 모드(sheetUrl 비어 있음)에서만 쓰는 관리자 비밀번호. 운영 시에는 Code.gs 의 비밀번호가 사용됩니다.
     demoAdminPassword: "demo1234",
@@ -2541,7 +2543,13 @@ var DailyReport = (function () {
       repairNone: "이 날짜에 접수된 당일 하자보수가 없습니다.",
       evCreated: "접수", evUpdated: "갱신", evCompleted: "완료",
       actionNote: "하자보수 추가 메모 (Daily Action Note)", actionNotePh: "당일 하자보수에 대한 추가 메모(선택)",
-      pm: "예방 점검 (PM) — Preservation work", pmTag: "추후 자동 연동 예정 · 현재 수기 입력", pmPh: "오늘 한 예방 점검 작업을 입력하세요. (TCN 제출값 자동 병합)",
+      pm: "예방 점검 (PM) — Preservation work", pmTag: "bncp-pm 자동 연동 · 수기 편집 가능", pmPh: "bncp-pm 예방 점검 기록이 자동으로 반영됩니다. 추가로 적을 내용이 있으면 여기에 입력하세요.",
+      pmReload: "↻ PM 불러오기", pmLoading: "bncp-pm 예방 점검 기록 불러오는 중…",
+      pmSynced: "bncp-pm 예방 점검 {n}건 반영됨 (완료 {done} · 진행 {doing} · 이상 {issue})",
+      pmNone: "이 날짜에 bncp-pm 예방 점검 기록이 없습니다.",
+      pmFail: "PM 자동 불러오기 실패 — 수기 입력·저장 내용은 그대로 유지됩니다.",
+      pmAdded: "bncp-pm 예방 점검 {n}건을 PM 칸에 반영했습니다.",
+      pmNoNew: "bncp-pm 예방 점검 기록이 이미 반영되어 있습니다.", sumPm: "PM",
       special: "Special Issue (공용부 / 긴급)", specialPh: "공용부 이슈·긴급 내용을 직접 작성·편집하세요. (TCN 제출값 자동 병합)",
       specialHint: "직접 작성·편집할 수 있습니다. TCN 제출 내용이 자동 병합되며, 수정·추가 후 저장/인쇄할 수 있습니다.",
       nightWork: "야간 작업 (Night Shift Work)", nightWorkPh: "야간 교대 작업 내용을 입력하세요. (TCN 제출값 자동 취합)",
@@ -2585,7 +2593,13 @@ var DailyReport = (function () {
       repairNone: "No repair requests were created on this date.",
       evCreated: "New", evUpdated: "Updated", evCompleted: "Done",
       actionNote: "Daily Action Note (additional memo)", actionNotePh: "Optional extra memo for today's repairs",
-      pm: "Preservation work (PM)", pmTag: "Auto-sync later · manual input now", pmPh: "Write today's PM work. (TCN entries are merged automatically)",
+      pm: "Preservation work (PM)", pmTag: "Auto-synced from bncp-pm · editable", pmPh: "PM check records from bncp-pm are added automatically. Add extra notes here if needed.",
+      pmReload: "↻ Load PM", pmLoading: "Loading PM records from bncp-pm…",
+      pmSynced: "{n} PM record(s) loaded from bncp-pm (Completed {done} · In progress {doing} · Issue {issue})",
+      pmNone: "No PM check records in bncp-pm for this date.",
+      pmFail: "Could not load PM records — manual text and saved content are kept.",
+      pmAdded: "{n} PM record(s) added to the PM field.",
+      pmNoNew: "PM records are already up to date.", sumPm: "PM",
       special: "Special Issue (Common Area / Emergency)", specialPh: "Write or edit common-area or urgent issues directly. (TCN entries are merged automatically)",
       specialHint: "You can write and edit directly. TCN entries are merged automatically — edit or add, then save or print.",
       nightWork: "Night Shift Work", nightWorkPh: "Write night shift work. (TCN entries are collected automatically)",
@@ -2616,7 +2630,7 @@ var DailyReport = (function () {
   function writeOpen(v) { try { if (v) sessionStorage.setItem(OPEN_KEY, "1"); else sessionStorage.removeItem(OPEN_KEY); } catch (e) {} }
   var ST = {
     date: "", loadedFor: "", data: null, repair: null, logs: [], tcnSummary: null, saved: null, deleting: {},
-    dirty: false, loading: false, saving: false, weatherBusy: false, trBusy: false, lastError: "", seq: 0, form: blankForm(), orig: {}, open: readOpen()
+    dirty: false, loading: false, saving: false, weatherBusy: false, trBusy: false, lastError: "", seq: 0, pmSeq: 0, pm: { date: "", status: "idle", count: 0, error: "", items: [], lines: [] }, form: blankForm(), orig: {}, open: readOpen()
   };
   function pad2(n) { return String(n).padStart(2, "0"); }
   function todayStr() { var p = tzParts(new Date()); return p.y + "-" + pad2(p.m) + "-" + pad2(p.d); }
@@ -2655,6 +2669,7 @@ var DailyReport = (function () {
         '<label class="f" for="drDailyActionNote" style="margin-top:10px">' + esc(tx("actionNote")) + '</label>' +
         '<textarea id="drDailyActionNote" maxlength="6000" data-drf="dailyActionNote" placeholder="' + esc(tx("actionNotePh")) + '"></textarea><div class="dr-bnnote" data-bnfor="dailyActionNote" hidden></div></div>' +
       '<div class="dr-sec"><h3>' + esc(tx("pm")) + ' <span class="dr-tag">' + esc(tx("pmTag")) + '</span></h3>' +
+        '<div class="dr-tcn-head"><span class="dr-hint" id="drPmSync" aria-live="polite"></span><button class="btn sm" type="button" id="drPmSyncBtn">' + esc(tx("pmReload")) + '</button></div>' +
         '<textarea id="drPmNotes" maxlength="4000" data-drf="pmNotes" placeholder="' + esc(tx("pmPh")) + '"></textarea><div class="dr-bnnote" data-bnfor="pmNotes" hidden></div></div>' +
       '<div class="dr-sec"><h3>' + esc(tx("special")) + '</h3>' +
         '<div class="dr-hint">' + esc(tx("specialHint")) + '</div>' +
@@ -2679,6 +2694,7 @@ var DailyReport = (function () {
       var c = (ST.repair && ST.repair.counts) || {};
       h += '<span class="dr-sumbadge rep" data-drsum="repair">' + esc(tx("sumRepair")) + ' ' + (c.total || 0) + esc(tx("sumUnit")) + '</span>';
       h += '<span class="dr-sumbadge tcn" data-drsum="tcn">' + esc(tx("sumTcn")) + ' ' + ((ST.logs || []).length) + esc(tx("sumUnit")) + '</span>';
+      if (ST.pm && ST.pm.status === "ready") h += '<span class="dr-sumbadge" data-drsum="pm">' + esc(tx("sumPm")) + ' ' + (ST.pm.count || 0) + esc(tx("sumUnit")) + '</span>';
     } else {
       h += '<span class="dr-sumbadge" data-drsum="loading">' + esc(tx("sumLoading")) + '</span>';
     }
@@ -2871,6 +2887,148 @@ var DailyReport = (function () {
     return true;
   }
 
+  /* ---------- bncp-pm 예방 점검 기록 자동 반영 (공개 GET ?action=submissions&date=YYYY-MM-DD)
+     · part · cycle · zone/장소 · overallStatus · OK/NG/NA 건수 · NG 메모 · remarks 만 사용
+     · 점검자 이름 · GPS · 사진 URL 은 사용하지 않는다 (개인정보 미사용)
+     · 저장본·수기 입력은 보존하고, 아직 없는 줄만 줄 단위로 추가한다 ---------- */
+  var PM_PART_EN = { "전기": "Electrical", "배관": "Plumbing", "에어컨": "Air Conditioning", "보일러": "Boiler", "영선": "General Repair", "부르즈 한화": "Burj Hanwha", "기타": "Other" };
+  var PM_CYCLE_EN = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" };
+  var PM_ZONE_EN = { "부르즈 한화": "Burj Hanwha", "정수장": "Water Treatment Plant", "이라크 경찰 숙소": "Iraqi Police Accommodation", "경호경비팀 Office": "Security Guard Team Office", "Main office": "Main Office", "Main laundry": "Main Laundry" };
+  var PM_KIND_EN = { "배전함": "Panel Board", "분전함": "Distribution Board", "전기실": "Electrical Room" };
+  var PM_STATUS_EN = { done: "Completed", progress: "In progress", issue: "Issue" };
+  function pmBlank() { return { date: "", status: "idle", count: 0, error: "", items: [], lines: [] }; }
+  function pmNorm(s) { return String(s == null ? "" : s).trim(); }
+  function pmPlaceText(x) {
+    var out = [];
+    function adds(s) {
+      s = pmNorm(s).replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ");
+      if (!s) return;
+      var k = s.toLowerCase().replace(/\s+/g, "");
+      for (var i = 0; i < out.length; i++) if (out[i].toLowerCase().replace(/\s+/g, "") === k) return;
+      out.push(s);
+    }
+    var z = pmNorm(x.zone); if (PM_ZONE_EN[z]) z = PM_ZONE_EN[z];
+    adds(z); adds(x.building);
+    var kind = pmNorm(x.locationKind); if (PM_KIND_EN[kind]) kind = PM_KIND_EN[kind];
+    var det = pmNorm(x.locationDetail);
+    if (kind || det) adds([kind, det].filter(Boolean).join(" "));
+    return out.join(" · ");
+  }
+  function pmLineText(x) {
+    var part = pmNorm(x.part); if (!part) return "";
+    var partEn = PM_PART_EN[part] || "";
+    var partTxt = partEn ? (partEn + " (" + part + ")") : part;
+    var cyc = PM_CYCLE_EN[String(x.cycle || "").toLowerCase()] || pmNorm(x.cycle);
+    var status = PM_STATUS_EN[String(x.overallStatus || "").toLowerCase()] || pmNorm(x.overallStatus) || "Submitted";
+    var ok = +x.okCount || 0, ng = +x.ngCount || 0, na = +x.naCount || 0, total = +x.totalCount || (ok + ng + na);
+    var place = pmPlaceText(x);
+    // 장소가 파트명과 같은 곳(예: 부르즈 한화zone = 부르즈 한화파트)은 중복 표기하지 않는다
+    var pk = place.toLowerCase().replace(/\s+/g, "");
+    if (place && (pk === (partEn || part).toLowerCase().replace(/\s+/g, "") || pk === part.toLowerCase().replace(/\s+/g, ""))) place = "";
+    var head = partTxt + (cyc ? " · " + cyc : "") + (place ? " · " + place : "");
+    var tail = status + " · OK " + ok + " / NG " + ng + " / NA " + na;
+    var answered = ok + ng + na;
+    if (total > answered) tail += " (" + answered + "/" + total + " checked)";
+    var ngNotes = [];
+    (x.items || []).forEach(function (it) {
+      if (!it || String(it.result || "").toLowerCase() !== "ng") return;
+      var m = pmNorm(it.memo) || pmNorm(it.value);
+      if (m) ngNotes.push(m.length > 80 ? m.slice(0, 80) + "…" : m);
+    });
+    if (ngNotes.length) tail += " · NG: " + ngNotes.slice(0, 3).join("; ") + (ngNotes.length > 3 ? " …" : "");
+    var rem = pmNorm(x.remarks);
+    if (rem) tail += " · Remarks: " + (rem.length > 160 ? rem.slice(0, 160) + "…" : rem);
+    return head + " — " + tail;
+  }
+  function pmLinesFrom(items, date) {
+    var arr = (Object.prototype.toString.call(items) === "[object Array]" ? items : []).filter(function (x) {
+      if (!x || !pmNorm(x.part)) return false;
+      if (date && pmNorm(x.date) && pmNorm(x.date) !== date) return false;
+      return true;
+    });
+    arr.sort(function (a, b) {
+      var c = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
+      return c || String(a.submissionId || "").localeCompare(String(b.submissionId || ""));
+    });
+    var lines = [], seen = {};
+    arr.forEach(function (x) {
+      var ln = pmLineText(x);
+      if (!ln || seen[ln]) return;
+      seen[ln] = 1; lines.push(ln);
+    });
+    return lines;
+  }
+  function fetchPmSubmissions(date) {
+    var base = String(CFG.pmApiUrl || "").trim();
+    if (!base || !date) return Promise.resolve({ ok: false, items: [], error: "no pm api" });
+    var u = base + (base.indexOf("?") >= 0 ? "&" : "?") + "action=submissions&date=" + encodeURIComponent(date) + "&t=" + Date.now();
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+    return fetch(u, { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      return r.json();
+    }).then(function (j) {
+      clearTimeout(timer);
+      if (!j || j.ok === false || Object.prototype.toString.call(j.items) !== "[object Array]") throw new Error((j && j.error) || "PM 응답 오류");
+      return { ok: true, items: j.items, error: "" };
+    }).catch(function (e) {
+      clearTimeout(timer);
+      return { ok: false, items: [], error: (e && e.name === "AbortError") ? "timeout" : String((e && e.message) || e || "error") };
+    });
+  }
+  function mergePmLinesIntoForm() {
+    var lines = (ST.pm && ST.pm.lines) || [];
+    if (!lines.length) return 0;
+    var cur = String(ST.form.pmNotes || "").replace(/\r\n?/g, "\n");
+    var have = {};
+    cur.split("\n").forEach(function (ln) { ln = ln.trim(); if (ln) have[ln] = 1; });
+    var added = 0;
+    lines.forEach(function (ln) {
+      ln = String(ln || "").trim();
+      if (!ln || have[ln]) return;
+      cur = cur.replace(/\s+$/, "");
+      cur = cur ? cur + "\n" + ln : ln;
+      have[ln] = 1; added++;
+    });
+    ST.form.pmNotes = cur;
+    return added;
+  }
+  function renderPmSync() {
+    var el = $("drPmSync"); if (!el) return;
+    var p = ST.pm || pmBlank();
+    if (p.status === "loading") { el.textContent = tx("pmLoading"); el.style.color = ""; return; }
+    if (p.status === "error") { el.textContent = tx("pmFail"); el.style.color = "#b02a1c"; return; }
+    if (p.status === "ready") {
+      if (!p.count) { el.textContent = tx("pmNone"); el.style.color = ""; return; }
+      var d = 0, g = 0, i = 0;
+      (p.items || []).forEach(function (x) { var s = String(x.overallStatus || "").toLowerCase(); if (s === "done") d++; else if (s === "issue") i++; else g++; });
+      el.textContent = tx("pmSynced").replace("{n}", String(p.count)).replace("{done}", String(d)).replace("{doing}", String(g)).replace("{issue}", String(i));
+      el.style.color = "#11704a";
+      return;
+    }
+    el.textContent = ""; el.style.color = "";
+  }
+  function refreshPm(manual) {
+    var date = ST.date || todayStr(); if (!date) return;
+    collectForm();
+    var seq = ++ST.pmSeq;
+    ST.pm = { date: date, status: "loading", count: 0, error: "", items: [], lines: [] };
+    renderPmSync();
+    fetchPmSubmissions(date).then(function (pm) {
+      if (seq !== ST.pmSeq || date !== ST.date) return;
+      ST.pm = { date: date, status: pm.ok ? "ready" : "error", count: (pm.items || []).length, error: pm.error || "", items: pm.items || [], lines: pm.ok ? pmLinesFrom(pm.items, date) : [] };
+      var added = 0;
+      if (pm.ok) added = mergePmLinesIntoForm();
+      if (added > 0) { applyFormToInputs(); ST.dirty = true; setState("dirty"); }
+      renderPmSync(); renderSummary();
+      if (manual) toast(added > 0 ? tx("pmAdded").replace("{n}", String(added)) : (pm.ok ? tx("pmNoNew") : tx("pmFail")));
+    }).catch(function () {
+      if (seq !== ST.pmSeq) return;
+      ST.pm = { date: date, status: "error", count: 0, error: "error", items: [], lines: [] };
+      renderPmSync();
+      if (manual) toast(tx("pmFail"));
+    });
+  }
+
   /* ---------- 방글라어 → 영문 변환 (POST action=translateBn) ---------- */
   var BN_RE = /[\u0980-\u09FF]/;
   function hasBn(s) { return BN_RE.test(String(s == null ? "" : s)); }
@@ -2951,11 +3109,16 @@ var DailyReport = (function () {
     var date = ST.date || todayStr(); if (!date) return;
     ST.loading = true; ST.lastError = "";
     var seq = ++ST.seq;
-    setState("loading");
-    Backend.dailyReport(Auth.token(), date).then(function (j) {
+    var pmSeq = ++ST.pmSeq;
+    ST.pm = { date: date, status: "loading", count: 0, error: "", items: [], lines: [] };
+    setState("loading"); renderPmSync();
+    var pmP = fetchPmSubmissions(date);
+    Promise.all([Backend.dailyReport(Auth.token(), date), pmP]).then(function (res) {
+      var j = res[0], pm = res[1];
       if (seq !== ST.seq) return;
       ST.loading = false; ST.data = j; ST.repair = j.repair || { items: [], counts: {} };
       ST.logs = j.tcnLogs || []; ST.tcnSummary = j.tcnSummary || null; ST.saved = j.saved || null; ST.loadedFor = date;
+      if (pmSeq === ST.pmSeq) ST.pm = { date: date, status: pm.ok ? "ready" : "error", count: (pm.items || []).length, error: pm.error || "", items: pm.items || [], lines: pm.ok ? pmLinesFrom(pm.items, date) : [] };
       if (!keepForm) {
         ST.orig = {};
         if (j.saved) {
@@ -2968,7 +3131,10 @@ var DailyReport = (function () {
           ST.dirty = true;
         }
       }
-      applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox(); renderSummary();
+      // bncp-pm 예방 점검 기록 자동 병합 — 저장본·수기 입력은 보존하고, 아직 없는 줄만 추가
+      var pmAdded = (pmSeq === ST.pmSeq && pm.ok) ? mergePmLinesIntoForm() : 0;
+      if (pmAdded > 0) ST.dirty = true;
+      applyFormToInputs(); renderTotals(); renderTcnBox(); renderRepairBox(); renderPmSync(); renderSummary();
       setState(ST.dirty ? "dirty" : "saved");
       if (!ST.form.weather) fetchWeather(false);
       else setWeatherStat(ST.saved ? tx("weatherSaved") : "", !!ST.saved);
@@ -2977,7 +3143,8 @@ var DailyReport = (function () {
       ST.loading = false;
       if (e && e.message === "UNAUTHORIZED") { Auth.logout(T().sessionExpired); return; }
       ST.lastError = e && e.message ? e.message : String(e);
-      renderSummary();
+      if (ST.pm && ST.pm.status === "loading") ST.pm = pmBlank();
+      renderPmSync(); renderSummary();
       setState("err", tx("loadFail") + (ST.lastError === "unknown action" ? tx("deployOld") : ST.lastError));
     });
   }
@@ -3184,6 +3351,7 @@ var DailyReport = (function () {
       translateBnFields().then(function (any) { toast(any ? tx("translatedToast") : tx("translatedNone")); });
     };
     var ab = $("drApplyTcn"); if (ab) ab.onclick = function () { if (mergeTcnIntoForm()) { applyFormToInputs(); renderTotals(); markDirty(); toast(tx("applied")); } };
+    var pmb = $("drPmSyncBtn"); if (pmb) pmb.onclick = function () { refreshPm(true); };
     var tbox = $("drTcnBox"); if (tbox) tbox.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-tcn-del]") : null;
       if (!b) return;
@@ -3210,7 +3378,7 @@ var DailyReport = (function () {
     if (!Auth.isAdmin()) {
       slot.innerHTML = "";
       var pa = $("drPrintArea"); if (pa) pa.innerHTML = "";
-      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.deleting = {}; ST.form = blankForm(); ST.open = false; writeOpen(false);
+      ST.date = ""; ST.dirty = false; ST.data = null; ST.loadedFor = ""; ST.orig = {}; ST.deleting = {}; ST.form = blankForm(); ST.open = false; ST.pm = pmBlank(); ST.pmSeq++; writeOpen(false);
       document.documentElement.classList.remove("dr-printing"); document.body.classList.remove("dr-printing");
       return;
     }
