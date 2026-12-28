@@ -761,53 +761,70 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
     var more = items.length > MAXP ? '<div class="drp-rep-more">… ' + (items.length - MAXP) + ' more — see portal</div>' : '';
     return meta + '<table class="drp-tbl drp-rep-tbl"><thead><tr><th>No</th><th>Status</th><th>Cat.</th><th>Location</th><th>Daily Action / Description</th></tr></thead><tbody>' + rows + '</tbody></table>' + more;
   }
-  /* ---------- bncp-pm 예방 점검 기록 자동 반영 (공개 GET ?action=submissions&date=YYYY-MM-DD · 점검 결과만 사용) ---------- */
-  var PM_PART_EN = { '전기':'Electrical', '배관':'Plumbing', '에어컨':'Air Conditioning', '보일러':'Boiler', '영선':'General Repair', '부르즈 한화':'Burj Hanwha', '기타':'Other' };
-  var PM_CYCLE_EN = { daily:'Daily', weekly:'Weekly', monthly:'Monthly', quarterly:'Quarterly', yearly:'Yearly' };
-  var PM_ZONE_EN = { '부르즈 한화':'Burj Hanwha', '정수장':'Water Treatment Plant', '이라크 경찰 숙소':'Iraqi Police Accommodation', '경호경비팀 Office':'Security Guard Team Office', 'Main office':'Main Office', 'Main laundry':'Main Laundry' };
-  var PM_KIND_EN = { '배전함':'Panel Board', '분전함':'Distribution Board', '전기실':'Electrical Room' };
-  var PM_STATUS_EN = { done:'Completed', progress:'In progress', issue:'Issue' };
+  /* ---------- bncp-pm 예방 점검 기록 자동 반영 (공개 GET ?action=submissions&date=YYYY-MM-DD)
+     · 포털 일일 작업일보와 같은 한 줄 형식: {점검자}  {파트} · {주기}  {구역} · {위치} · {상세}
+     · 점검자 이름(inspectorName)은 사용자 요청으로 포함. GPS·사진 URL 은 사용하지 않는다.
+     · 이상(NG>0 또는 overallStatus=issue)일 때만 맨 뒤에 (이상 N건: 메모) ---------- */
+  var PM_CYCLE_KO = { daily:'일일 점검', weekly:'주간 점검', monthly:'월간 점검', quarterly:'분기 점검', yearly:'연간 점검' };
+  var PM_LOC_KO = {
+    'el-l1':'숙소동 배·분전함', 'el-l2':'전기실·수변전반', 'el-l3':'정류기실(Rectifier)',
+    'pl-l1':'숙소동 음용수·생활용수관', 'pl-l2':'옥외 HDPE 상수관로·제수변', 'pl-l3':'오수관·맨홀(PVC)',
+    'ac-l1':'공용시설 실내기', 'ac-l2':'공용시설 실외기(야외)', 'ac-l3':'공조·전기실',
+    'bo-l1':'경유 보일러실', 'bo-l2':'사우나 증기보일러실', 'bo-l3':'유류 탱크·배관',
+    're-l1':'숙소동·공용부', 're-l2':'영빈관·부속 건물', 're-l3':'소방·피난설비',
+    'bu-l1':'1~2층 홍보실·전시관·모델하우스', 'bu-l2':'공용부·복도', 'bu-l3':'승강기·기계실',
+    'bu-l4':'3~4층 옥상(실외기·태양열·배전함)', 'bu-l5':'16F 기계실', 'bu-l6':'17~18F 전망대',
+    'ot-l1':'공구·자재 창고', 'ot-l2':'현장 안전(TBM·LOTO)', 'ot-l3':'차량·장비·공통'
+  };
+  var PM_LEGACY_RE = /\s—\s(?:Completed|In progress|Issue|Submitted)\s·\sOK\s\d+\s*\/\s*NG\s\d+\s*\/\s*NA\s\d+/;
   function pmT(s){ return String(s == null ? '' : s).trim(); }
+  function pmCrush(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function pmIsLegacyLine(ln){ return PM_LEGACY_RE.test(String(ln || '')); }
+  function pmTidy(s){ return String(s == null ? '' : s).replace(/(^|\s)([A-Z])\s+(?=[a-z])/g, '$1$2'); }   // 'Burj H anwha' → 'Burj Hanwha' (입력 오타 공백 정리)
   function pmPlaceText(x){
     var out = [];
     function adds(s){
-      s = pmT(s).replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ');
+      s = pmT(s).replace(/\r?\n/g, ' ');
       if(!s) return;
-      var k = s.toLowerCase().replace(/\s+/g, '');
-      for(var i=0;i<out.length;i++) if(out[i].toLowerCase().replace(/\s+/g, '') === k) return;
+      var k = pmCrush(s);
+      for(var i=0;i<out.length;i++) if(pmCrush(out[i]) === k) return;
       out.push(s);
     }
-    var z = pmT(x.zone); if(PM_ZONE_EN[z]) z = PM_ZONE_EN[z];
-    adds(z); adds(x.building);
-    var kind = pmT(x.locationKind); if(PM_KIND_EN[kind]) kind = PM_KIND_EN[kind];
-    var det = pmT(x.locationDetail);
-    if(kind || det) adds([kind, det].filter(Boolean).join(' '));
+    adds(pmT(x.zone));
+    adds(pmTidy(pmT(x.building)));
+    var lt = pmT(x.locationType);
+    if(lt) adds(PM_LOC_KO[lt] || pmT(x.locationTypeLabel) || lt);
+    var kind = pmT(x.locationKind), det = pmT(x.locationDetail);
+    if(det){
+      if(kind && lt === 'el-l1') adds(kind + ' ' + det);
+      else adds([kind, det].filter(Boolean).join(' · '));
+    } else if(kind) adds(kind);
     return out.join(' · ');
   }
   function pvPmLineText(x){
     var part = pmT(x.part); if(!part) return '';
-    var partEn = PM_PART_EN[part] || '';
-    var partTxt = partEn ? (partEn + ' (' + part + ')') : part;
-    var cyc = PM_CYCLE_EN[String(x.cycle || '').toLowerCase()] || pmT(x.cycle);
-    var status = PM_STATUS_EN[String(x.overallStatus || '').toLowerCase()] || pmT(x.overallStatus) || 'Submitted';
-    var ok = +x.okCount || 0, ng = +x.ngCount || 0, na = +x.naCount || 0, total = +x.totalCount || (ok + ng + na);
+    var cyc = PM_CYCLE_KO[String(x.cycle || '').toLowerCase()] || pmT(x.cycle);
+    var head = part + (cyc ? ' · ' + cyc : '');
+    var insp = pmT(x.inspectorName);
     var place = pmPlaceText(x);
-    var pk = place.toLowerCase().replace(/\s+/g, '');
-    if(place && (pk === (partEn || part).toLowerCase().replace(/\s+/g, '') || pk === part.toLowerCase().replace(/\s+/g, ''))) place = '';
-    var head = partTxt + (cyc ? ' · ' + cyc : '') + (place ? ' · ' + place : '');
-    var tail = status + ' · OK ' + ok + ' / NG ' + ng + ' / NA ' + na;
-    var answered = ok + ng + na;
-    if(total > answered) tail += ' (' + answered + '/' + total + ' checked)';
-    var ngNotes = [];
-    (x.items || []).forEach(function(it){
-      if(!it || String(it.result || '').toLowerCase() !== 'ng') return;
-      var m = pmT(it.memo) || pmT(it.value);
-      if(m) ngNotes.push(m.length > 80 ? m.slice(0, 80) + '…' : m);
-    });
-    if(ngNotes.length) tail += ' · NG: ' + ngNotes.slice(0, 3).join('; ') + (ngNotes.length > 3 ? ' …' : '');
-    var rem = pmT(x.remarks);
-    if(rem) tail += ' · Remarks: ' + (rem.length > 160 ? rem.slice(0, 160) + '…' : rem);
-    return head + ' — ' + tail;
+    var line = (insp ? insp + '  ' : '') + head + (place ? '  ' + place : '');
+    var ng = +x.ngCount || 0;
+    var issue = String(x.overallStatus || '').toLowerCase() === 'issue';
+    if(ng > 0 || issue){
+      var notes = [];
+      (x.items || []).forEach(function(it){
+        if(!it || String(it.result || '').toLowerCase() !== 'ng') return;
+        var m = pmT(it.memo) || pmT(it.value);
+        if(m) notes.push(m.length > 80 ? m.slice(0, 80) + '…' : m);
+      });
+      var rem = pmT(x.remarks); if(rem.length > 120) rem = rem.slice(0, 120) + '…';
+      var extra = notes.slice(0, 3).join('; ');
+      if(notes.length > 3) extra += ' …';
+      if(rem) extra = extra ? extra + ' / ' + rem : rem;
+      if(extra.length > 200) extra = extra.slice(0, 200) + '…';
+      line += ' (이상 ' + (ng > 0 ? ng : 1) + '건' + (extra ? ': ' + extra : '') + ')';
+    }
+    return line;
   }
   function pvPmLinesFrom(items, date){
     var arr = (Array.isArray(items) ? items : []).filter(function(x){
@@ -816,21 +833,27 @@ textarea.field{height:auto;min-height:82px;padding:11px 12px;resize:vertical;lin
       return true;
     });
     arr.sort(function(a, b){
-      var c = String(a.submittedAt || '').localeCompare(String(b.submittedAt || ''));
-      return c || String(a.submissionId || '').localeCompare(String(b.submissionId || ''));
+      var c = String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''));
+      return c || String(b.submissionId || '').localeCompare(String(a.submissionId || ''));
     });
     var lines = [], seen = {};
     arr.forEach(function(x){ var ln = pvPmLineText(x); if(!ln || seen[ln]) return; seen[ln] = 1; lines.push(ln); });
     return lines;
   }
   function mergePvPmLines(lines){
-    var cur = String(pv.pm || '').replace(/\r\n?/g, '\n'), have = {}, added = 0;
-    cur.split('\n').forEach(function(ln){ ln = ln.trim(); if(ln) have[ln] = 1; });
+    var cur = String(pv.pm || '').replace(/\r\n?/g, '\n');
+    var keep = [], have = {}, changed = 0;
+    cur.split('\n').forEach(function(ln){
+      var t = ln.trim();
+      if(t && pmIsLegacyLine(t)){ changed++; return; }
+      keep.push(ln); if(t) have[t] = 1;
+    });
+    var out = keep.join('\n').replace(/^\n+/, '').replace(/\s+$/, '');
     (lines || []).forEach(function(ln){
       ln = String(ln || '').trim(); if(!ln || have[ln]) return;
-      cur = cur.replace(/\s+$/, ''); cur = cur ? cur + '\n' + ln : ln; have[ln] = 1; added++;
+      out = out ? out + '\n' + ln : ln; have[ln] = 1; changed++;
     });
-    pv.pm = cur; return added;
+    pv.pm = out; return changed;
   }
   function loadPvPm(date, force){
     date = date || pvDate();
