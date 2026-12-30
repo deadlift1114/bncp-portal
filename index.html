@@ -2225,6 +2225,35 @@ var RepairModule = (function () {
     $("rfBldOther").style.display = "none"; $("rfBldOther").value = "";
     if (z === "기타") b.value = "기타";
   }
+  /* 신규 접수 실시간 푸시(ntfy.sh) — 접수 성공 뒤 fire-and-forget. 실패·오프라인·지연이 접수 흐름에 영향을 주지 않는다. */
+  var NTFY_REPAIR_URL = "https://ntfy.sh/bncp-repair-773910", NTFY_CLICK_URL = "https://deadlift1114.github.io/bncp-portal/";
+  function ntfyPushRepair(d, id) {
+    try {
+      var urgent = d.urgency === "긴급";
+      var z = ZONES.filter(function (x) { return x.id === d.zone; })[0];
+      var where = [(z ? z.name : d.zone), d.building, d.location].filter(Boolean).join(" · ");
+      var detail = String(d.detail || "").replace(/\s+/g, " ").trim();
+      var snippet = detail.length > 200 ? detail.slice(0, 200) + "…" : detail;
+      var body = (urgent ? "🚨 [긴급] 하자보수 신규 접수" : "🔧 하자보수 신규 접수") + "\n" +
+        "접수번호: " + (id || "-") + "\n" +
+        "신청자: " + (d.name || "-") + " / " + (d.team || "-") + "\n" +
+        "위치: " + (where || "-") + "\n" +
+        "공종: " + (d.category || "-") + " / 긴급도: " + (d.urgency || "일반") + "\n" +
+        "내용: " + (snippet || "-") + "\n" +
+        "포털: " + NTFY_CLICK_URL;
+      fetch(NTFY_REPAIR_URL, {
+        method: "POST", keepalive: true,
+        headers: {
+          "Title": urgent ? "[URGENT] BNCP Repair" : "BNCP Repair Request",
+          "Priority": urgent ? "urgent" : "default",
+          "Tags": urgent ? "rotating_light,wrench" : "wrench",
+          "Click": NTFY_CLICK_URL,
+          "Content-Type": "text/plain; charset=utf-8"
+        },
+        body: body
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function submit(ev) {
     ev.preventDefault(); if (busy) return;
     var bld = $("rfBld").value === "__other" ? $("rfBldOther").value.trim() : $("rfBld").value;
@@ -2234,6 +2263,7 @@ var RepairModule = (function () {
     var msg = validate(d); $("rfErr").textContent = msg; if (msg) return;
     busy = true; var btn = $("rfSubmit"); btn.disabled = true; btn.textContent = T().submitting;
     Backend.submit(d).then(function (j) {
+      ntfyPushRepair(d, j && j.id); // 접수 성공 직후 실시간 푸시(실패해도 접수 흐름 무영향)
       lsSet("bncp.repairWho", { name: d.name, phone: d.phone }); clearPhoto();
       $("rfLoc").value = ""; $("rfDetail").value = ""; [].forEach.call(document.querySelectorAll("#rfCat input"), function (i) { i.checked = false; }); $("urg0").checked = true;
       updateCatTip("");
