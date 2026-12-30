@@ -2241,17 +2241,16 @@ var RepairModule = (function () {
         "공종: " + (d.category || "-") + " / 긴급도: " + (d.urgency || "일반") + "\n" +
         "내용: " + (snippet || "-") + "\n" +
         "포털: " + NTFY_CLICK_URL;
-      fetch(NTFY_REPAIR_URL, {
-        method: "POST", keepalive: true,
-        headers: {
-          "Title": urgent ? "[URGENT] BNCP Repair" : "BNCP Repair Request",
-          "Priority": urgent ? "urgent" : "default",
-          "Tags": urgent ? "rotating_light,wrench" : "wrench",
-          "Click": NTFY_CLICK_URL,
-          "Content-Type": "text/plain; charset=utf-8"
-        },
-        body: body
-      }).catch(function () {});
+      // 커스텀 헤더 대신 GET /publish 쿼리 파라미터 사용 → CORS preflight(OPTIONS) 없이 단순 요청으로 전송
+      var params = [
+        "title=" + encodeURIComponent(urgent ? "[URGENT] BNCP Repair" : "BNCP Repair Request"),
+        "priority=" + (urgent ? "urgent" : "default"),
+        "tags=" + (urgent ? "rotating_light,wrench" : "wrench"),
+        "click=" + encodeURIComponent(NTFY_CLICK_URL),
+        "message=" + encodeURIComponent(body)
+      ];
+      var pubUrl = NTFY_REPAIR_URL + "/publish?" + params.join("&");
+      fetch(pubUrl, { method: "GET", mode: "no-cors", keepalive: true }).catch(function () {});
     } catch (e) {}
   }
   function submit(ev) {
