@@ -2226,7 +2226,7 @@ var RepairModule = (function () {
     if (z === "기타") b.value = "기타";
   }
   /* 신규 접수 실시간 푸시(ntfy.sh) — 접수 성공 뒤 fire-and-forget. 실패·오프라인·지연이 접수 흐름에 영향을 주지 않는다. */
-  var NTFY_REPAIR_URL = "https://ntfy.sh/bncp-repair-773910", NTFY_CLICK_URL = "https://deadlift1114.github.io/bncp-portal/";
+  var NTFY_REPAIR_URL = "https://ntfy.envs.net/bncp-repair-773910", NTFY_CLICK_URL = "https://deadlift1114.github.io/bncp-portal/";
   function ntfyPushRepair(d, id) {
     try {
       var urgent = d.urgency === "긴급";
